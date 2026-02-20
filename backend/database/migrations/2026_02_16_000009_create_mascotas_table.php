@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -6,30 +7,27 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('mascotas', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre');
+            $table->string('nombre', 50);
             $table->enum('sexo', ['macho', 'hembra']);
             $table->float('peso');
-            $table->string('descripcion');
+            $table->text('descripcion');
             $table->date('fecha_nacimiento');
             $table->enum('visibilidad', ['visible', 'invisible', 'removido']);
-            $table->foreign('raza_id')->references('id')->on('Razas');
-            $table->foreign('cliente_id')->references('id')->on('Clientes');
+            $table->unsignedBigInteger('raza_id');
+            $table->unsignedBigInteger('cliente_id');
+            $table->foreign('raza_id')->references('id')->on('razas');
+            $table->foreign('cliente_id')->references('id')->on('clientes');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('Mascotas');
+        Schema::dropIfExists('mascotas');
     }
 };
+

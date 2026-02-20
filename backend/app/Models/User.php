@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -24,6 +25,8 @@ class User extends Authenticatable
         'email',
         'telefono',
         'password',
+        'estado',
+        'rol_id',
     ];
 
     /**
@@ -49,8 +52,27 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Relación con el rol del usuario
+     */
+    public function rol(): BelongsTo
+    {
+        return $this->belongsTo(Rol::class, 'rol_id', 'id');
+    }
 
-    public function trabajador():HasOne{
-        return $this->hasOne(Trabajador::class,'usuario_id','id');
+    /**
+     * Relación con el trabajador (si es trabajador)
+     */
+    public function trabajador(): HasOne
+    {
+        return $this->hasOne(Trabajador::class, 'user_id', 'id');
+    }
+
+    /**
+     * Relación con el cliente (si es cliente)
+     */
+    public function cliente(): HasOne
+    {
+        return $this->hasOne(Cliente::class, 'user_id', 'id');
     }
 }
