@@ -4,10 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Animales;
-/*
-cuando esten las mascotas
-*/ 
-// App\Models\Mascota
+use App\Models\Mascota;
 
 class Raza extends Model
 {
@@ -17,11 +14,10 @@ class Raza extends Model
         'nombre',
     ];
 
-    /*
+    
     public function mascotas(){
         return $this->hasMany(Mascota::class);
     }
-    */
 
     public function animal()
     {
