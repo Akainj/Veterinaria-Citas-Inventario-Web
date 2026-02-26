@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('nombre', 50)->unique();
             $table->float('precio');
-            $table->text('descripcion')->default('Sin descripcion');
+            $table->text('descripcion')->nullable();
             $table->enum('visibilidad', ['visible', 'invisible', 'removido']);
             $table->timestamps();
         });
