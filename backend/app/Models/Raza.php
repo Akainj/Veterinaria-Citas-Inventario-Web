@@ -12,6 +12,7 @@ class Raza extends Model
     
     protected $fillable = [
         'nombre',
+        'animal_id'
     ];
 
     
