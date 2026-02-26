@@ -38,75 +38,85 @@ class AuthController extends Controller
 
     public function CreateUserIRL(CreateClienteRequest $request)
     {
-    $user = User::create([
-        'nombre'=>$request->nombre,
-        'telefono'=>$request->telefono,
-        'email'=>$request->email,
-        'rol_id'=>'1',
-        'estado'=>'pendiente',
-    ]);   
-    $user->cliente()->create([
-        'municipio'=>$request->municipio,
-        'colonia'=>$request->colonia,
-        'codigo_postal'=>$request->codigo_postal,
-        'calle'=>$request->calle,
-        'numero_exterior'=>$request->numero_exterior,
-    ]);
-    return $this->Respuesta([
-        'usuario'=>$user,
-        'cliente'=>$user->cliente
-    ],'usuario creado',200,null);
+        $data = DB::transaction(function () use ($request) {
+            $user = User::create([
+                'nombre'=>$request->nombre,
+                'telefono'=>$request->telefono,
+                'password'=>$request->password,
+                'email'=>$request->email,
+                'rol_id'=>'1',
+                'estado'=>'pendiente',
+            ]);   
+        $user->cliente()->create([
+                'municipio'=>$request->municipio,
+                'colonia'=>$request->colonia,
+                'codigo_postal'=>$request->codigo_postal,
+                'calle'=>$request->calle,
+                'numero_exterior'=>$request->numero_exterior,
+            ]); 
+        return [
+             'usuario'=>$user,
+             'cliente'=>$user->cliente
+            ];
+        });
+        return $this->Respuesta([
+            'usuario'=>$data['usuario'],
+            'cliente'=>$data['cliente']
+        ],'usuario creado',200,null);
     }
 
     public function CreateUserDigital(CreateClienteRequest $request)
     {
-    $request->validate(['password'=>'required|min:8'],['password.required'=>'La contraseña es obligatoria','password.min'=>'la contraseña debe de tener al menos 8 caracteres']);
-    $user = User::create([
-        'nombre'=>$request->nombre,
-        'telefono'=>$request->telefono,
-        'email'=>$request->email,
-        'password'=>Hash::make($request->password),
-        'rol_id'=>'1',
-        'estado'=>'pendiente',
-    ]);   
-    $user->cliente()->create([
-        'municipio'=>$request->municipio,
-        'colonia'=>$request->colonia,
-        'codigo_postal'=>$request->codigo_postal,
-        'calle'=>$request->calle,
-        'numero_exterior'=>$request->numero_exterior,
-    ]);
-    return $this->Respuesta([
-        'usuario'=>$user,
-        'cliente'=>$user->cliente
-    ],'usuario creado',200,null);
+        $request->validate(['password'=>'required|min:8'],['password.required'=>'La contraseña es obligatoria','password.min'=>'la contraseña debe de tener al menos 8 caracteres']);
+        $data = DB::transaction(function() use ($request){
+        $user = User::create([
+            'nombre'=>$request->nombre,
+            'telefono'=>$request->telefono,
+            'email'=>$request->email,
+            'password'=>Hash::make($request->password),
+            'rol_id'=>'1',
+            'estado'=>'pendiente',
+        ]);   
+        $user->cliente()->create([
+            'municipio'=>$request->municipio,
+            'colonia'=>$request->colonia,
+            'codigo_postal'=>$request->codigo_postal,
+            'calle'=>$request->calle,
+            'numero_exterior'=>$request->numero_exterior,
+        ]);
+        return [
+            'usuario'=>$user,
+            'cliente'=>$user->cliente
+        ];
+        });
+    
+        return $this->Respuesta([
+            'usuario'=>$data['usuario'],
+            'cliente'=>$data['cliente']
+        ],'usuario creado',200,null);
     }
 
     public function CreateTrabajador(CreateTrabajadorRequest $request)
     {
-     $user = User::create([
+       $data = DB::transaction(function() use ($request){
+         $user = User::create([
         'nombre'=>$request->nombre,
         'telefono'=>$request->telefono,
         'email'=>$request->email,
         'password'=>$request->password, //nota esto lo deberia de quitar
         'rol_id'=>'2',
         'estado'=>'pendiente',
-    ]);
-   $trabajador = $user->trabajador()->create();  
-    $horarios = [];
-    foreach($request->horarios as $horario){
-        $horarios[] = [
-            'trabajador_id'=>$trabajador->id,
-            'horario_id'=>$horario
+        ]);
+        $trabajador = $user->trabajador()->create();  
+        $trabajador->horarios()->attach($request->horarios);
+        return[
+        'usuario'=>$user
         ];
-    }
-    //ver si le hacemos modelo al horario_trabajador o lo dejamos asi
-    DB::table('horario_trabajador')->insert($horarios);
-    return $this->Respuesta([
-        'usuario'=>$user,
-        'trabajador'=>$trabajador,
-        'horarios'=>$horarios
-    ]);
+        });
+    
+        return $this->Respuesta([
+        'usuario' => $data['usuario']->load('trabajador.horarios')
+        ]); 
     }
     
 }
