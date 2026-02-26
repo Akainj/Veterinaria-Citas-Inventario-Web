@@ -15,7 +15,7 @@ return new class extends Migration
             $table->float('precio_compra');
             $table->float('precio_venta');
             $table->float('cantidad');
-            $table->enum('visibilidad', ['visible', 'invisible', 'removido']);
+            $table->enum('visibilidad', ['visible', 'invisible', 'removido'])->default('visible');
             $table->enum('medida', ['gramos', 'kilos', 'mililitros', 'litros', 'unidad']);
             $table->timestamps();
         });
