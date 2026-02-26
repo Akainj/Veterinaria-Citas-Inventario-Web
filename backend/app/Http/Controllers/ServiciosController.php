@@ -97,9 +97,11 @@ class ServiciosController extends Controller
     {
       try
       {
-       $servicio = Servicios::find($id)->first();
-       $servicio ->visibilidad='iliminado';
-       $servicio->save();
+       
+       $servicio = DB::table('servicio')->where('id_servicio', $id_servicio)->first();
+        DB::table('servicio')->where('id_servicio', $id_servicio)->update([
+            'visibilidad' => 'eliminado'
+        ]);
 
        return response()->json([
             'res'     => true,
@@ -119,10 +121,12 @@ class ServiciosController extends Controller
     {
         try{
 
-        $servicio = Servicios::find($id);
-        $nuevoEstado = $servicio->visibilidad == 'visible' ? 'invisible' : 'visible';
-        $servicio ->visibilidad=$nuevoEstado;
-        $servicio->save();
+            $servicio = DB::table('servicio')->where('id_servicio', $id_servicio)->first();
+            $nuevoEstado = $servicio->visibilidad == 'visible' ? 'invisible' : 'visible';
+
+            DB::table('servicio')->where('id_servicio', $id_servicio)->update([
+                  'visibilidad' => $nuevoEstado
+            ]);
 
         return response()->json([
             'res' => true,
