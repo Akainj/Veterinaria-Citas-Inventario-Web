@@ -16,7 +16,7 @@ return new class extends Migration
             $table->float('peso');
             $table->text('descripcion');
             $table->date('fecha_nacimiento');
-            $table->enum('visibilidad', ['visible', 'invisible', 'removido']);
+            $table->enum('visibilidad', ['visible', 'invisible', 'removido'])->default('visible');
             $table->unsignedBigInteger('raza_id');
             $table->unsignedBigInteger('cliente_id');
             $table->foreign('raza_id')->references('id')->on('razas');

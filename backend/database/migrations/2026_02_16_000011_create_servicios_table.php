@@ -10,9 +10,9 @@ return new class extends Migration
     {
         Schema::create('servicios', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre', 50);
+            $table->string('nombre', 50)->unique();
             $table->float('precio');
-            $table->text('descripcion')->nullable();
+            $table->text('descripcion')->default('Sin descripcion');
             $table->enum('visibilidad', ['visible', 'invisible', 'removido']);
             $table->timestamps();
         });

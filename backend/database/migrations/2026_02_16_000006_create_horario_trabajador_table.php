@@ -11,7 +11,7 @@ return new class extends Migration
     {
         Schema::create('horario_trabajador', function (Blueprint $table) {
             $table->id();
-            $table->enum('asignado', ['asignado', 'desasignado']);
+            $table->enum('asignado', ['asignado', 'desasignado'])->default('asignado');
             $table->unsignedBigInteger('horario_id');
             $table->unsignedBigInteger('trabajador_id');
             $table->foreign('horario_id')->references('id')->on('horarios');

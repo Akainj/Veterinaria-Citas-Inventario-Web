@@ -11,7 +11,7 @@ return new class extends Migration
     {
         Schema::create('citas', function (Blueprint $table) {
             $table->id();
-            $table->enum('estado', ['agendada', 'realizada', 'cancelada', 'en_proceso']);
+            $table->enum('estado', ['agendada', 'realizada', 'cancelada', 'en_proceso'])->default('agendada');
             $table->date('fecha');
             $table->enum('tipo', ['medico', 'estetico', 'mixto'])->nullable();
             $table->text('descripcion')->nullable();
