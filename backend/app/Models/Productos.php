@@ -13,7 +13,8 @@ class Productos extends Model
         'precio_compra',
         'precio_venta',
         'cantidad',
+        'visibilidad',
         'medida'
     ];
-
+    
 }
