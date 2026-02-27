@@ -15,9 +15,9 @@ return new class extends Migration
             $table->text('descripcion_consulta');
             $table->text('indicaciones')->nullable();
             $table->unsignedBigInteger('cita_id');
-            $table->double('total_servicios');
-            $table->double('total_producto');
-            $table->double('total');
+            $table->double('total_servicios')->nullable();
+            $table->double('total_producto')->nullable();
+            $table->double('total')->nullable();
             $table->foreign('cita_id')->references('id')->on('citas');
             $table->timestamps();
         });

@@ -13,9 +13,9 @@ return new class extends Migration
             $table->id();
             $table->string('nombre', 50);
             $table->enum('sexo', ['macho', 'hembra']);
-            $table->float('peso');
+            $table->float('peso')->nullable();
             $table->text('descripcion');
-            $table->date('fecha_nacimiento');
+            $table->date('fecha_nacimiento')->nullable();
             $table->enum('visibilidad', ['visible', 'invisible', 'removido'])->default('visible');
             $table->unsignedBigInteger('raza_id');
             $table->unsignedBigInteger('cliente_id');
