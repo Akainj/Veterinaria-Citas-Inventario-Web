@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Mascota;
+use App\Http\Requests\MascotaRequest;
+use Illuminate\Facades\DB;
+
+class MascotaController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $mascotas = Mascota::with(['raza', 'cliente'])->get();
+        return response()->json($mascotas);
+    }
+
+    public function indexVisibles() {
+        $mascotas = Mascota::with(['raza', 'cliente'])->where('visibilidad', 'visible')->get();
+        return response()->json($mascotas);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(MascotaRequest $request)
+    {
+        $mascota = $request->validated();
+        $mascota = Mascota::create($mascota);
+        return response()->json($mascota, 201);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        $mascota = Mascota::with(['raza', 'cliente'])->findOrFail($id);
+        return response()->json($mascota);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(MascotaRequest $request, string $id)
+    {
+        $mascota = Mascota::findOrFail($id);
+        $data = $request->validated();
+        $mascota->update($data);
+        return response()->json($mascota, 200);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        $mascota = Mascota::findOrFail($id);
+        $mascota->delete();
+        return response()->json(null, 204);
+    }
+}
