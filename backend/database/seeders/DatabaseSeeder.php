@@ -23,8 +23,9 @@ class DatabaseSeeder extends Seeder
         ]);*/
 
         $this->call([
+            AnimalSeeder::class,
             RolSeeder::class,
-           // HorarioSeeder::class
+            HorarioSeeder::class
         ]);
     }
 }

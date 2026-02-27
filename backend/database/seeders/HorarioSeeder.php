@@ -47,7 +47,7 @@ class HorarioSeeder extends Seeder
         ]);
         DB::table('horarios')->insert([
             'inicio_hora'=>'11:30',
-            'final_hora'=>'12p:00',
+            'final_hora'=>'12:00',
             'created_at'=>now(),
             'updated_at'=>now()
         ]);
