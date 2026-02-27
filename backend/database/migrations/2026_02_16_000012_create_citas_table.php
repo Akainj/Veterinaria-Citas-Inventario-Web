@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->enum('estado', ['agendada', 'realizada', 'cancelada', 'en_proceso'])->default('agendada');
             $table->date('fecha');
-            $table->enum('tipo', ['medico', 'estetico', 'mixto'])->nullable();
+            $table->enum('tipo', ['medico', 'estetico', 'mixto']);
             $table->text('descripcion')->nullable();
             $table->unsignedBigInteger('mascota_id');
             $table->unsignedBigInteger('horario_trabajador_id');

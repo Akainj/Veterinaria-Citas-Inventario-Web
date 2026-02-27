@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('servicios', function (Blueprint $table) {
             $table->id();
             $table->string('nombre', 50)->unique();
-            $table->float('precio');
             $table->text('descripcion')->nullable();
             $table->enum('visibilidad', ['visible', 'invisible', 'removido']);
             $table->timestamps();
