@@ -23,7 +23,8 @@ class RazaRequest extends FormRequest
     {
         return [
             'nombre' => 'required',
-            'animal_id' => 'required'
+            'animal_id' => 'required',
+            'filtro' => 'nullable'
         ];
     }
 
