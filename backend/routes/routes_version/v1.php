@@ -2,10 +2,24 @@
 
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MascotaController;
+
+
 Route::prefix('auth')->group(function(){
 Route::post('/CreateUserDigital',[AuthController::class,'CreateUserDigital']);
 Route::post('/CreateUserIRL',[AuthController::class,'CreateUserIRL']);
 Route::post('/CreateTrabajador',[AuthController::class,'CreateTrabajador']);
 Route::post('/login',[AuthController::class,'login']);
 Route::post('/logout',[AuthController::class,'logout']);
+});
+
+Route::prefix('mascotas')->group(function() {
+    Route::get('/', [MascotaController::class, 'index']);
+    Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
+    //Route::get('/razas', [MascotaController::class, 'index_razas']);
+    Route::post('/', [MascotaController::class, 'store']);
+    Route::get('/{id}', [MascotaController::class, 'show']);
+    Route::put('/{id}', [MascotaController::class, 'update']);
+    Route::delete('/{id}', [MascotaController::class, 'destroy']);
+    
 });

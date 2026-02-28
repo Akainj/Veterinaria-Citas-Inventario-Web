@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Mascota;
+use App\Models\Raza;
 use App\Http\Requests\MascotaRequest;
 use Illuminate\Facades\DB;
 
@@ -12,6 +13,13 @@ class MascotaController extends Controller
     /**
      * Display a listing of the resource.
      */
+    /*
+    public function index_razas() {
+        $razas = Raza::all();
+        return response()->json($razas);
+    }
+    */
+
     public function index()
     {
         $mascotas = Mascota::with(['raza', 'cliente'])->get();
