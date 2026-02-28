@@ -42,7 +42,6 @@ class AuthController extends Controller
             $user = User::create([
                 'nombre'=>$request->nombre,
                 'telefono'=>$request->telefono,
-                'password'=>$request->password,
                 'email'=>$request->email,
                 'rol_id'=>'1',
                 'estado'=>'pendiente',
@@ -103,7 +102,6 @@ class AuthController extends Controller
         'nombre'=>$request->nombre,
         'telefono'=>$request->telefono,
         'email'=>$request->email,
-        'password'=>$request->password, //nota esto lo deberia de quitar
         'rol_id'=>'2',
         'estado'=>'pendiente',
         ]);

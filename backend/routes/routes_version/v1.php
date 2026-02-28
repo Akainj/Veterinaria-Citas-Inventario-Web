@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RazaController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,12 @@ Route::post('/login',[AuthController::class,'login']);
 Route::post('/logout',[AuthController::class,'logout']);
 });
 
+
+Route::prefix('animal')->group(function(){
+Route::get('/index',[AnimalController::class,'index']);
+Route::Post('store',[AnimalController::class,'store']);
+Route::Patch('/update/{id}',[AnimalController::class,'update']);
+Route::post('/search',[AnimalController::class,'search']);
 Route::prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
 Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
