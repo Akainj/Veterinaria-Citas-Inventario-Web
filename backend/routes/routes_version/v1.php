@@ -16,6 +16,23 @@ Route::post('/login',[AuthController::class,'login']);
 Route::post('/logout',[AuthController::class,'logout']);
 });
 
+Route::prefix('producto')->group(function(){
+    Route::get('/index',[ProductoController::class,'index']);
+    Route::post('/store',[ProductoController::class,'store']);
+    Route::patch('/update/{id}',[ProductoController::class,'update']);
+    Route::post('/search',[ProductoController::class,'search']);
+});
+Route::prefix('animal')->group(function(){
+Route::get('/index',[AnimalController::class,'index']);
+Route::Post('store',[AnimalController::class,'store']);
+Route::Patch('/update/{id}',[AnimalController::class,'update']);
+Route::post('/search',[AnimalController::class,'search']);
+});
+Route::prefix('raza')->group(function(){
+Route::apiResource('raza',RazaController::class); 
+Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
+});
+
 Route::prefix('mascotas')->group(function() {
     Route::get('/', [MascotaController::class, 'index']);
     Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
