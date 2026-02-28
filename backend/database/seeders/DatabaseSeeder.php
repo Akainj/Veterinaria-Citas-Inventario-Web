@@ -23,8 +23,12 @@ class DatabaseSeeder extends Seeder
         ]);*/
 
         $this->call([
-            RolSeeder::class,
+           //  RolSeeder::class,
            // HorarioSeeder::class
+           ProductosSeeder::class
+            AnimalSeeder::class,
+            RolSeeder::class,
+            HorarioSeeder::class
         ]);
     }
 }

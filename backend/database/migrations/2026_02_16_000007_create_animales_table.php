@@ -11,8 +11,9 @@ return new class extends Migration
     {
         Schema::create('animales', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre', 50)->unique();
-            $table->enum('visibilidad', ['visible', 'invisible', 'removido'])->default('visible');
+            $table->string('nombre', 50);
+            $table->enum('visibilidad', ['visible', 'invisible'/*, 'removido'*/])->default('visible');
+            $table->softDeletes();
             $table->timestamps();
         });
     }

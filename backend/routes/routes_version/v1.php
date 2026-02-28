@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\RazaController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\MascotaController;
 
 
@@ -21,5 +24,4 @@ Route::prefix('mascotas')->group(function() {
     Route::get('/{id}', [MascotaController::class, 'show']);
     Route::put('/{id}', [MascotaController::class, 'update']);
     Route::delete('/{id}', [MascotaController::class, 'destroy']);
-    
 });

@@ -19,7 +19,6 @@ class MascotaController extends Controller
         return response()->json($razas);
     }
     */
-
     public function index()
     {
         $mascotas = Mascota::with(['raza', 'cliente'])->get();
@@ -58,6 +57,13 @@ class MascotaController extends Controller
         $mascota = Mascota::findOrFail($id);
         $data = $request->validated();
         $mascota->update($data);
+        return response()->json($mascota, 200);
+    }
+
+    public function cambiarEstado(string $id) {
+        $mascota = Mascota::findOrFail($id);
+        $mascota->visibilidad = $mascota->visibilidad === 'visible' ? 'invisible' : 'visible';
+        $mascota->save();
         return response()->json($mascota, 200);
     }
 
