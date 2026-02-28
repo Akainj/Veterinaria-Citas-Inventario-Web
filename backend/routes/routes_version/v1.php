@@ -4,6 +4,7 @@ use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RazaController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\MascotaController;
 
 
@@ -15,6 +16,11 @@ Route::post('/login',[AuthController::class,'login']);
 Route::post('/logout',[AuthController::class,'logout']);
 });
 
+Route::prefix('producto')->group(function(){
+    Route::get('/index',[ProductoController::class,'index']);
+    Route::post('/store',[ProductoController::class,'store']);
+    Route::patch('/update/{id}',[ProductoController::class,'update']);
+    Route::post('/search',[ProductoController::class,'search']);
 
 Route::prefix('animal')->group(function(){
 Route::get('/index',[AnimalController::class,'index']);
