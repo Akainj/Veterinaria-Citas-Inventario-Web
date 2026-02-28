@@ -6,16 +6,17 @@ use App\Http\Requests\RazaRequest;
 use App\Models\Raza;
 use App\Traits\ApiResponse;
 use App\Models\Animales;
+use Illuminate\Http\Request;
 
 class RazaController extends Controller
 {
     use ApiResponse;
-    public function index(RazaRequest $request)
+    public function index(Request $request)
     {
         $query = Raza::with('animal')
         ->whereIn('visibilidad', ['visible', 'invisible']);
 
-        $orden = $request->input('orden');
+        $orden = $request->input('filtro');
 
         switch($orden){
             case 'animal':
@@ -90,8 +91,8 @@ class RazaController extends Controller
     }
     
     public function cambiarEstado($id){
-        $raza = Raza::find($id);
-        $raza->visibilidad = !$raza->visibilidad;
+        $raza = Raza::findOrFail($id);
+        $raza->visibilidad = $raza->visibilidad === 'visible'? 'invisible' : 'visible';
         $raza->save();
         return $this->Respuesta(
             $raza,
