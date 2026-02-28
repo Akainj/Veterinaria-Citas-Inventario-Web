@@ -16,4 +16,5 @@ Route::prefix('animal')->group(function(){
 Route::get('/index',[AnimalController::class,'index']);
 Route::Post('store',[AnimalController::class,'store']);
 Route::Patch('/update/{id}',[AnimalController::class,'update']);
+Route::post('/search',[AnimalController::class,'search']);
 });
