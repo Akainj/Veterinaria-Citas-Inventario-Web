@@ -19,6 +19,7 @@ return new class extends Migration
             $table->double('total_producto')->nullable();
             $table->double('total')->nullable();
             $table->foreign('cita_id')->references('id')->on('citas');
+            $table->softDeletes();
             $table->timestamps();
         });
     }
