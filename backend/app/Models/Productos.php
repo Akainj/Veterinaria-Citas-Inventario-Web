@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Productos extends Model
 {
+    use HasFactory;
     protected $table = 'productos';
     protected $fillable = [
         'nombre',
@@ -17,4 +20,27 @@ class Productos extends Model
         'medida'
     ];
     
+    public function scopeFilter($query,$request):Builder{
+      return $query->where('visibilidad','!=','removido')
+                 ->when($request->nombre,function($q) use ($request){
+                     $q->where('nombre','like','%'.$request->nombre.'%');
+                 })
+                 ->when($request->precio_venta,function($q) use ($request){
+                     $q->where('precio_venta','=',$request->precio_venta);
+                 })
+                 ->when($request->precio_compra,function($q) use ($request){
+                     $q->where('precio_compra','=',$request->precio_compra);
+                 })
+                 ->when($request->medida,function($q) use ($request){
+                     $q->where('medida',$request->medida);
+                 })->when($request->stock,function($q) use ($request){
+                     $q->where('stock','=',$request->stock);
+                 })
+                 ->when($request->cantidad,function($q) use ($request){
+                     $q->where('cantidad','=',$request->cantidad);
+                 })
+                 ->when($request->visibilidad,function($q) use ($request){
+                     $q->where('visibilidad',$request->visibilidad);
+                 });
+    }
 }

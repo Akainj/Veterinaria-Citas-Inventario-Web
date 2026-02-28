@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProductFilterRequest;
 use Illuminate\Http\Request;
 use App\Http\Requests\ProductoRequest;
 use App\Models\Productos;
@@ -12,8 +13,12 @@ class ProductoController extends Controller
         return response()->json(['data'=>$productos,'message'=>'15 productos'],200);
     }
 
-    public function search(){
-
+    public function search(ProductFilterRequest $request){
+        $productos = Productos::Filter($request)->paginate(15);
+        if($productos->isEmpty()){
+            return response()->json(['data'=>null,'message'=>'No se encontraron productos'],404);
+        }
+        return response()->json(['data'=>$productos,'message'=>'15 productos'],200);
     }
 
     public function store(ProductoRequest $request){
