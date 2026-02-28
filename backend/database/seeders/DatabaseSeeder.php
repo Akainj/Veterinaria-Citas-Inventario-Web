@@ -26,6 +26,9 @@ class DatabaseSeeder extends Seeder
            //  RolSeeder::class,
            // HorarioSeeder::class
            ProductosSeeder::class
+            AnimalSeeder::class,
+            RolSeeder::class,
+            HorarioSeeder::class
         ]);
     }
 }
