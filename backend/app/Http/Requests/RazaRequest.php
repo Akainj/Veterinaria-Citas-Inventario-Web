@@ -22,8 +22,10 @@ class RazaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nombre' => 'required',
-            'animal_id' => 'required'
+            'nombre' => 'required|string',
+            'animal_id' => 'required|Integer|exists:animales,id',
+            'filtro' => 'nullable',
+            'visibilidad' => 'required|in:visible,invisible'
         ];
     }
 

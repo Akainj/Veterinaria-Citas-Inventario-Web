@@ -2,7 +2,11 @@
 
 use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\RazaController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MascotaController;
+
+
 Route::prefix('auth')->group(function(){
 Route::post('/CreateUserDigital',[AuthController::class,'CreateUserDigital']);
 Route::post('/CreateUserIRL',[AuthController::class,'CreateUserIRL']);
@@ -17,4 +21,17 @@ Route::get('/index',[AnimalController::class,'index']);
 Route::Post('store',[AnimalController::class,'store']);
 Route::Patch('/update/{id}',[AnimalController::class,'update']);
 Route::post('/search',[AnimalController::class,'search']);
+Route::prefix('raza')->group(function(){
+Route::apiResource('raza',RazaController::class); 
+Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
+});
+
+Route::prefix('mascotas')->group(function() {
+    Route::get('/', [MascotaController::class, 'index']);
+    Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
+    //Route::get('/razas', [MascotaController::class, 'index_razas']);
+    Route::post('/', [MascotaController::class, 'store']);
+    Route::get('/{id}', [MascotaController::class, 'show']);
+    Route::put('/{id}', [MascotaController::class, 'update']);
+    Route::delete('/{id}', [MascotaController::class, 'destroy']);
 });
