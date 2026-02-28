@@ -21,12 +21,13 @@ Route::prefix('producto')->group(function(){
     Route::post('/store',[ProductoController::class,'store']);
     Route::patch('/update/{id}',[ProductoController::class,'update']);
     Route::post('/search',[ProductoController::class,'search']);
-
+});
 Route::prefix('animal')->group(function(){
 Route::get('/index',[AnimalController::class,'index']);
 Route::Post('store',[AnimalController::class,'store']);
 Route::Patch('/update/{id}',[AnimalController::class,'update']);
 Route::post('/search',[AnimalController::class,'search']);
+});
 Route::prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
 Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
