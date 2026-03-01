@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\ConsultaServicio;
+use App\Models\ReporteConsulta;
 // la clase de cita
-// use App\Models\Cita;
+use App\Models\Cita;
 
 class Consulta extends Model
 {
@@ -22,5 +24,15 @@ class Consulta extends Model
     {
         // falta la clase de cita
         return $this->belongsTo(Cita::class);
+    }
+
+    public function consultaServicio()
+    {
+        return $this->hasMany(ConsultaServicio::class);
+    }
+
+    public function reporteConsulta()
+    {
+        return $this->hasOne(ReporteConsulta::class);
     }
 }
