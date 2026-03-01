@@ -31,8 +31,9 @@ class AuthController extends Controller
         /*if(!$user->email_verified_at){
             return $this->Respuesta(null,'El correo no ha sido verificado',400,'user not verified');
         }*/
+        $token = $user->createToken('token')->plainTextToken;
         return $this->Respuesta([
-            'token'=>$user->createToken('token')->plainTextToken
+            'token'=>$token,
         ],'el usuario fue encontrado',200,null);
     }
 
