@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('numero_exterior', 20);
             $table->unsignedBigInteger('user_id');
             $table->foreign('user_id')->references('id')->on('users');
-            $table->softDeletes();
+            //$table->softDeletes();
             $table->timestamps();
         });
     }

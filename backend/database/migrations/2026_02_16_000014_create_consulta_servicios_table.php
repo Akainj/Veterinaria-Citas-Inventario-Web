@@ -18,7 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('servicio_id');
             $table->foreign('consulta_id')->references('id')->on('consultas');
             $table->foreign('servicio_id')->references('id')->on('servicios');
-            $table->softDeletes();
+            //$table->softDeletes();
             $table->timestamps();
         });
     }
