@@ -19,6 +19,7 @@ return new class extends Migration
             $table->unsignedBigInteger('horario_trabajador_id');
             $table->foreign('mascota_id')->references('id')->on('mascotas');
             $table->foreign('horario_trabajador_id')->references('id')->on('horario_trabajador');
+            $table->softDeletes();
             $table->timestamps();
         });
 

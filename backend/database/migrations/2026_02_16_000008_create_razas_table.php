@@ -12,9 +12,10 @@ return new class extends Migration
         Schema::create('razas', function (Blueprint $table) {
             $table->id();
             $table->string('nombre', 50)->unique();
-            $table->enum('visibilidad', ['visible', 'invisible', 'removido'])->default('visible');
+            $table->enum('visibilidad', ['visible', 'invisible'/*, 'removido'*/])->default('visible');
             $table->unsignedBigInteger('animal_id');
             $table->foreign('animal_id')->references('id')->on('animales');
+            $table->softDeletes();
             $table->timestamps();
         });
     }

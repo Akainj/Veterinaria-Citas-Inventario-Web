@@ -16,11 +16,12 @@ return new class extends Migration
             $table->float('peso')->nullable();
             $table->text('descripcion');
             $table->date('fecha_nacimiento')->nullable();
-            $table->enum('visibilidad', ['visible', 'invisible', 'removido'])->default('visible');
+            $table->enum('visibilidad', ['visible', 'invisible'/*, 'removido'*/])->default('visible');
             $table->unsignedBigInteger('raza_id');
             $table->unsignedBigInteger('cliente_id');
             $table->foreign('raza_id')->references('id')->on('razas');
             $table->foreign('cliente_id')->references('id')->on('clientes');
+            $table->softDeletes();
             $table->timestamps();
         });
     }

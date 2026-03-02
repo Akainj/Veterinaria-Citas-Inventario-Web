@@ -24,20 +24,23 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
     Route::patch('/update/{id}',[ProductoController::class,'update']);
     Route::post('/search',[ProductoController::class,'search']);
 });
-Route::middleware('auth:sanctum')->prefix('animal')->group(function(){
+//middleware('auth:sanctum')->
+Route::prefix('animal')->group(function(){
 Route::get('/index',[AnimalController::class,'index']);
 Route::Post('store',[AnimalController::class,'store']);
 Route::Patch('/update/{id}',[AnimalController::class,'update']);
 Route::post('/search',[AnimalController::class,'search']);
+Route::delete('/delete/{id}',[AnimalController::class,'delete']);
+});
 Route::prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
 Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
 });
-});
+
 
 Route::middleware('auth:sanctum')->prefix('cita')->group(function(){
 Route::get('/index',[CitaController::class,'index']);
-Route::get('/index/{}',[CitaController])
+Route::get('/index/{}',[CitaController::class,'indexByUser']);
 Route::post('/store',[CitaController::class,'store']);
 Route::patch('/update/{id}',[CitaController::class,'update']);
 Route::patch('/cancel/{id}',[CitaController::class,'cancel']);
