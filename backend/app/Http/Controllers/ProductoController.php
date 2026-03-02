@@ -12,7 +12,7 @@ class ProductoController extends Controller
 {
     use ApiResponse;
     public function index(){
-        $productos = Productos::where('visibilidad','!=','removido')->paginate(15);
+        $productos = Productos::where('deleted_at','=',null)->paginate(15);
         if($productos->isEmpty()){
             return $this->Respuesta(null,'No se encontraron productos',404,null);
         }
@@ -31,9 +31,17 @@ class ProductoController extends Controller
         $producto = Productos::create($request->validated());
         return $this->Respuesta(new ProductoResource($producto),'Producto creado correctamente',201,null);
     }
+    public function delete($id){
+        $producto = Productos::where('deleted_at','=',null)->find($id);
+         if(!$producto){
+            return $this->Respuesta(null,'Producto no encontrado',404,null);
+        }
+        $producto->delete();
+        return $this->Respuesta($producto,'Producto eliminado correctamente',200,null);
+    }
 
     public function update(ProductoRequest $request,$id){
-        $producto = Productos::where('visibilidad','!=','removido')->find($id);
+        $producto = Productos::where('deleted_at','!=',null)->find($id);
         if(!$producto){
             return $this->Respuesta(null,'Producto no encontrado',404,null);
         }
