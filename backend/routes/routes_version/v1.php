@@ -21,7 +21,7 @@ Route::prefix('producto')->group(function(){
     Route::post('/store',[ProductoController::class,'store']);
     Route::patch('/update/{id}',[ProductoController::class,'update']);
     Route::post('/search',[ProductoController::class,'search']);
-    Route::delete('/delete/{id}',[ProductoController::class,'delete']);
+  Route::delete('/delete/{id}',[ProductoController::class,'delete']);
 });
 Route::prefix('animal')->group(function(){
 Route::get('/index',[AnimalController::class,'index']);
