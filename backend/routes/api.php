@@ -7,7 +7,7 @@ use App\Http\Controllers\ServiciosController;
 
 Route::prefix('/ServiciosV1')->group(function (){
     Route::get('/ObtenerServicios',[ServiciosController::class,'index'])
-    ->middleware(['auth:sanctum', 'role:admin,operador,cliente']);
+    ->middleware(['auth:sanctum', 'role:admin,trabajador,cliente']);
 
     Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
 
