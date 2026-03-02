@@ -7,6 +7,7 @@ use App\Models\Mascota;
 use App\Models\Raza;
 use App\Http\Requests\MascotaRequest;
 use Illuminate\Facades\DB;
+use App\Http\Resources\MascotaResource;
 
 class MascotaController extends Controller
 {
@@ -22,12 +23,14 @@ class MascotaController extends Controller
     public function index()
     {
         $mascotas = Mascota::with(['raza', 'cliente'])->get();
-        return response()->json($mascotas);
+        $mascotasResource = MascotaResource::collection($mascotas);
+        return response()->json($mascotasResource);
     }
 
     public function indexVisibles() {
         $mascotas = Mascota::with(['raza', 'cliente'])->where('visibilidad', 'visible')->get();
-        return response()->json($mascotas);
+        $mascotasResource = MascotaResource::collection($mascotas);
+        return response()->json($mascotasResource);
     }
 
     /**
@@ -37,7 +40,7 @@ class MascotaController extends Controller
     {
         $mascota = $request->validated();
         $mascota = Mascota::create($mascota);
-        return response()->json($mascota, 201);
+        return response()->json(new MascotaResource($mascota), 201);
     }
 
     /**
@@ -46,7 +49,7 @@ class MascotaController extends Controller
     public function show(string $id)
     {
         $mascota = Mascota::with(['raza', 'cliente'])->findOrFail($id);
-        return response()->json($mascota);
+        return response()->json(new MascotaResource($mascota));
     }
 
     /**
@@ -57,14 +60,14 @@ class MascotaController extends Controller
         $mascota = Mascota::findOrFail($id);
         $data = $request->validated();
         $mascota->update($data);
-        return response()->json($mascota, 200);
+        return response()->json(new MascotaResource($mascota), 200);
     }
 
     public function cambiarEstado(string $id) {
         $mascota = Mascota::findOrFail($id);
         $mascota->visibilidad = $mascota->visibilidad === 'visible' ? 'invisible' : 'visible';
         $mascota->save();
-        return response()->json($mascota, 200);
+        return response()->json(new MascotaResource($mascota), 200);
     }
 
     /**
