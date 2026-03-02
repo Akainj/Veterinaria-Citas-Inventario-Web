@@ -38,8 +38,14 @@ class CitaController extends Controller
 
     }
 
-    public function search(){
-        // Lógica para buscar citas según ciertos criterios
+    public function search(Request $request){
+        try{
+        //$this->authorize('search',Cita::class);
+        $citas = Cita::Filter($request)->paginate(15);
+        return $this->Respuesta($citas,'citas encontradas',200,null);
+        }catch(AuthorizationException $e){
+            return $this->Respuesta(null,'no autorizado',403,$e);
+        }
     }
 
     public function update(CitaRequest $request, $id){
