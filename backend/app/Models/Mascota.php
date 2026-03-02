@@ -9,7 +9,7 @@ class Mascota extends Model
 {
     use SoftDeletes;
 
-    protected $table = 'Mascotas';
+    protected $table = 'mascotas';
 
     protected $fillable = [
         'nombre',
