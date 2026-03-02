@@ -21,12 +21,12 @@ class MascotaController extends Controller
     */
     public function index()
     {
-        $mascotas = Mascota::with(['raza', 'cliente'])->get();
+        $mascotas = Mascota::with(['raza', 'cliente'])->paginate(15);
         return response()->json($mascotas);
     }
 
     public function indexVisibles() {
-        $mascotas = Mascota::with(['raza', 'cliente'])->where('visibilidad', 'visible')->get();
+        $mascotas = Mascota::with(['raza', 'cliente'])->where('visibilidad', 'visible')->paginate(15);
         return response()->json($mascotas);
     }
 
