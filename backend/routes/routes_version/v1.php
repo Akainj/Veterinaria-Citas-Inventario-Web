@@ -6,6 +6,7 @@ use App\Http\Controllers\RazaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\MascotaController;
+use Illuminate\Http\Request;
 use App\Http\Controllers\ConsultaController;
 
 // autenticación y manejo de cuentas
@@ -23,7 +24,6 @@ Route::prefix('producto')->group(function(){
     Route::post('/store',[ProductoController::class,'store']);
     Route::patch('/update/{id}',[ProductoController::class,'update']);
     Route::post('/search',[ProductoController::class,'search']);
-    Route::delete('/delete/{id}',[ProductoController::class,'delete']);
 });
 
 // manejo de animales
@@ -32,6 +32,7 @@ Route::get('/index',[AnimalController::class,'index']);
 Route::Post('store',[AnimalController::class,'store']);
 Route::Patch('/update/{id}',[AnimalController::class,'update']);
 Route::post('/search',[AnimalController::class,'search']);
+Route::delete('/delete/{id}',[AnimalController::class,'delete']);
 });
 
 // manejo de razas
