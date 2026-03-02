@@ -7,6 +7,8 @@ use App\Models\Raza;
 use App\Traits\ApiResponse;
 use App\Models\Animales;
 use Illuminate\Http\Request;
+use App\Http\Resources\RazaResource;
+use PhpParser\Node\Stmt\TryCatch;
 
 class RazaController extends Controller
 {
@@ -42,7 +44,7 @@ class RazaController extends Controller
 
         $razas = $query->paginate(15)->withQueryString();
         return $this->respuesta(
-            $razas,
+            RazaResource::collection($razas),
             'Razas obtenidas correctamente',
             200
         );
@@ -52,7 +54,7 @@ class RazaController extends Controller
     {
         $raza = Raza::create($request->validated());
         return $this->respuesta(
-            $raza,
+            new RazaResource($raza),
             'Raza creada correctamente',
             201
         );
@@ -61,7 +63,8 @@ class RazaController extends Controller
     public function show($id)
     {
         $raza = Raza::findOrFail($id);
-        return $this->Respuesta($raza, 
+        return $this->Respuesta(
+            new RazaResource($raza), 
         'Raza obtenida correctamente', 
         200
         );
@@ -73,7 +76,7 @@ class RazaController extends Controller
         $raza->update($request->validated());
 
         return $this->Respuesta(
-            $raza,
+            new RazaResource($raza),
             'Raza actualizada correctamente',
             200
         );
@@ -83,9 +86,10 @@ class RazaController extends Controller
     {
         $raza = Raza::findOrFail($id);
         $raza->delete();
+        
         return $this->Respuesta(
-            $raza,
-            'Raza eliminada correctamente',
+            new RazaResource($raza),
+            "Raza eliminada correctamente",
             200
         );
     }
@@ -95,7 +99,7 @@ class RazaController extends Controller
         $raza->visibilidad = $raza->visibilidad === 'visible'? 'invisible' : 'visible';
         $raza->save();
         return $this->Respuesta(
-            $raza,
+            new RazaResource($raza),
             'Visibilidad cambiada correctamente',
             200
         );
