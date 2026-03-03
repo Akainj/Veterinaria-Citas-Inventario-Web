@@ -17,6 +17,7 @@ return new class extends Migration
             $table->float('subtotal');
             $table->foreign('consulta_servicio_id')->references('id')->on('consulta_servicios');
             $table->foreign('producto_id')->references('id')->on('productos');
+            //$table->softDeletes();
             $table->timestamps();
         });
     }

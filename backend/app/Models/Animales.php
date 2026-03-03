@@ -5,10 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Animales extends Model
 {
-    protected $table = 'Animales';
+    use SoftDeletes;
+    protected $table = 'animales';
 
     protected $fillable = [
         'nombre',
@@ -19,7 +21,7 @@ class Animales extends Model
     }
 
     public function scopeFilter($query,$request):Builder{
-        return $query->where('visibilidad','!=','removido')
+        return $query->where('deleted_at','!=',null)
         ->when($request->nombre,function($query,$nombre){
             $query->where('nombre','like',"%$nombre%");
         })

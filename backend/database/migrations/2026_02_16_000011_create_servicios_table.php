@@ -12,7 +12,8 @@ return new class extends Migration
             $table->id();
             $table->string('nombre', 50)->unique();
             $table->text('descripcion')->nullable();
-            $table->enum('visibilidad', ['visible', 'invisible', 'removido']);
+            $table->enum('visibilidad', ['visible', 'invisible'/*, 'removido'*/])->default('visible');
+            $table->softDeletes();
             $table->timestamps();
         });
     }

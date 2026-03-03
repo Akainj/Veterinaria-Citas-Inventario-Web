@@ -15,13 +15,14 @@ return new class extends Migration
             $table->id();
             $table->string('nombre');
             $table->string('telefono', 10);
-            $table->enum('estado', ['registrado', 'pendiente', 'removido'])->default('pendiente');
+            $table->enum('estado', ['registrado', 'pendiente'/*, 'removido'*/])->default('pendiente');
             $table->string('email',100)->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password')->nullable();
             $table->unsignedBigInteger('rol_id');
             $table->foreign('rol_id')->references('id')->on('roles');
             $table->rememberToken();
+            $table->softDeletes();
             $table->timestamps();
         });
 

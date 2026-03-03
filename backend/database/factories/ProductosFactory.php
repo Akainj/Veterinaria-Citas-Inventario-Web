@@ -25,7 +25,7 @@ class ProductosFactory extends Factory
             'precio_compra'=>Fake()->randomDigitNotNull(),
             'precio_venta'=>Fake()->randomDigitNotNull(),
             'cantidad'=>Fake()->randomDigitNotNull(),
-            'visibilidad'=>fake()->randomElement(['visible','invisible','removido']),
+            'visibilidad'=>fake()->randomElement(['visible','invisible']),
             'medida'=>fake()->randomElement(['gramos','kilos','mililitros','litros','unidad'])
         ];
     }

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->decimal('precio_total', 10, 2)->default(0);
             $table->unsignedBigInteger('consulta_id')->unique();
             $table->foreign('consulta_id')->references('id')->on('consultas')->onDelete('cascade')->onUpdate('cascade');
+            //$table->softDeletes();
             $table->timestamps();
         });
     }
