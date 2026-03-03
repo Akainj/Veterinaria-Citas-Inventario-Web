@@ -76,4 +76,10 @@ class User extends Authenticatable
     {
         return $this->hasOne(Cliente::class, 'user_id', 'id');
     }
+
+    public function hasRol($nombre): bool
+    {
+        return $this->rol && $this->rol->nombre === $nombre;
+    }
+    
 }
