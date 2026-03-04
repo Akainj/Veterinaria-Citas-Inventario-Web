@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\ConsultaServicio;
 
 class Productos extends Model
 { 
@@ -43,5 +44,13 @@ class Productos extends Model
                  ->when($request->visibilidad,function($q) use ($request){
                      $q->where('visibilidad',$request->visibilidad);
                  });
+    }
+
+    // relacion de muchos a muchos con consultaservicio
+    public function consultaServicios()
+    {
+        return $this->belongsToMany(ConsultaServicio::class, 'consulta_servicios_productos')
+                    ->withPivot('cantidad_usada', 'tipo_venta', 'subtotal')
+                    ->withTimestamps();
     }
 }
