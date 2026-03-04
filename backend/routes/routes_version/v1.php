@@ -9,6 +9,7 @@ use App\Http\Controllers\MascotaController;
 use App\Http\Controllers\CitaController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\ConsultaController;
+use App\Http\Controllers\TrabajadorController;
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
@@ -40,7 +41,7 @@ Route::prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
 Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
 });
-});
+
 
 Route::middleware('auth:sanctum')->prefix('cita')->group(function(){
 Route::get('/index',[CitaController::class,'index']);
@@ -67,4 +68,13 @@ Route::prefix('mascotas')->group(function() {
 Route::prefix('consulta')->group(function() {
     Route::apiResource('consulta',ConsultaController::class)->except('destroy');
     Route::get('/obtenerPorCita/{citaId}',[ConsultaController::class,'obtenerPorCita']);
+});
+
+Route::prefix('trabajador')->group(function () {
+    Route::get('/trabajadores', [TrabajadorController::class, 'index']);
+    Route::get('/trabajadores/{id}', [TrabajadorController::class, 'show']);
+    Route::put('/trabajadores/{id}', [TrabajadorController::class, 'update']);
+    Route::put('/trabajadores/{id}/horarios', [TrabajadorController::class, 'syncHorarios']);
+    Route::delete('/trabajadores/{id}/desactivar', [TrabajadorController::class, 'desactivarTrabajador']);
+    Route::put('/trabajadores/{id}/activar', [TrabajadorController::class, 'activarTrabajador']);
 });
