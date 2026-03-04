@@ -5,6 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Servicio;
 use App\Models\Consulta;
+use App\Models\ConsultaServicioProductos;
+use App\Models\Productos;
+
 class ConsultaServicio extends Model
 {
     protected $fillable = [
@@ -24,5 +27,18 @@ class ConsultaServicio extends Model
     public function consulta()
     {
         return $this->belongsTo(Consulta::class);
+    }
+
+
+    public function productos()
+    {
+        return $this->belongsToMany(Productos::class, 'consulta_servicios_productos')
+                    ->withPivot('cantidad_usada', 'tipo_venta', 'subtotal')
+                    ->withTimestamps();
+    }
+
+    public function consultaServicioProductos()
+    {
+        return $this->hasMany(ConsultaServicioProductos::class);
     }
 }
