@@ -40,7 +40,6 @@ Route::prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
 Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
 });
-});
 
 Route::middleware('auth:sanctum')->prefix('cita')->group(function(){
 Route::get('/index',[CitaController::class,'index']);
