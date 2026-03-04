@@ -24,7 +24,7 @@ return new class extends Migration
         });
 
         // Restricción para evitar citas duplicadas en el mismo horario para el mismo trabajador
-        DB::statement('ALTER TABLE citas ADD CONSTRAINT unique_cita_trabajador_fecha UNIQUE (horario_trabajador_id, fecha)');
+        // DB::statement('ALTER TABLE citas ADD CONSTRAINT unique_cita_trabajador_fecha UNIQUE (horario_trabajador_id, fecha)');
     }
 
     public function down(): void
