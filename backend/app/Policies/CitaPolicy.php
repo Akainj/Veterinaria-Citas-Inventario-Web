@@ -57,13 +57,7 @@ class CitaPolicy
 */
     public function viewAny(User $user): bool
     {
-       return false;
-    }
-
-
-    public function view(User $user, Cita $cita): bool
-    {
-        if(($user->hasRol('cliente') && $cita->mascota->cliente_id == $user->cliente->id)){
+        if($user->hasRol('cliente') ){
             return true;
         }
         if($user->hasRol('administrador')|| $user->hasRol('trabajador')){
@@ -73,18 +67,20 @@ class CitaPolicy
     }
 
 
-    public function cancel(User $user,Cita $cita): bool{
-        $hora = TrabajadorHorario::where('id','=',$cita->horario_trabajador_id)->first();
+    public function view(User $user, Cita $cita): bool
+    {
+        return false;
+    }
 
-        $fecha = $cita->fecha.' '.$hora->horario->inicio_hora;
-        $fecha = Carbon::parse($cita->fecha);
+
+    public function cancel(User $user,Cita $cita): bool{
         if($user->hasRol('cliente')){
-          if(($cita->mascota->cliente_id === $user->cliente->id) && (Carbon::now()->diffInDays($fecha)>1)){
-                return true;
-          }
-          throw new AuthorizationException('el usuario no tiene permisos para cancelar la cita');          
+            return true;       
         }   
         if($user->hasRol('administrador')){
+                return true;
+        }
+        if($user->hasRol('trabajador')){
                 return true;
         }
         throw new AuthorizationException('el usuario no tiene permisos para ajecutar esta accion');
@@ -111,10 +107,23 @@ class CitaPolicy
             if($user->trabajador->id == $hora->trabajador_id){
                 return true;
             } 
-            throw new AuthorizationException('la accion no se pudo ejecutar, revise que la mascota exista y sea visible, o que el trabajador asignado a la cita sea el mismo que esta intentando realizar la accion');
+            throw new AuthorizationException('la accion no se pudo ejecutar, revise que el trabajador asignado a la cita sea el mismo que esta intentando realizar la accion');
         }
 
         throw new AuthorizationException('el usuario no tiene permisos para ajecutar esta accion');
+    }
+
+    public function changeStatus(User $user, Cita $cita){
+        if($user->hasRol('administrador')){
+                return true;
+        }
+        if($user->hasRol('trabajador')){
+            if($user->trabajador->id == $cita->horarioTrabajador->trabajador->id){
+                 return true;
+            }
+            throw new AuthorizationException('el trabajador no puede cambiar estados que no son de el');
+        }
+        throw new AuthorizationException('el usuario no tiene permisos para cambiar el estado de esta cita');
     }
 
 }

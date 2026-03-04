@@ -14,27 +14,47 @@ class CitaService{
         // Constructor vacío
     }
 
-    public function createCita($data)
-    {
-        // Lógica para crear una cita
-        // Validar datos, guardar en la base de datos, etc.
-        return "Cita creada con éxito";
-    }
-
     public function getCita($id)
     {
         // Lógica para obtener una cita por su ID
         return "Detalles de la cita con ID: $id";
     }
-    public function deleteCita($id)
+    public function CancelCita($cita,$request)
     {
-        // Lógica para eliminar una cita por su ID
-        return "Cita con ID: $id eliminada con éxito";
+        if($cita->consulta || $cita->estado == 'cancelada' || $cita->estado =='realizada'){
+            throw new CitaException('el estado actual de la cita no permite generar cancelaciones');
+        }
+        $user = $request->user();
+        if($user->hasRol('cliente')){
+         $fecha = Carbon::parse($cita->fecha->format('Y-m-d').' '.$cita->horarioTrabajador->horario->inicio_hora);
+            if($fecha->lessThanOrEqualTo(now()->addDay())){
+            throw new CitaException('El plazo para hacer alguna modificacion a la cita a caducado, contacte con el trabajador');
+            }
+            if($cita->mascota->cliente->id != $user->cliente->id){
+                throw new CitaException('No puedes cancelar citas que no te pertenecen');
+            }
+            $cita->update(['estado'=>'cancelada']);
+            return $cita;
+        }
+
+        if($user->hasRol('trabajador')){
+            if($cita->horarioTrabajador->trabajador->id != $user->trabajador->id){
+                throw new CitaException('No puedes cancelar citas que no te pertenecen');
+            }
+            $cita->update(['estado'=>'cancelada']);
+            return $cita;
+        }
+
+        if($user->hasRol('administrador')){
+            $cita->update(['estado'=>'cancelada']);
+            return $cita;
+        }
+        throw new CitaException('Error al cancelar la cita');
     }
 
     public function updateCita(Cita $cita,Request $request)
     {
-        $disponibilidad = Cita::where('horario_trabajador_id',$request->horario_trabajador_id)->where('fecha',$request->fecha)->where('id','!=',$cita->id)->exists();
+        $disponibilidad = Cita::where('horario_trabajador_id',$request->horario_trabajador_id)->where('fecha',$request->fecha)->where('id','!=',$cita->id)->where('estado','agendada')->orWhere('estado','en_proceso')->exists();
         if($disponibilidad){
              throw new CitaException('este trabajador ya tiene una cita agendada a esa hora y a esa fecha');
         }
@@ -55,7 +75,7 @@ class CitaService{
         if($user->hasRol('cliente')){
            
             if($fecha->lessThanOrEqualTo(now()->addDay())){
-            throw new CitaException('El plazo para cancelar la cita a caducado, contacte con el trabajador');
+            throw new CitaException('El plazo para hacer alguna modificacion a la cita a caducado, contacte con el trabajador');
             }
 
             $cita->update([
@@ -82,4 +102,86 @@ class CitaService{
         }
         
     }
+    
+    public function changeStatus(Cita $cita,Request $request)
+    {
+        $cita->update(['estado'=>$request->estado]);
+        return $cita;
+    }
+
+    public function index(Request $request){
+        $user= $request->user();
+        if($user->hasRol('cliente')){
+            return Cita::with('mascota','horarioTrabajador.trabajador.user','consulta')->whereHas('mascota',function($query) use ($user){
+                $query->where('cliente_id','=',$user->cliente->id);
+            })->paginate(15);
+        }
+
+        if($user->hasRol('trabajador')){
+            return Cita::with('mascota','horarioTrabajador.trabajador','consulta','mascota.cliente.user')->whereHas('horarioTrabajador',function($query) use ($user){
+                $query->where('trabajador_id','=',$user->trabajador->id);
+            })->paginate(15);
+        }
+        if($user->hasRol('administrador')){
+            return Cita::with('mascota','horarioTrabajador.trabajador.user','consulta','mascota.cliente.user')->paginate(15);
+        }
+        throw new CitaException('Error al obtener las citas');
+    }
+
+    public function search(Request $request)
+{
+    $user = $request->user();
+
+    if ($user->hasRol('cliente')) {
+
+        return Cita::query()
+
+            // 🔹 Cargar relaciones (sin filtros aquí)
+            ->with([
+                'mascota',
+                'horarioTrabajador.trabajador.user',
+                'consulta'
+            ])
+
+            // 🔹 Asegurar que la cita pertenece al cliente
+            ->whereHas('mascota', function ($query) use ($user, $request) {
+
+                $query->where('cliente_id', $user->cliente->id)
+
+                    ->when($request->name, function ($q) use ($request) {
+                        $q->where('nombre', 'like', '%' . $request->name . '%');
+                    });
+            })
+
+            // 🔹 Filtrar por trabajador (esto SÍ debe ir en whereHas)
+            ->when($request->trabajador, function ($query) use ($request) {
+
+                $query->whereHas('horarioTrabajador.trabajador.user', function ($q) use ($request) {
+                    $q->where('name', 'like', '%' . $request->trabajador . '%');
+                });
+            })
+
+            // 🔹 Filtros directos sobre citas
+            ->when($request->estado, function ($query) use ($request) {
+                $query->where('estado', $request->estado);
+            })
+
+            ->when($request->fecha, function ($query) use ($request) {
+
+                if ($request->fecha_final) {
+                    $query->whereBetween('fecha', [$request->fecha, $request->fecha_final]);
+                } else {
+                    $query->whereDate('fecha', $request->fecha);
+                }
+            })
+
+            ->when($request->tipo, function ($query) use ($request) {
+                $query->where('tipo', $request->tipo);
+            })
+
+            ->paginate(15);
+    }
+
+    throw new CitaException('Error al obtener las citas');
+}
 }

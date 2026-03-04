@@ -5,11 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Trabajador extends Model
 {
-    use SoftDeletes;
+    //use SoftDeletes;
 
     protected $table = 'trabajadores';
 
@@ -24,5 +25,9 @@ class Trabajador extends Model
     
     public function horarios():BelongsToMany{
         return $this->belongsToMany(Horario::class,'horario_trabajador','trabajador_id','horario_id')->withPivot('asignado')->withTimestamps();
+    }
+
+    public function horarioTrabajadores():HasMany{
+        return $this->hasMany(TrabajadorHorario::class,'trabajador_id');
     }
 }
