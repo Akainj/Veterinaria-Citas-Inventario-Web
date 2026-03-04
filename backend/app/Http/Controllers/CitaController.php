@@ -8,8 +8,10 @@ use Illuminate\Http\Request;
 use App\Models\Cita;
 use App\Models\Mascota;
 use App\Models\TrabajadorHorario;
+use App\Services\CitaService;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Auth\Access\AuthorizationException;
 class CitaController extends Controller
@@ -19,6 +21,7 @@ class CitaController extends Controller
         $cita = Cita::findOrFail($id);
         try{
             $this->authorize('view',[$cita]);
+            
             return $this->Respuesta($cita,'todas las citas',200,null);
         }catch(AuthorizationException $e){
         return $this->Respuesta(null,'no autorizado',403,$e);
@@ -50,31 +53,9 @@ class CitaController extends Controller
 
     public function update(CitaRequest $request, $id){
         $cita = Cita::With('mascota')->findOrFail($id);
-        try{
-            $this->authorize('update',[$cita,$request]);
-            if($request->user()->hasRol('administrador')){
-                $cita->update([
-                    'fecha'=>$request->fecha,
-                    'tipo'=>$request->tipo,
-                    'descripcion'=>$request->descripcion,
-                    'mascota_id'=>$request->mascota_id,
-                    'horario_trabajador_id'=>$request->horario_trabajador_id
-                ]);
-                return $this->Respuesta(new CitaResource($cita),'cita actualizada',200,null);
-            }
-
-            if($request->user()->hasRol('cliente')){
-                $cita->update([
-                    'descripcion'=>$request->descripcion,
-                ]);
-                return $this->Respuesta(new CitaResource($cita),'cita actualizada',200,null);
-            }
-
-            return $this->Respuesta(null,'no se pudo actualizar la cita',403,'el usuario no tiene permisos para actualizar');
-
-        }catch(AuthorizationException $e){
-            return $this->Respuesta(null,'no se pudo actualizar la cita',403,$e->getMessage());
-        }
+        $this->authorize('update',[$cita,$request]);
+        $citaservice = new CitaService();
+        return $this->Respuesta(new CitaResource($citaservice->updateCita($cita,$request)),'cita actualizada',200,null);
     }
 
     public function cancel($id){
