@@ -10,7 +10,7 @@ use App\Models\User;
 
 class Cliente extends Model
 {
-    use SoftDeletes;
+   // use SoftDeletes;
     protected $table = 'clientes';
 
     protected $fillable = [
