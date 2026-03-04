@@ -35,12 +35,12 @@ class AnimalController extends Controller
     public function update(AnimalRequest $request,$id)
     {
         $request->validate([
-        'visibilidad'=>['required','in:visible,invisible,removido']
+        'visibilidad'=>['required','in:visible,invisible']
         ],[
         'visibilidad.required'=>'La visibilidad es requerida',
-        'visibilidad.in'=>'La visibilidad debe ser visible, invisible o removido'
+        'visibilidad.in'=>'La visibilidad debe ser visible o invisible'
         ]);
-        $animal = Animales::where('visibilidad','!=','removido')->find($id);
+        $animal = Animales::where('deleted_at','!=',null)->find($id);
         if(!$animal){
             return $this->Respuesta(null,'Animal no encontrado',404,'not found');
         }
@@ -48,5 +48,14 @@ class AnimalController extends Controller
             'nombre'=>$request->nombre,
             'visibilidad'=>$request->visibilidad]);
         return $this->Respuesta(new AnimalResource($animal),'Animal actualizado correctamente',200,null);
+    }
+
+    public function delete($id){
+        $animal = Animales::find($id);
+        if(!$animal){
+            return $this->Respuesta(null,'Animal no encontrado',404,'not found');
+        }
+        $animal->delete();
+        return $this->Respuesta(null,'Animal eliminado correctamente',200,null);
     }
 }
