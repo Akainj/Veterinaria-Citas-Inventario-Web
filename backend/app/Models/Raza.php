@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Animales;
+use App\Models\Mascota;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Raza extends Model
+{
+    use SoftDeletes;
+    protected $table = 'razas';
+    
+    protected $fillable = [
+        'nombre',
+        'animal_id',
+        'visibilidad'
+    ];
+
+    
+    public function mascotas(){
+        return $this->hasMany(Mascota::class);
+    }
+
+    public function animal()
+    {
+        return $this->belongsTo(Animales::class);
+    }
+}

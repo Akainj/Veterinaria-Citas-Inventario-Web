@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\ProductFilterRequest;
+use Illuminate\Http\Request;
+use App\Http\Requests\ProductoRequest;
+use App\Models\Productos;
+use App\Http\Resources\ProductoResource;
+use App\Traits\ApiResponse;
+class ProductoController extends Controller
+{
+    use ApiResponse;
+    public function index(){
+        $productos = Productos::where('deleted_at','=',null)->paginate(15);
+        if($productos->isEmpty()){
+            return $this->Respuesta(null,'No se encontraron productos',404,null);
+        }
+        return $this->Respuesta(ProductoResource::collection($productos),'15 productos',200,null);
+    }
+
+    public function search(ProductFilterRequest $request){
+        $productos = Productos::Filter($request)->paginate(15);
+        if($productos->isEmpty()){
+            return $this->Respuesta(null,'No se encontraron productos con los criterios de búsqueda',404,null);
+        }
+        return $this->Respuesta(ProductoResource::collection($productos),'Productos encontrados',200,null);
+    }
+
+    public function store(ProductoRequest $request){
+        $producto = Productos::create($request->validated());
+        return $this->Respuesta(new ProductoResource($producto),'Producto creado correctamente',201,null);
+    }
+    public function delete($id){
+        $producto = Productos::where('deleted_at','=',null)->find($id);
+         if(!$producto){
+            return $this->Respuesta(null,'Producto no encontrado',404,null);
+        }
+        $producto->delete();
+        return $this->Respuesta($producto,'Producto eliminado correctamente',200,null);
+    }
+
+    public function update(ProductoRequest $request,$id){
+        $producto = Productos::where('deleted_at','!=',null)->find($id);
+        if(!$producto){
+            return $this->Respuesta(null,'Producto no encontrado',404,null);
+        }
+        $producto->update($request->validated());
+        return $this->Respuesta(new ProductoResource($producto),'Producto actualizado correctamente',200,null);
+    }
+}

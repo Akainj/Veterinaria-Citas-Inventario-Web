@@ -18,6 +18,13 @@ Route::prefix('/ServiciosV1')->group(function (){
     });
 });
 
+
+Route::prefix('v1')->group(function () {
+    require __DIR__.'/routes_version/v1.php';
+})/*->middleware('auth:sanctum')*/;
+
+
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
