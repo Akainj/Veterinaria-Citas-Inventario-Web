@@ -136,14 +136,14 @@ class CitaService{
 
         return Cita::query()
 
-            // 🔹 Cargar relaciones (sin filtros aquí)
+        
             ->with([
                 'mascota',
                 'horarioTrabajador.trabajador.user',
                 'consulta'
             ])
 
-            // 🔹 Asegurar que la cita pertenece al cliente
+        
             ->whereHas('mascota', function ($query) use ($user, $request) {
 
                 $query->where('cliente_id', $user->cliente->id)
@@ -153,7 +153,7 @@ class CitaService{
                     });
             })
 
-            // 🔹 Filtrar por trabajador (esto SÍ debe ir en whereHas)
+            
             ->when($request->trabajador, function ($query) use ($request) {
 
                 $query->whereHas('horarioTrabajador.trabajador.user', function ($q) use ($request) {
@@ -161,7 +161,7 @@ class CitaService{
                 });
             })
 
-            // 🔹 Filtros directos sobre citas
+           
             ->when($request->estado, function ($query) use ($request) {
                 $query->where('estado', $request->estado);
             })

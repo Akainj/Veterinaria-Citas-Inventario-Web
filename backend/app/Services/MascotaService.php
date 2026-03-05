@@ -6,9 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\TrabajadorHorario;
 use App\Models\Cita;
 use App\Models\Mascota;
-use App\Models\User;
 use Carbon\Carbon;
-
+use Illuminate\Support\Facades\DB;
 class MascotaService{
     public function __construct()
     {
@@ -39,7 +38,7 @@ class MascotaService{
             if($mascota->cliente_id !== $user->cliente->id){
             throw new CitaException('solo puedes agendar cita a mascotas que te pertenencen');
             }
-           return  Cita::create($request->validated());
+           return $this->CitaProcedure($request);  //Cita::create($request->validated());
 
         }
 
@@ -65,5 +64,23 @@ class MascotaService{
 
         }
     throw new CitaException('error al generar la cita');
+    }
+
+    public function CitaProcedure(Request $request){
+        // throw new \Exception('Not implemented');
+        try{
+             $cita =  DB::Select('CALL create_cita(?,?,?,?,?)', [
+            $request->fecha,
+            $request->tipo,
+            $request->descripcion,
+            $request->mascota_id,
+            $request->horario_trabajador_id
+        ]);
+          $id = $cita[0]->id ?? throw new CitaException('No se pudo crear la cita');
+          return Cita::with(['mascota','horarioTrabajador'])->findOrFail($id);
+        }catch(\Throwable $e){
+            throw new CitaException('Error al crear la cita: '.$e->getMessage());
+        }
+
     }
 }
