@@ -135,52 +135,172 @@ class CitaService{
     if ($user->hasRol('cliente')) {
 
         return Cita::query()
-
-        
             ->with([
                 'mascota',
+                'mascota.raza',
+                'mascota.raza.animal',
                 'horarioTrabajador.trabajador.user',
                 'consulta'
             ])
-
-        
+            //mascota
             ->whereHas('mascota', function ($query) use ($user, $request) {
-
                 $query->where('cliente_id', $user->cliente->id)
-
-                    ->when($request->name, function ($q) use ($request) {
-                        $q->where('nombre', 'like', '%' . $request->name . '%');
+                    ->when($request->mascota, function ($q) use ($request) {
+                        $q->where('nombre', 'like', '%' . $request->mascota . '%');
                     });
             })
-
-            
-            ->when($request->trabajador, function ($query) use ($request) {
-
-                $query->whereHas('horarioTrabajador.trabajador.user', function ($q) use ($request) {
-                    $q->where('name', 'like', '%' . $request->trabajador . '%');
-                });
+            //razas
+            ->when($request->raza, function ($query) use ($request) {
+                     $query->whereHas('mascota.raza', function ($q) use ($request) {
+                        $q->where('nombre', 'like', '%' . $request->raza . '%');
+                    });
             })
-
-           
+            //animal
+            ->when($request->animal, function ($query) use ($request) {
+                     $query->whereHas('mascota.raza.animal', function ($q) use ($request) {
+                        $q->where('nombre', 'like', '%' . $request->animal . '%');
+                    });
+            })
+            //trabajador
+            ->when($request->trabajador, function ($query) use ($request) {
+                $query->whereHas('horarioTrabajador.trabajador.user', function ($q) use ($request) {
+                    $q->where('nombre', 'like', '%' . $request->trabajador . '%');
+                });
+            })      
+            //consulta     
             ->when($request->estado, function ($query) use ($request) {
                 $query->where('estado', $request->estado);
             })
-
+            //fecha
             ->when($request->fecha, function ($query) use ($request) {
-
                 if ($request->fecha_final) {
                     $query->whereBetween('fecha', [$request->fecha, $request->fecha_final]);
                 } else {
                     $query->whereDate('fecha', $request->fecha);
                 }
             })
-
             ->when($request->tipo, function ($query) use ($request) {
                 $query->where('tipo', $request->tipo);
             })
-
             ->paginate(15);
     }
+
+     if ($user->hasRol('administrador')) {
+
+        return Cita::query()
+            ->with([
+                'mascota',
+                'mascota.raza',
+                'mascota.raza.animal',
+                'mascota.cliente.user',
+                'horarioTrabajador.trabajador.user',
+                'consulta'
+            ])
+            //mascota
+
+            ->when($request->mascota, function ($q) use ($request) {
+                    $q->where('nombre', 'like', '%' . $request->mascota . '%');
+            })
+            //razas
+            ->when($request->raza, function ($query) use ($request) {
+                     $query->whereHas('mascota.raza', function ($q) use ($request) {
+                        $q->where('nombre', 'like', '%' . $request->raza . '%');
+                    });
+            })
+            //animal
+            ->when($request->animal, function ($query) use ($request) {
+                     $query->whereHas('mascota.raza.animal', function ($q) use ($request) {
+                        $q->where('nombre', 'like', '%' . $request->animal . '%');
+                    });
+            })
+            //trabajador
+            ->when($request->trabajador, function ($query) use ($request) {
+                $query->whereHas('horarioTrabajador.trabajador.user', function ($q) use ($request) {
+                    $q->where('nombre', 'like', '%' . $request->trabajador . '%');
+                });
+            })    
+            //cliente
+            ->when($request->cliente,function($query) use($request){
+                $query->whereHas('mascota.cliente.user',function($q) use ($request){
+                    $q->where('nombre','like','%'.$request->cliente.'%');
+                });
+            })
+            //consulta     
+            ->when($request->estado, function ($query) use ($request) {
+                $query->where('estado', $request->estado);
+            })
+            //fecha
+            ->when($request->fecha, function ($query) use ($request) {
+                if ($request->fecha_final) {
+                    $query->whereBetween('fecha', [$request->fecha, $request->fecha_final]);
+                } else {
+                    $query->whereDate('fecha', $request->fecha);
+                }
+            })
+            ->when($request->tipo, function ($query) use ($request) {
+                $query->where('tipo', $request->tipo);
+            })
+            ->paginate(15);
+    }
+
+    if($user->hasRol('trabajador')){
+        return Cita::query()
+            ->with([
+                'mascota',
+                'mascota.raza',
+                'mascota.raza.animal',
+                'mascota.cliente.user',
+                'horarioTrabajador.trabajador.user',
+                'consulta'
+            ])
+            //trabajador
+            ->whereHas('horarioTrabajador', function ($query) use ($request,$user) {
+                $query->where('trabajador_id','=',$user->trabajador->id)
+                ->when($request->trabajador, function ($q) use ($request) {
+                    $q->where('nombre', 'like', '%' . $request->trabajador . '%');
+                });
+            })   
+
+            //mascota
+            ->when($request->mascota, function ($q) use ($request) {
+                    $q->where('nombre', 'like', '%' . $request->mascota . '%');
+            })
+            //razas
+            ->when($request->raza, function ($query) use ($request) {
+                     $query->whereHas('mascota.raza', function ($q) use ($request) {
+                        $q->where('nombre', 'like', '%' . $request->raza . '%');
+                    });
+            })
+            //animal
+            ->when($request->animal, function ($query) use ($request) {
+                     $query->whereHas('mascota.raza.animal', function ($q) use ($request) {
+                        $q->where('nombre', 'like', '%' . $request->animal . '%');
+                    });
+            }) 
+            //cliente
+            ->when($request->cliente,function($query) use($request){
+                $query->whereHas('mascota.cliente.user',function($q) use ($request){
+                    $q->where('nombre','like','%'.$request->cliente.'%');
+                });
+            })
+            //consulta     
+            ->when($request->estado, function ($query) use ($request) {
+                $query->where('estado', $request->estado);
+            })
+            //fecha
+            ->when($request->fecha, function ($query) use ($request) {
+                if ($request->fecha_final) {
+                    $query->whereBetween('fecha', [$request->fecha, $request->fecha_final]);
+                } else {
+                    $query->whereDate('fecha', $request->fecha);
+                }
+            })
+            ->when($request->tipo, function ($query) use ($request) {
+                $query->where('tipo', $request->tipo);
+            })
+            ->paginate(15);
+    }
+
 
     throw new CitaException('Error al obtener las citas');
 }
