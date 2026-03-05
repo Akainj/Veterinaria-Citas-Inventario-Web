@@ -62,7 +62,7 @@ class CitaController extends Controller
 
     public function search(Request $request, CitaService $citaService)
     {
-        //$this->authorize('search',Cita::class);
+        $this->authorize('search',Cita::class);
 
         return $this->Respuesta($citaService->search($request),'citas encontradas',200,null);
 

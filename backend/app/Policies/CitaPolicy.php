@@ -126,4 +126,18 @@ class CitaPolicy
         throw new AuthorizationException('el usuario no tiene permisos para cambiar el estado de esta cita');
     }
 
+    public function search(User $user){
+        return true;
+        if($user->hasRol('cliente')){
+            return true;       
+        }   
+        if($user->hasRol('administrador')){
+                return true;
+        }
+        if($user->hasRol('trabajador')){
+                return true;
+        }
+        throw new AuthorizationException('el usuario no tiene permisos para ajecutar esta accion');
+    }
+
 }
