@@ -66,4 +66,4 @@ Route::prefix('mascotas')->group(function() {
 Route::prefix('consulta')->group(function() {
     Route::apiResource('consulta',ConsultaController::class)->except('destroy');
     Route::get('/obtenerPorCita/{citaId}',[ConsultaController::class,'obtenerPorCita']);
-});
+});     
