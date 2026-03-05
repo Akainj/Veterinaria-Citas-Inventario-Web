@@ -24,7 +24,7 @@ class RazaController extends Controller
             case 'animal':
                 $query->orderBy(
                     Animales::select('nombre')
-                    ->whereColumn('razas.animal_id', 'animal.id')
+                    ->whereColumn('razas.animal_id', 'animal_id')
                     ->limit(1),
                     'asc'
                 );
