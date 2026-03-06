@@ -28,7 +28,7 @@ class ProductoRequest extends FormRequest
             'precio_venta'=>['required','numeric','min:0'],
             'cantidad'=>['required','numeric','min:0'],
             'visibilidad'=>['required','in:visible,invisible'],
-            'medida'=>['required','in:gramos,kilos,mililitros,litros,unidades']
+            'medida'=>['required','in:gramos,kilos,mililitros,litros,unidad']
         ];
     }
 

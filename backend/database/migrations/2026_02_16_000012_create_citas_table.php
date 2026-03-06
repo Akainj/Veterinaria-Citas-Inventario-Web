@@ -21,10 +21,11 @@ return new class extends Migration
             $table->foreign('horario_trabajador_id')->references('id')->on('horario_trabajador');
             //$table->softDeletes();
             $table->timestamps();
+            $table->unique(['horario_trabajador_id', 'fecha'], 'unique_cita_trabajador_fecha');
         });
 
         // Restricción para evitar citas duplicadas en el mismo horario para el mismo trabajador
-        DB::statement('ALTER TABLE citas ADD CONSTRAINT unique_cita_trabajador_fecha UNIQUE (horario_trabajador_id, fecha)');
+        // DB::statement('ALTER TABLE citas ADD CONSTRAINT unique_cita_trabajador_fecha UNIQUE (horario_trabajador_id, fecha)');
     }
 
     public function down(): void

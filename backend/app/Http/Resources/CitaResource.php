@@ -19,6 +19,10 @@ class CitaResource extends JsonResource
             'fecha'=>$this->fecha->format('Y-m-d'),
             'tipo'=>$this->tipo,
             'descripcion'=>$this->descripcion,
+            'mascota'=>$this->whenLoaded('mascota'),
+            'horario_trabajador'=>$this->whenLoaded('horarioTrabajador'),
+            'consulta'=>$this->whenLoaded('consulta'),
+            'cliente'=>$this->whenLoaded('cliente')
         ];
     }
 }
