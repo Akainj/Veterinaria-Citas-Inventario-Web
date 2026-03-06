@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Models\Servicios;
 use App\Http\Controllers\ServiciosController;
 
-Route::prefix('/ServiciosV1')->group(function (){
+/*Route::prefix('/ServiciosV1')->group(function (){
     Route::get('/ObtenerServicios',[ServiciosController::class,'index'])
     ->middleware(['auth:sanctum', 'role:admin,trabajador,cliente']);
 

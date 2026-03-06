@@ -14,7 +14,7 @@ class ServiciosController extends Controller
        $servicio = Servicios::where('visibilidad',$tipo)
          ->orderby($tipo,$direccion)
          ->select('id','tipo','nombre','visibilidad')
-         ->get();
+         ->paginate(15);
 
          return response()->json([
             'response'=>true,
@@ -98,10 +98,9 @@ class ServiciosController extends Controller
       try
       {
        
-       $servicio = DB::table('servicio')->where('id_servicio', $id_servicio)->first();
-        DB::table('servicio')->where('id_servicio', $id_servicio)->update([
-            'visibilidad' => 'eliminado'
-        ]);
+       $servicio = Servicios::find($id)->first();
+       $servicio->delete();
+
 
        return response()->json([
             'res'     => true,
@@ -121,12 +120,11 @@ class ServiciosController extends Controller
     {
         try{
 
-            $servicio = DB::table('servicio')->where('id_servicio', $id_servicio)->first();
+            $servicio = Servicios::find($id);
             $nuevoEstado = $servicio->visibilidad == 'visible' ? 'invisible' : 'visible';
+            $servicio ->visibilidad=$nuevoEstado;
+            $servicio->save();
 
-            DB::table('servicio')->where('id_servicio', $id_servicio)->update([
-                  'visibilidad' => $nuevoEstado
-            ]);
 
         return response()->json([
             'res' => true,

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->enum('tipo',['medico','estetico']);
             $table->string('nombre');
             $table->enum('visibilidad',['visible','invisible','iliminado']);
+            $table->softDeletes();
             $table->timestamps();
         });
     }

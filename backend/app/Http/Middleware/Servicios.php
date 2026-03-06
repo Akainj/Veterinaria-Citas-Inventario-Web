@@ -13,7 +13,7 @@ class Servicios
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-   public function handle(Request $request, Closure $next, ...$roles): Response
+  /* public function handle(Request $request, Closure $next, ...$roles): Response
 {
     if (!auth()->check()) {
         return response()->json(['message' => 'No autenticado'], 401);
@@ -29,4 +29,5 @@ class Servicios
 
     return $next($request);
 }
+    */
 }
