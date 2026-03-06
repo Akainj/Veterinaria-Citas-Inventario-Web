@@ -11,6 +11,7 @@ use App\Models\User;
 
 class Cliente extends Model
 {
+   // use SoftDeletes;
     use /*SoftDeletes,*/ HasFactory;
     protected $table = 'clientes';
 

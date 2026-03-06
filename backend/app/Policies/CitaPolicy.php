@@ -57,40 +57,30 @@ class CitaPolicy
 */
     public function viewAny(User $user): bool
     {
-       return false;
-    }
-
-
-    public function view(User $user, Cita $cita): bool
-    {
-        if(($user->hasRol('cliente') && $cita->mascota->cliente_id == $user->cliente->id)){
+        if($user->hasRol('cliente') ){
             return true;
         }
         if($user->hasRol('administrador')|| $user->hasRol('trabajador')){
             return true;
         }
-     /*   $trabajador = TrabajadorHorario::with('trabajador')->where('id',$cita->horario_trabajador_id)->first();
-        
-        if($user->hasRol('trabajador') && $trabajador->trabajador->id == $user->trabajador->id){
-            return true;
-        }*/
-       // return true;
        throw new AuthorizationException('el usuario no tiene permisos para ver esta cita');
     }
 
 
-    public function cancel(User $user,Cita $cita): bool{
-        $hora = TrabajadorHorario::where('id','=',$cita->horario_trabajador_id)->first();
+    public function view(User $user, Cita $cita): bool
+    {
+        return false;
+    }
 
-        $fecha = $cita->fecha.' '.$hora->horario->inicio_hora;
-        $fecha = Carbon::parse($cita->fecha);
+
+    public function cancel(User $user,Cita $cita): bool{
         if($user->hasRol('cliente')){
-          if(($cita->mascota->cliente_id === $user->cliente->id) && (Carbon::now()->diffInDays($fecha)>1)){
-                return true;
-          }
-          throw new AuthorizationException('el usuario no tiene permisos para cancelar la cita');          
+            return true;       
         }   
         if($user->hasRol('administrador')){
+                return true;
+        }
+        if($user->hasRol('trabajador')){
                 return true;
         }
         throw new AuthorizationException('el usuario no tiene permisos para ajecutar esta accion');
@@ -98,31 +88,56 @@ class CitaPolicy
 
     public function update(User $user, Cita $cita, Request $request): bool
     {
+        $mascota = Mascota::where('id','=',$request->mascota_id)->where('visibilidad','=','visible')->first();
+        if(!$mascota){
+            throw new AuthorizationException('la mascota seleccionada no existe o no es visible');
+        }
         if($user->hasRol('cliente')){
-            $hora = TrabajadorHorario::where('id','=',$cita->horario_trabajador_id)->first();
-            $fecha = $cita->fecha.' '.$hora->horario->inicio_hora;
-            $fecha = Carbon::parse($cita->fecha);
-
-            if(($cita->mascota->cliente_id == $user->cliente->id) && (Carbon::now()->diffInDays($fecha)>1)){
+            if(($mascota->cliente_id == $user->cliente->id)){
                 return true;
             }
-            throw new AuthorizationException('el plazo para realizar cualquier cambio en la cita expiro, contacte al administrador');
+            throw new AuthorizationException('No tienes permiso para ejecutar esta accion');
         }
         if($user->hasRol('administrador')){
-            $mascota = Mascota::findOrFail($request->mascota_id);
-            if($cita->mascota->cliente_id != $mascota->cliente_id){
-            throw new AuthorizationException('solo se pueden agendar mascotas del cliente con la cita original');
-            }
-            if($cita->horario_trabajador_id != $request->horario_trabajador_id || $cita->fecha != $request->fecha){
-                $disponibilidad = Cita::where('horario_trabajador_id',$request->horario_trabajador_id)->where('fecha',$request->fecha)->where('id','!=',$cita->id)->exists();
-                if($disponibilidad){
-                    throw new AuthorizationException('este trabajador ya tiene una cita agendada a esa hora y a esa fecha');
-                }
-            }
             return true;
         }
 
-        throw new AuthorizationException('el usuario no tiene permisos para actualizar la cita');
+        if($user->hasRol('trabajador')){
+            $hora = TrabajadorHorario::where('id','=',$cita->horario_trabajador_id)->first();
+            if($user->trabajador->id == $hora->trabajador_id){
+                return true;
+            } 
+            throw new AuthorizationException('la accion no se pudo ejecutar, revise que el trabajador asignado a la cita sea el mismo que esta intentando realizar la accion');
+        }
+
+        throw new AuthorizationException('el usuario no tiene permisos para ajecutar esta accion');
+    }
+
+    public function changeStatus(User $user, Cita $cita){
+        if($user->hasRol('administrador')){
+                return true;
+        }
+        if($user->hasRol('trabajador')){
+            if($user->trabajador->id == $cita->horarioTrabajador->trabajador->id){
+                 return true;
+            }
+            throw new AuthorizationException('el trabajador no puede cambiar estados que no son de el');
+        }
+        throw new AuthorizationException('el usuario no tiene permisos para cambiar el estado de esta cita');
+    }
+
+    public function search(User $user){
+        return true;
+        if($user->hasRol('cliente')){
+            return true;       
+        }   
+        if($user->hasRol('administrador')){
+                return true;
+        }
+        if($user->hasRol('trabajador')){
+                return true;
+        }
+        throw new AuthorizationException('el usuario no tiene permisos para ajecutar esta accion');
     }
 
 }

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
 class Cita extends Model
 {
     protected $table = 'citas';
@@ -26,6 +28,10 @@ class Cita extends Model
 
     public function horarioTrabajador():BelongsTo{
         return $this->belongsTo(TrabajadorHorario::class,'horario_trabajador_id');
+    }
+
+    public function consulta():HasOne{
+        return $this->hasOne(Consulta::class);
     }
 
     public function scopeFilter($query, $request){
