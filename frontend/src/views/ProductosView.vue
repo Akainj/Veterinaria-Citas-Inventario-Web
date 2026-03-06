@@ -3,5 +3,5 @@ import modal from '../components/modals/ProductoAdd.vue';
 </script>
 
 <template>
-    <modal header="Agregar Producto"></modal>
+    <modal header="Agregar producto" />
 </template>
