@@ -45,7 +45,7 @@ class ConsultaController extends Controller
 
 
         try {
-            // $this->authorize('create', Consulta::class);
+            $this->authorize('create', Consulta::class);
 
             $consulta = Consulta::create($request->validated());
             return $this->Respuesta(
