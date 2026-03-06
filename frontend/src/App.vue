@@ -15,15 +15,6 @@ header {
   line-height: 1.5;
   max-height: 100vh;
 }
-Si se han visto
-21:27
-De hecho le contó cuentos
-21:27
-También le dijo como hacer un nuevo tipo de bomba
-21:27
-Le dio dulces
-21:27
-Tú
 .logo {
   display: block;
   margin: 0 auto 2rem;

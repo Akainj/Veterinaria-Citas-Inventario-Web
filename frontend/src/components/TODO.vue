@@ -1,15 +1,11 @@
-<script setup lang="ts">
-import modal from '../components/modals/ProductoAdd.vue';
-</script>
-
 <template>
-    <div class="wip-container">
+<div class="wip-container">
         <h1 class="wip-text">
-            <span class="letter">W</span>
-            <span class="letter">I</span>
-            <span class="letter">P</span>
+            <span class="letter">T</span>
+            <span class="letter">O</span>
+            <span class="letter">D</span>
+            <span class="letter">O</span>
         </h1>
-        <modal header="Agregar producto" />
     </div>
 </template>
 
@@ -83,4 +79,3 @@ import modal from '../components/modals/ProductoAdd.vue';
     }
 }
 </style>
-

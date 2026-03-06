@@ -19,7 +19,7 @@ Route::post('/login',[AuthController::class,'login']);
 Route::post('/logout',[AuthController::class,'logout']);
 });
 
-Route::/*middleware('auth:sanctum')->*/prefix('producto')->group(function(){
+Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
     Route::get('/index',[ProductoController::class,'index']);
     Route::post('/store',[ProductoController::class,'store']);
     Route::patch('/update/{id}',[ProductoController::class,'update']);
