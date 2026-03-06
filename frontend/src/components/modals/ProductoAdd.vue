@@ -79,7 +79,7 @@ async function guardarProducto(){
 </script>
 
 <template>
-<div class="modal-fondo fixed inset-0 bg-black/50 z-[999] backdrop-blur-sm transition-all duration-300"
+ <div class="modal-fondo fixed inset-0 bg-black/50 z-[999] backdrop-blur-sm transition-all duration-300"
     :class="{ 'opacity-100 visible': isActive, 'opacity-0 invisible': !isActive }"
     @click="cerrarModal">
     <div class="modal-wrapper fixed w-[90%] max-w-[500px] max-h-[90vh] overflow-y-auto transition-all duration-300 gap-20 flex flex-col"
