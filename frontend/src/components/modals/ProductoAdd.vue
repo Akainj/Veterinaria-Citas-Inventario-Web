@@ -82,16 +82,16 @@ async function guardarProducto(){
 <div class="modal-fondo fixed inset-0 bg-black/50 z-[999] backdrop-blur-sm transition-all duration-300"
     :class="{ 'opacity-100 visible': isActive, 'opacity-0 invisible': !isActive }"
     @click="cerrarModal">
-    <div class="modal-wrapper fixed w-[90%] max-w-[500px] transition-all duration-300 gap-20 flex flex-col"
+    <div class="modal-wrapper fixed w-[90%] max-w-[500px] max-h-[90vh] overflow-y-auto transition-all duration-300 gap-20 flex flex-col"
     :class="{
         'opacity-100 visible -translate-x-1/2 -translate-y-1/2 scale-100 top-1/2 left-1/2': isActive,
         'opacity-0 invisible': !isActive
         
     }"
     @click.stop>
-        <div class="modal-contenido rounded-[20px] p-[30px_25px] bg-[#FDFAF5] shadow-[0_10px_30px_rgba(0,0,0,0.15)] gap-2 flex flex-col">
-            <h2 class = "text-2xl font-bold mb-20 text-[#4a7c59]">{{ header }}</h2>
-            <form id="form-producto">
+        <div class="modal-contenido rounded-[20px] p-5 bg-[#FDFAF5] shadow-[0_10px_30px_rgba(0,0,0,0.15)] gap-2 flex flex-col">
+            <h2 class = "text-2xl font-bold mb-4 text-[#4a7c59]">{{ header }}</h2>
+            <form id="form-producto" class="gap-3 flex flex-col">
                 <div class="campos-form mb-[18px]">
                     <label for="nombreProducto" class="block text-[#8B6F47] mb-[6px] font-medium">Nombre</label>
                     <input 
