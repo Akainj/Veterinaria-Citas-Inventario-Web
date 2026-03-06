@@ -52,13 +52,15 @@ Route::post('/search',[CitaController::class,'search']);
 });
 
 // manejo de mascotas
-Route::prefix('mascotas')->group(function() {
+Route::prefix('mascotas')
+->middleware('auth:sanctum')
+->group(function() {
     Route::get('/', [MascotaController::class, 'index']);
     Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
-    //Route::get('/razas', [MascotaController::class, 'index_razas']);
     Route::post('/', [MascotaController::class, 'store']);
     Route::get('/{id}', [MascotaController::class, 'show']);
     Route::put('/{id}', [MascotaController::class, 'update']);
+    Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
     Route::delete('/{id}', [MascotaController::class, 'destroy']);
 });
 
@@ -66,4 +68,4 @@ Route::prefix('mascotas')->group(function() {
 Route::prefix('consulta')->group(function() {
     Route::apiResource('consulta',ConsultaController::class)->except('destroy');
     Route::get('/obtenerPorCita/{citaId}',[ConsultaController::class,'obtenerPorCita']);
-});
+});     

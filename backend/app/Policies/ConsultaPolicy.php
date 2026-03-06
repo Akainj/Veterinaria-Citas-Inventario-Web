@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Consulta;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Access\Response;
 use App\Models\Cita;
 class ConsultaPolicy
@@ -13,7 +14,10 @@ class ConsultaPolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        if($user->hasRol('trabajador') || $user->hasRol('administrador')){
+            return true;
+        }
+        throw new AuthorizationException('El usuario no tiene permisos');
     }
 
     /**
@@ -21,16 +25,21 @@ class ConsultaPolicy
      */
     public function view(User $user, Consulta $consulta): bool
     {
-        return $consulta->cita->estado === 'en_proceso';
+        if($user->hasRol('cliente') || $user->hasRol('trabajador') || $user->hasRol('administrador')){
+            return true;
+        }
+        throw new AuthorizationException('El usuario no tiene permisos para ver una consulta');
     }
 
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user,  $citaId): bool
+    public function create(User $user): bool
     {
-        $cita = Cita::find($citaId);
-        return $cita && $cita->estado === 'en_proceso';
+        if($user->hasRol('administrador') || $user->hasRol('trabajador')){
+            return true;
+        }
+        throw new AuthorizationException('El usuario no tiene permisos para crear una consulta');
     }
 
     /**
@@ -38,7 +47,10 @@ class ConsultaPolicy
      */
     public function update(User $user, Consulta $consulta): bool
     {
-        return $consulta->cita->estado === 'en_proceso';
+        if($user->hasRol('administrador') || $user->hasRol('trabajador')){
+            return true;
+        }
+        throw new AuthorizationException('El usuario no tiene permisos para actualizar una consulta');
     }
 
     /**
