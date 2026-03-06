@@ -16,6 +16,11 @@ const routes: RouteRecordRaw[] = [
     // which is lazy-loaded when the route is visited.
     component: () => import('../views/AboutView.vue'),
   },
+  {
+    path: '/productos',
+    name: 'productos ',
+    component: () => import('../views/ProductosView.vue'),
+  },
 ]
 
 const router = createRouter({
