@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import modal from '../components/modals/ProductoAdd.vue';
-import TODO from '../components/TODO.vue';
+import modal from '@/components/modals/ProductoAdd.vue';
+import TODO from '@/components/TODO.vue';
 </script>
 
 <template>
