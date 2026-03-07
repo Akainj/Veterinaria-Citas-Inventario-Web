@@ -9,6 +9,7 @@ use App\Http\Controllers\MascotaController;
 use App\Http\Controllers\CitaController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\ConsultaController;
+use App\Http\Controllers\ConsultaProductoController;
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
@@ -68,4 +69,11 @@ Route::prefix('mascotas')
 Route::prefix('consulta')->group(function() {
     Route::apiResource('consulta',ConsultaController::class)->except('destroy');
     Route::get('/obtenerPorCita/{citaId}',[ConsultaController::class,'obtenerPorCita']);
-});     
+
+    // manejo de productos de consulta
+    Route::get('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'index']);
+    Route::post('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'store']);
+    Route::put('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'update']);
+    Route::delete('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'destroy']);
+});
+
