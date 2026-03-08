@@ -131,17 +131,26 @@ class CitaService{
     public function search(Request $request)
 {
     $user = $request->user();
-     $queryBuilder = Cita::query()->with([
+
+
+        $queryBuilder = Cita::query()->with([
                 'mascota',
                 'mascota.raza',
                 'mascota.raza.animal',
                 'horarioTrabajador.trabajador.user',
                 'consulta'
         ]);
+    if($request->exclude_deleted){
+        $queryBuilder->whereHas('mascota',function($q){
+            $q->whereNull('deleted_at');
+        });
+    }
+
+    
     if ($user->hasRol('cliente')) {
             //mascota
            $queryBuilder->whereHas('mascota', function ($query) use ($user, $request) {
-                $query->where('cliente_id', $user->cliente->id)
+            $query->where('cliente_id', $user->cliente->id)
                     ->when($request->mascota, function ($q) use ($request) {
                         $q->where('nombre', 'like', '%' . $request->mascota . '%');
                     });
@@ -189,14 +198,14 @@ class CitaService{
             });
     }
     $queryBuilder->when($request->raza, function ($query) use ($request) {
-                     $query->whereHas('mascota.raza', function ($q) use ($request) {
-                        $q->where('nombre', 'like', '%' . $request->raza . '%');
-                    });
+                $query->whereHas('mascota.raza', function ($q) use ($request) {
+                    $q->where('nombre', 'like', '%' . $request->raza . '%');
+                });        
             })
             ->when($request->animal, function ($query) use ($request) {
-                     $query->whereHas('mascota.raza.animal', function ($q) use ($request) {
-                        $q->where('nombre', 'like', '%' . $request->animal . '%');
-                    });
+                    $query->whereHas('mascota.raza.animal', function ($q) use ($request) {
+                    $q->where('nombre', 'like', '%' . $request->animal . '%');
+                });
             }) 
             ->when($request->estado, function ($query) use ($request) {
                 $query->where('estado', $request->estado);
