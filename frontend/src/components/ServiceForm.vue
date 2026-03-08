@@ -25,15 +25,14 @@ console.log(res);
 </script>
 
 <template>
-  <div class="" >
-    <input class="bg-blue-500 hover:bg-fuchsia-500 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-500"
-    v-model="nombre" placeholder="Nombre animal">
+  <div class="flex flex-col h-39 ml-10 mt-10" >
+  <label for="nombre">Ingrese el nombre del animal</label>
+    <input class="bg-amber-900 border h-10 w-50 border-gray-300 rounded px-1 py-1 focus:outline-none focus:ring focus:ring-blue-500"
+    v-model="nombre" placeholder="Nombre animal" name="nombre">
 
-    <button @click="enviar" :disabled="isFetching">
+    <button @click="enviar" :disabled="isFetching" class=" mt-3 h-10 w-40 py-2 bg-gray-900">
       {{ isFetching ? 'Enviando...' : 'Enviar' }}
     </button>
-
-    <pre v-if="data">{{ data }}</pre>
-    <p v-if="error">{{ error }}</p>
+    <p v-if="error">{{error}}</p>
   </div>
 </template>
