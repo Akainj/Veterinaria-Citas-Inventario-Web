@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import TODO from '@/components/TODO.vue';
+import Header from '@/components/Header.vue';
 </script>
 
 <template>
-    <TODO />
+    <Header titulo="Animales"></Header>
 </template>
