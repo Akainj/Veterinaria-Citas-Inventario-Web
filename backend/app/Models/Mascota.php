@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Mascota extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, HasFactory;
 
-    protected $table = 'Mascotas';
+    protected $table = 'mascotas';
 
     protected $fillable = [
         'nombre',
@@ -30,5 +32,9 @@ class Mascota extends Model
     public function cliente()
     {
         return $this->belongsTo(Cliente::class, 'cliente_id', 'id');
+    }
+
+    public function citas():HasMany{
+        return $this->hasMany(Cita::class,'mascota_id','id');
     }
 }

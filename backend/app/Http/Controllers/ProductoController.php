@@ -8,10 +8,14 @@ use App\Http\Requests\ProductoRequest;
 use App\Models\Productos;
 use App\Http\Resources\ProductoResource;
 use App\Traits\ApiResponse;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+
 class ProductoController extends Controller
 {
-    use ApiResponse;
-    public function index(){
+    use ApiResponse, AuthorizesRequests;
+    public function index(Request $request){
+
+        $this->authorize('viewAny',Productos::class);
         $productos = Productos::where('deleted_at','=',null)->paginate(15);
         if($productos->isEmpty()){
             return $this->Respuesta(null,'No se encontraron productos',404,null);
@@ -20,6 +24,7 @@ class ProductoController extends Controller
     }
 
     public function search(ProductFilterRequest $request){
+        $this->authorize('viewAny',[Productos::class]);
         $productos = Productos::Filter($request)->paginate(15);
         if($productos->isEmpty()){
             return $this->Respuesta(null,'No se encontraron productos con los criterios de búsqueda',404,null);
@@ -33,10 +38,12 @@ class ProductoController extends Controller
             return $this->Respuesta(null,'error al crear el producto',400,'el producto con ese nombre y marca ya existen');
         }
 
+        $this->authorize('create',[Productos::class]);
         $producto = Productos::create($request->validated());
         return $this->Respuesta(new ProductoResource($producto),'Producto creado correctamente',201,null);
     }
     public function delete($id){
+        $this->authorize('delete',[Productos::class]);
         $producto = Productos::where('deleted_at','=',null)->find($id);
          if(!$producto){
             return $this->Respuesta(null,'Producto no encontrado',404,null);
@@ -46,7 +53,8 @@ class ProductoController extends Controller
     }
 
     public function update(ProductoRequest $request,$id){
-        $producto = Productos::where('deleted_at','!=',null)->find($id);
+        $this->authorize('update',[Productos::class]);
+        $producto = Productos::where('deleted_at','=',null)->find($id);
         if(!$producto){
             return $this->Respuesta(null,'Producto no encontrado',404,null);
         }

@@ -21,14 +21,19 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);*/
-
         $this->call([
-           //  RolSeeder::class,
-           // HorarioSeeder::class
-           ProductosSeeder::class,
-            AnimalSeeder::class,
             RolSeeder::class,
-            HorarioSeeder::class
+            HorarioSeeder::class,
+            ProductosSeeder::class,
+            AnimalSeeder::class,
+            RazaSeeder::class,
+            UserSeeder::class,
+            ClienteSeeder::class,
+            MascotaSeeder::class,
+            TrabajadorSeeder::class,
+            HorarioTrabajadorSeeder::class,
+            CitaSeeder::class,
+            ConsultaSeeder::class,
         ]);
     }
 }

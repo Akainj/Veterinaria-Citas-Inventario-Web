@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\CitaRequest;
+use App\Http\Resources\CitaResource;
+use Illuminate\Http\Request;
+use App\Models\Cita;
+use App\Models\Mascota;
+use App\Models\TrabajadorHorario;
+use App\Services\CitaService;
+use App\Services\MascotaService;
+use App\Traits\ApiResponse;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Auth\Access\AuthorizationException;
+class CitaController extends Controller
+{
+    use ApiResponse, AuthorizesRequests;
+    public function index(Request $request,CitaService $citaService){
+            $this->authorize('viewAny',[Cita::class]);
+             return $this->Respuesta($citaService->index($request),'todas las citas',200,null);
+            return $this->Respuesta(CitaResource::collection($citaService->index($request)),'todas las citas',200,null);
+
+    }
+
+    public function store(CitaRequest $request){
+        $mascota = Mascota::findOrFail($request->mascota_id);
+        $this->authorize('createCita',[$mascota,$request]);
+        $mascotaService = new MascotaService();
+        return $this->Respuesta(new CitaResource($mascotaService->createCita($mascota,$request)), 'Cita creada exitosamente', 201,null);
+    }
+
+    public function update(CitaRequest $request, $id){
+        $cita = Cita::With('mascota')->findOrFail($id);
+        $this->authorize('update',[$cita,$request]);
+        $citaservice = new CitaService();
+        return $this->Respuesta(new CitaResource($citaservice->updateCita($cita,$request)),'cita actualizada',200,null);
+    }
+
+    public function cancel(Request $request,$id){
+        $cita = Cita::findOrFail($id);
+        $this->authorize('cancel',$cita);
+        $citaservice = new CitaService();
+        return $this->Respuesta(new CitaResource($citaservice->CancelCita($cita,$request)),'cita cancelada',200,null);
+    }
+
+    public function changeStatus(Request $request, $id){
+        $request->validate([
+            'estado' => 'required|in:agendada,en_proceso,realizada,cancelada',
+        ],[
+            'estado.required' => 'El campo estado es obligatorio.',
+            'estado.in' => 'El campo estado debe ser uno de los siguientes valores: agendada, en_proceso, realizada, cancelada.',
+        ]);
+        $cita = Cita::With('mascota')->findOrFail($id);
+        $this->authorize('changeStatus',[$cita,$request]);
+            $citaservice = new CitaService();
+            return $this->Respuesta(new CitaResource($citaservice->changeStatus($cita,$request)),'cita actualizada',200,null);
+        // Lógica para cambiar el estado de una cita a en proceso o a agendada
+    }
+
+    public function search(Request $request, CitaService $citaService)
+    {
+        $this->authorize('search',Cita::class);
+
+        return $this->Respuesta($citaService->search($request),'citas encontradas',200,null);
+
+    }
+
+}

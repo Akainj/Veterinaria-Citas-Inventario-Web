@@ -6,7 +6,10 @@ use Illuminate\Http\Request;
 use App\Models\Mascota;
 use App\Models\Raza;
 use App\Http\Requests\MascotaRequest;
+use App\Http\Requests\CreateClienteRequest;
 use Illuminate\Facades\DB;
+use App\Http\Resources\MascotaResource;
+use App\Models\Cliente;
 
 class MascotaController extends Controller
 {
@@ -21,13 +24,26 @@ class MascotaController extends Controller
     */
     public function index()
     {
-        $mascotas = Mascota::with(['raza', 'cliente'])->get();
-        return response()->json($mascotas);
+        $this->authorize('viewAny', Mascota::class);
+        $mascotas = Mascota::with(['raza', 'cliente'])->paginate(15);
+        return response()->json($mascotas, 200);
     }
 
     public function indexVisibles() {
-        $mascotas = Mascota::with(['raza', 'cliente'])->where('visibilidad', 'visible')->get();
-        return response()->json($mascotas);
+        $user = auth()->user();
+        $this->authorize('viewVisibles', Mascota::class);
+        if($user->hasRol('cliente')) {
+            $mascotas = Mascota::with(['raza'])
+            ->where('cliente_id', $user->cliente->id)
+            ->where('visibilidad', 'visible')
+            ->paginate(15);
+            return response()->json($mascotas, 200);
+        }
+
+        $mascotas = Mascota::with(['raza', 'cliente'])
+        ->where('visibilidad', 'visible')
+        ->paginate(15);
+        return response()->json($mascotas, 200);
     }
 
     /**
@@ -35,9 +51,15 @@ class MascotaController extends Controller
      */
     public function store(MascotaRequest $request)
     {
+        $user = auth()->user();
+        $clienteDestino = Cliente::findOrFail($request->cliente_id);
         $mascota = $request->validated();
+        $this->authorize('create', [Mascota::class, $clienteDestino]);
+        if($user->hasRol('cliente')) {
+            $mascota['cliente_id'] = $user->cliente->id;
+        }
         $mascota = Mascota::create($mascota);
-        return response()->json($mascota, 201);
+        return response()->json(new MascotaResource($mascota), 201);
     }
 
     /**
@@ -46,7 +68,8 @@ class MascotaController extends Controller
     public function show(string $id)
     {
         $mascota = Mascota::with(['raza', 'cliente'])->findOrFail($id);
-        return response()->json($mascota);
+        $this->authorize('view', $mascota);
+        return response()->json($mascota, 200);
     }
 
     /**
@@ -55,16 +78,18 @@ class MascotaController extends Controller
     public function update(MascotaRequest $request, string $id)
     {
         $mascota = Mascota::findOrFail($id);
+        $this->authorize('update', $mascota);
         $data = $request->validated();
         $mascota->update($data);
-        return response()->json($mascota, 200);
+        return response()->json(new MascotaResource($mascota), 200);
     }
 
     public function cambiarEstado(string $id) {
         $mascota = Mascota::findOrFail($id);
+        $this->authorize('switchState', [Mascota::class, $mascota]);
         $mascota->visibilidad = $mascota->visibilidad === 'visible' ? 'invisible' : 'visible';
         $mascota->save();
-        return response()->json($mascota, 200);
+        return response()->json(new MascotaResource($mascota), 200);
     }
 
     /**
@@ -73,6 +98,7 @@ class MascotaController extends Controller
     public function destroy(string $id)
     {
         $mascota = Mascota::findOrFail($id);
+        $this->authorize('delete', $mascota);
         $mascota->delete();
         return response()->json(null, 204);
     }
