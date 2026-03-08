@@ -33,6 +33,11 @@ class ProductoController extends Controller
     }
 
     public function store(ProductoRequest $request){
+        $producto = Productos::where('marca',$request->marca)->where('nombre',$request->nombre)->first();
+        if($producto){
+            return $this->Respuesta(null,'error al crear el producto',400,'el producto con ese nombre y marca ya existen');
+        }
+
         $this->authorize('create',[Productos::class]);
         $producto = Productos::create($request->validated());
         return $this->Respuesta(new ProductoResource($producto),'Producto creado correctamente',201,null);
