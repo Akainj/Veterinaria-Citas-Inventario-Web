@@ -63,11 +63,11 @@ class CitaController extends Controller
         // Lógica para cambiar el estado de una cita a en proceso o a agendada
     }
 
-    public function search(Request $request, CitaService $citaService)
+    public function search(Request $request,CitaService $citaService,$history=false)
     {
         $this->authorize('search',Cita::class);
 
-        return $this->Respuesta($citaService->search($request),'citas encontradas',200,null);
+        return $this->Respuesta($citaService->search($request,$history),'citas encontradas',200,null);
 
     }
 

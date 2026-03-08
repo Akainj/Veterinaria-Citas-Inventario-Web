@@ -128,7 +128,7 @@ class CitaService{
         throw new CitaException('Error al obtener las citas');
     }
 
-    public function search(Request $request)
+    public function search(Request $request,$history)
 {
     $user = $request->user();
 
@@ -183,10 +183,18 @@ class CitaService{
             });
     }
     if($user->hasRol('trabajador')){
-          $queryBuilder->whereHas('horarioTrabajador', function ($query) use ($request,$user) {
-                $query->where('trabajador_id','=',$user->trabajador->id);
-            })   
-            ->when($request->cliente,function($query) use($request){
+            if(!$history){
+            $queryBuilder->whereHas('horarioTrabajador', function ($query) use ($request,$user) {
+               $query->where('trabajador_id','=',$user->trabajador->id);  
+            }); 
+            }else{
+            $queryBuilder->when($request->trabajador,function($query) use($request){
+                $query->whereHas('horarioTrabajador.trabajador.user',function($q) use($request){
+                    $q->where('nombre','like','%'.$request->trabajador.'%');
+                });
+            });
+            }
+            $queryBuilder->when($request->cliente,function($query) use($request){
                 $query->whereHas('mascota.cliente.user',function($q) use ($request){
                     $q->where('nombre','like','%'.$request->cliente.'%');
                 });

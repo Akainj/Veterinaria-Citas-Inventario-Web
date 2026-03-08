@@ -20,7 +20,7 @@ Route::post('/logout',[AuthController::class,'logout']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
-    Route::get('/index',[ProductoController::class,'index']);
+   // Route::get('/index',[ProductoController::class,'index']);
     Route::post('/store',[ProductoController::class,'store']);
     Route::patch('/update/{id}',[ProductoController::class,'update']);
     Route::post('/search',[ProductoController::class,'search']);
@@ -51,7 +51,7 @@ Route::post('/store',[CitaController::class,'store']);
 Route::patch('/update/{id}',[CitaController::class,'update']);
 Route::patch('/cancel/{id}',[CitaController::class,'cancel']);
 Route::patch('/changeStatus/{id}',[CitaController::class,'changeStatus']);
-Route::post('/search',[CitaController::class,'search']);
+Route::post('/search/{history}',[CitaController::class,'search']);
 });
 
 // manejo de mascotas
