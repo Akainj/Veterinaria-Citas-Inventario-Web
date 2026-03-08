@@ -28,6 +28,7 @@ class ProductoRequest extends FormRequest
             'precio_venta'=>['required','numeric','min:0'],
             'cantidad'=>['required','numeric','min:0'],
             'visibilidad'=>['required','in:visible,invisible'],
+            'marca'=>['required','string'],
             'medida'=>['required','in:gramos,kilos,mililitros,litros,unidad']
         ];
     }
@@ -35,6 +36,7 @@ class ProductoRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'marca.required'=>'El nombre de la marca es requerido',
             'nombre.required'=>'El nombre es requerido',
             'nombre.string'=>'El nombre debe ser una cadena de texto',
             'nombre.max'=>'El nombre no debe exceder los 50 caracteres',

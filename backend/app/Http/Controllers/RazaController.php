@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use App\Http\Resources\RazaResource;
 use Exception;
 use App\Policies\RazaPolicy;
-use PhpParser\Node\Stmt\TryCatch;
+use Illuminate\Database\QueryException;
 
 class RazaController extends Controller
 {
@@ -77,6 +77,22 @@ class RazaController extends Controller
                 'Raza creada correctamente',
                 201
             );
+        } catch (QueryException $e) {
+            
+            if ($e->getCode() === '23000') {
+                return $this->Respuesta(
+                    null,
+                    'Ya existe una raza con ese nombre para el mismo animal',
+                    409,
+                    null
+                );
+            }
+            return $this->Respuesta(
+                null,
+                'Ocurrio un problema creando la raza',
+                403,
+                $e->getMessage()
+            );
         } catch (Exception $e) {
             return $this->Respuesta(
                 null,
@@ -122,6 +138,22 @@ class RazaController extends Controller
                 new RazaResource($raza),
                 'Raza actualizada correctamente',
                 200
+            );
+        } catch (QueryException $e) {
+            // Check for duplicate entry error (error code 23000)
+            if ($e->getCode() === '23000') {
+                return $this->Respuesta(
+                    null,
+                    'Ya existe una raza con ese nombre para el mismo animal',
+                    409,
+                    null
+                );
+            }
+            return $this->Respuesta(
+                null,
+                'Ocurrio un problema actualizando la raza',
+                403,
+                $e->getMessage()
             );
         } catch (Exception $e) {
             return $this->Respuesta(
