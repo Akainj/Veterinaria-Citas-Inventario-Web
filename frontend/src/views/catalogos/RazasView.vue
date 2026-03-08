@@ -8,6 +8,7 @@ import GenericModal from '@/components/modals/GenericModal.vue';
 
 const { showToast, ToastStatus, showToastFromCode } = useToast();
 
+// const razas = ref<any[]>([]);
 const showModal = ref<boolean>(false);
 const razaSeleccionada = ref<Record<string,any> | null>(null);
 const { data: animales } = useFetch('http://localhost:8000/api/v1/animal/index').json();

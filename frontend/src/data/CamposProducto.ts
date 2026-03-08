@@ -1,4 +1,4 @@
-import {CampoForm} from "../interfaces/CamposForm";
+import { CampoForm } from "../interfaces/CamposForm";
 
 export const camposProducto: CampoForm[] = [
     {
@@ -9,16 +9,23 @@ export const camposProducto: CampoForm[] = [
         placeholder: 'Nombre del producto'
     },
     {
+        label: 'Marca',
+        modelKey: 'marca',
+        type: 'text',
+        required: true,
+        placeholder: 'Marca del producto'
+    },
+    {
         label: 'medida',
         modelKey: 'medida',
         type: 'select',
         required: true,
         options: [
-            {label: 'gramos', value: 'gramos'}, 
-            {label: 'kilos', value: 'kilos'}, 
-            {label: 'mililitros', value: 'mililitros'}, 
-            {label: 'litros', value: 'litros'}, 
-            {label: 'unidad', value: 'unidad'}
+            { label: 'gramos', value: 'gramos' },
+            { label: 'kilos', value: 'kilos' },
+            { label: 'mililitros', value: 'mililitros' },
+            { label: 'litros', value: 'litros' },
+            { label: 'unidad', value: 'unidad' }
         ]
     },
     {
@@ -27,7 +34,7 @@ export const camposProducto: CampoForm[] = [
         type: 'number',
         required: true,
         min: 0,
-        pattern: '^\d+$'
+        pattern: '^\\d+$'
     },
     {
         label: 'Stock',
@@ -35,7 +42,7 @@ export const camposProducto: CampoForm[] = [
         type: 'number',
         required: false,
         min: 0,
-        pattern: '^\d+$'
+        pattern: '^\\d+$'
     },
     {
         label: 'Precio de compra',
@@ -44,7 +51,7 @@ export const camposProducto: CampoForm[] = [
         required: true,
         placeholder: '0.00',
         min: 0,
-        pattern: '^\d+(\.\d+)?$'
+        pattern: '^\\d+(\\.\\d+)?$'
     },
     {
         label: 'Precio de venta',
@@ -53,7 +60,7 @@ export const camposProducto: CampoForm[] = [
         required: true,
         placeholder: '0.00',
         min: 0,
-        pattern: '^\d+(\.\d+)?$'
+        pattern: '^\\d+(\\.\\d+)?$'
     },
     {
         label: 'Visibilidad',
@@ -61,10 +68,10 @@ export const camposProducto: CampoForm[] = [
         type: 'select',
         required: true,
         options: [
-            {label: 'visible', value: 'visible'}, 
-            {label: 'invisible', value: 'invisible'}
+            { label: 'visible', value: 'visible' },
+            { label: 'invisible', value: 'invisible' }
         ]
     }
-    
+
 
 ];
