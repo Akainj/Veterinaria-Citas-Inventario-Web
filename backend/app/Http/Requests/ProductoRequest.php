@@ -29,7 +29,7 @@ class ProductoRequest extends FormRequest
             'cantidad'=>['required','numeric','min:0'],
             'visibilidad'=>['required','in:visible,invisible'],
             'marca'=>['required','string'],
-            'medida'=>['required','in:gramos,kilos,mililitros,litros,unidades']
+            'medida'=>['required','in:gramos,kilos,mililitros,litros,unidad']
         ];
     }
 
