@@ -13,7 +13,13 @@ export const camposProducto: CampoForm[] = [
         modelKey: 'medida',
         type: 'select',
         required: true,
-        options: ['gramos', 'kilos', 'mililitros', 'litros', 'unidad']
+        options: [
+            {label: 'gramos', value: 'gramos'}, 
+            {label: 'kilos', value: 'kilos'}, 
+            {label: 'mililitros', value: 'mililitros'}, 
+            {label: 'litros', value: 'litros'}, 
+            {label: 'unidad', value: 'unidad'}
+        ]
     },
     {
         label: 'Cantidad',
@@ -54,7 +60,10 @@ export const camposProducto: CampoForm[] = [
         modelKey: 'visibilidad',
         type: 'select',
         required: true,
-        options: ['visible', 'invisible']
+        options: [
+            {label: 'visible', value: 'visible'}, 
+            {label: 'invisible', value: 'invisible'}
+        ]
     }
     
 

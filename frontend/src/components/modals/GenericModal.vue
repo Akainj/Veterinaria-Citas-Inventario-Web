@@ -2,10 +2,11 @@
 import { ref, reactive, watch } from 'vue';
 import { CampoForm } from '../../interfaces/CamposForm';
 
-const { header, campos, show } = defineProps<{
+const props= defineProps<{
     header: string;
     campos: CampoForm[];
     show: boolean;
+    modelValue?: Record<string, any> | null;
 }>();
 
 const emit = defineEmits<{
@@ -16,41 +17,66 @@ const emit = defineEmits<{
 
 const isActive = ref<boolean>(false);
 const formData = reactive<Record<string, any>>({});
+const isEdit = ref<boolean>(false);
 
-
-watch(() => campos, (newCampos) => {
+watch( () => props.campos, (newCampos) => {
     newCampos.forEach(c => {
         if (!(c.modelKey in formData)) formData[c.modelKey] = '';
     });
-}, { immediate: true });
+}, { immediate: true});
 
-watch(() => show, (val) => {
+watch(() => props.show, (val) => {
     isActive.value = val;
-    if (val) resetModal();
+    if (!val) return;
+
+    if(props.modelValue){
+        isEdit.value = true;
+        resetModal();
+        Object.assign(formData, props.modelValue);
+    }else{
+        isEdit.value = false;
+        resetModal();
+    }
 });
 
 const cerrarModal = () => {
     isActive.value = false;
+    resetModal();
     setTimeout(() => {
         emit('close');
     }, 400)
 };
 
 const aceptarModal = () => {
-    for (const c of campos) {
-        if (c.required && !formData[c.modelKey]) {
+
+    for (const c of props.campos) {
+
+        const value = formData[c.modelKey];
+
+        if (c.required && !value) {
             emit('invalid', `Falta el campo: ${c.label}`);
-            return; 
+            return;
         }
+
+        if (c.pattern) {
+            const regex = new RegExp(c.pattern);
+
+            if (!regex.test(value)) {
+                emit('invalid', `Formato inválido en: ${c.label}`);
+                return;
+            }
+        }
+
     }
+
     emit('accept', { ...formData });
     cerrarModal();
 };
 
 const resetModal = () => {
-    campos.forEach(c => {
+    props.campos.forEach(c => {
         if (c.type === 'number') formData[c.modelKey] = 0;
-        else if (c.type === 'select' && c.options?.length) formData[c.modelKey] = c.options[0];
+        else if (c.type === 'select' && c.options?.length) formData[c.modelKey] = c.options[0].value;
         else formData[c.modelKey] = '';
     });
 };
@@ -88,7 +114,9 @@ const resetModal = () => {
                                     :required="campo.required"
                                     :disabled="campo.disabled"
                                 >
-                                    <option v-for="opt in campo.options" :key="opt" :value="opt">{{ opt }}</option>
+                                    <option v-for="opt in campo.options" :key="opt.value" :value="opt.value">
+                                        {{ opt.label }}
+                                    </option>
                                 </select>
                             </template>
 
@@ -124,11 +152,13 @@ const resetModal = () => {
 
                 <div class="flex gap-[15px] justify-center mt-5 pt-4 border-t border-[#E8D9C5]">
                     <button
+                        type="button"
                         class="flex-1 py-3 rounded-xl font-semibold cursor-pointer transition-all duration-200 bg-[#E8D9C5] text-[#8B6F47] hover:bg-[#d6c7b3]"
                         @click="cerrarModal">Cerrar</button>
                     <button
+                        type="button"
                         class="flex-1 py-3 rounded-xl font-semibold cursor-pointer transition-all duration-200 bg-[#C4A484] text-white hover:bg-[#b3936d]"
-                        @click="aceptarModal">Guardar</button>
+                        @click="aceptarModal">{{ isEdit ? 'Actualizar' : 'Guardar' }}</button>
                 </div>
             </div>
         </div>
