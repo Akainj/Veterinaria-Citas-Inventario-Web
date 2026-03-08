@@ -159,7 +159,9 @@ export function useToast() {
             case 204:
                 return 'deleted';
             case 403:
-            case 401:
+            case 401:    
+            case 409:
+                return 'warning';
             case 422:
                 return 'warning';
             case 500:
@@ -201,6 +203,26 @@ export function useToast() {
                 'cita': 'No tienes permiso para modificar esta cita',
                 'default': 'No tienes permiso para realizar esta operación'
             },
+            404:{
+                'producto': 'El producto no existe en el inventario',
+                'mascota': 'La mascota no existe en el sistema',
+                'servicio': 'El servicio no existe en el catálogo',
+                'cita': 'La cita no existe en el sistema',
+                'cliente': 'El cliente no existe en el sistema',
+                'raza': 'La raza no existe en el catálogo',
+                'animal': 'El animal no existe en el sistema',
+                'default': 'El elemento no existe en el sistema'
+            },
+            409:{
+                'producto': 'El producto ya existe en el inventario',
+                'mascota': 'La mascota ya existe en el sistema',
+                'servicio': 'El servicio ya existe en el catálogo',
+                'cita': 'La cita ya existe en el sistema',
+                'cliente': 'El cliente ya existe en el sistema',
+                'raza': 'La raza ya existe en el catálogo',
+                'animal': 'El animal ya existe en el sistema',
+                'default': 'El elemento ya existe en el sistema'
+            },
             401: {
                 'default': 'Necesitas autorizacion para realizar esta operación'
             },
@@ -222,7 +244,7 @@ export function useToast() {
         if (!codeMessages) return 'Error al procesar la solicitud';
         
         const key = itemName.toLowerCase();
-        return codeMessages[key] || codeMessages['default'] || `Operación completada con código ${code}`;
+        return codeMessages[key] || codeMessages['default'] || `Operación completada`;
     };
 
 

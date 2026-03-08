@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { useFetch } from '@vueuse/core';
 import GenericModal from '@/components/modals/GenericModal.vue';
 import { camposProducto } from '@/data/CamposProducto';
-import { useToast } from '../../composables/useToast';;
+import { useToast } from '../../composables/useToast';
 import TODO from '@/components/TODO.vue';
 
 const { showToast, ToastStatus, showToastFromCode } = useToast();
