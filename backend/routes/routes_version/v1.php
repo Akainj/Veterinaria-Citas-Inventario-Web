@@ -51,7 +51,7 @@ Route::post('/store',[CitaController::class,'store']);
 Route::patch('/update/{id}',[CitaController::class,'update']);
 Route::patch('/cancel/{id}',[CitaController::class,'cancel']);
 Route::patch('/changeStatus/{id}',[CitaController::class,'changeStatus']);
-Route::post('/search/{history}',[CitaController::class,'search']);
+Route::post('/search/{history?}',[CitaController::class,'search']);
 });
 
 // manejo de mascotas
