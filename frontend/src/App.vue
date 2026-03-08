@@ -1,10 +1,11 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/HelloWorld.vue'
+import ServiceForm from './components/ServiceForm.vue'
 </script>
 
 <template>
-  <header class="bg-sky-100">
+ <!-- <header class="bg-sky-100">
     <img alt="Vue logo" class="logo " src="@/assets/logo.svg" width="125" height="125" />
 
     <div class="wrapper bg-sky-100">
@@ -16,6 +17,7 @@ import HelloWorld from './components/HelloWorld.vue'
       </nav>
     </div>
   </header>
+-->
 
   <RouterView />
 </template>

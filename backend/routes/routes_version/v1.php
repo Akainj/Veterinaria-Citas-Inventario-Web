@@ -27,6 +27,9 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
     Route::delete('/delete/{id}',[ProductoController::class,'delete']);
 });
 // manejo de animales
+Route::get('/animal/index2',function(){
+    return response()->json(['data'=>'enviado'],200);
+});
 Route::middleware('auth:sanctum')->prefix('animal')->group(function(){
 Route::get('/index',[AnimalController::class,'index']);
 Route::Post('store',[AnimalController::class,'store']);
