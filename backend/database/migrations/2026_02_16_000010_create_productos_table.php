@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('productos', function (Blueprint $table) {
             $table->id();
             $table->string('nombre', 50);
+            $table->string('marca');
             $table->float('stock');
             $table->float('precio_compra');
             $table->float('precio_venta');
