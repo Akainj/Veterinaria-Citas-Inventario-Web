@@ -26,7 +26,10 @@ class CitaController extends Controller
     }
 
     public function store(CitaRequest $request){
-        $mascota = Mascota::findOrFail($request->mascota_id);
+        $mascota = Mascota::with('raza')->where('id',$request->mascota_id)->where('visibilidad','visible')->first();
+        if(!$mascota){
+             return $this->Respuesta(null, 'mascota no encontrada', 404,null);
+        }
         $this->authorize('createCita',[$mascota,$request]);
         $mascotaService = new MascotaService();
         return $this->Respuesta(new CitaResource($mascotaService->createCita($mascota,$request)), 'Cita creada exitosamente', 201,null);
