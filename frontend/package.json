@@ -5,19 +5,26 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vue-tsc -b && vite build",
     "preview": "vite preview",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "type-check": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@vueuse/core": "^14.2.1",
     "vue": "^3.5.27",
     "vue-router": "^5.0.1"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.2.1",
+    "@types/node": "^25.3.3",
     "@vitejs/plugin-vue": "^6.0.3",
     "prettier": "3.8.1",
+    "tailwindcss": "^4.2.1",
+    "typescript": "~5.7.2",
     "vite": "^7.3.1",
-    "vite-plugin-vue-devtools": "^8.0.5"
+    "vite-plugin-vue-devtools": "^8.0.5",
+    "vue-tsc": "^2.2.0"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
