@@ -10,6 +10,7 @@ use App\Http\Controllers\CitaController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\ServiciosController;
+use App\Http\Controllers\ConsultaProductoController;
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
@@ -70,6 +71,10 @@ Route::prefix('mascotas')
 Route::prefix('consulta')->group(function() {
     Route::apiResource('consulta',ConsultaController::class)->except('destroy');
     Route::get('/obtenerPorCita/{citaId}',[ConsultaController::class,'obtenerPorCita']);
+     Route::get('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'index']);
+    Route::post('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'store']);
+    Route::put('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'update']);
+    Route::delete('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'destroy']);
 });    
 
 //Servicio
@@ -81,3 +86,5 @@ Route::middleware('auth:sanctum')->prefix('servicio')->group(function(){
     Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
     Route::delete('/delete/{id}',[ProductoController::class,'destroy']);
 });
+
+

@@ -32,7 +32,8 @@ class DatabaseSeeder extends Seeder
             MascotaSeeder::class,
             TrabajadorSeeder::class,
             HorarioTrabajadorSeeder::class,
-
+            CitaSeeder::class,
+            ConsultaSeeder::class,
         ]);
     }
 }

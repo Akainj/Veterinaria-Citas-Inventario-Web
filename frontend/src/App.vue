@@ -1,23 +1,26 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
+import Toast from './components/Toast.vue'
 </script>
 
 <template>
-  <header class="bg-sky-100">
-    <img alt="Vue logo" class="logo " src="@/assets/logo.svg" width="125" height="125" />
 
-    <div class="wrapper bg-sky-100">
-      <HelloWorld msg="You did it!" />
-
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-      </nav>
-    </div>
-  </header>
-
+  <nav>
+    <RouterLink to="/">Home</RouterLink>
+    <RouterLink to="/login">login</RouterLink>
+    <RouterLink to="/registro">registro</RouterLink>
+    <RouterLink to="/reclamo-cuenta">reclamo</RouterLink>
+    <RouterLink to="/perfil">perfil</RouterLink>
+    <RouterLink to="/perfil/mascotas">perfil-mascotas</RouterLink>
+    <RouterLink to="/perfil/citas">citas</RouterLink>
+    <RouterLink to="/productos">prodictos</RouterLink>
+    <RouterLink to="/servicios">servicios</RouterLink>
+    <RouterLink to="/razas">razas</RouterLink>
+    <RouterLink to="/admin/reportes">reporetes</RouterLink>
+    <RouterLink to="/admin/usuarios">usuarios</RouterLink>
+  </nav>
   <RouterView />
+  <Toast />
 </template>
 
 <style scoped>
@@ -26,7 +29,6 @@ header {
   line-height: 1.5;
   max-height: 100vh;
 }
-
 .logo {
   display: block;
   margin: 0 auto 2rem;

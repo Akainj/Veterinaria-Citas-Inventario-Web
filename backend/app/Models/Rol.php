@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Rol extends Model
 {
-//    use SoftDeletes;
     use /*SoftDeletes,*/ HasFactory;
 
     protected $table = 'roles';
