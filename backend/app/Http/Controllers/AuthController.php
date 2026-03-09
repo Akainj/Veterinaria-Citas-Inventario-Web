@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\UserRegister;
 use App\Http\Requests\CreateClienteRequest;
 use App\Http\Requests\CreateTrabajadorRequest;
 use App\Models\User;
@@ -11,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 use App\Traits\ApiResponse;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\LoginRequest;
+use App\MailjetClass;
+use App\MailTemplate;
 use Illuminate\Support\Facades\DB;
 class AuthController extends Controller
 {
@@ -39,7 +42,9 @@ class AuthController extends Controller
 
     public function CreateUserIRL(CreateClienteRequest $request)
     {
-        $data = DB::transaction(function () use ($request) {
+        
+        try{
+                $data = DB::transaction(function () use ($request) {
             $user = User::create([
                 'nombre'=>$request->nombre,
                 'telefono'=>$request->telefono,
@@ -59,10 +64,15 @@ class AuthController extends Controller
              'cliente'=>$user->cliente
             ];
         });
-        return $this->Respuesta([
-            'usuario'=>$data['usuario'],
-            'cliente'=>$data['cliente']
-        ],'usuario creado',200,null);
+  
+     //  $mailjet->from()->to(['Email'=>$data['usuario']->email,'Name'=>$data['usuario']->name])->subject('Confirmar cuenta')->htmlContent(MailTemplate::EmailVerification('baseURl',$data['usuario']))->send();
+
+      // return $this->Respuesta($mailjet,'usuario creado',200,null);
+       $event = event(new UserRegister($data['usuario']));
+        return $this->Respuesta($event,'usuario creado',200,null);
+        }catch(\Throwable $th){
+            $this->Respuesta(null,'Ocurrio un error',400,$th->getMessage());
+        }
     }
 
     public function CreateUserDigital(CreateClienteRequest $request)

@@ -35,7 +35,9 @@ return [
         ],
     ],
     'mailjet'=>[
-        'key' => env('MAILJET_API_KEY'),
-        'secret' => env('MAILJET_API_SECRET'),
+        'api_key' => env('MAILJET_API_KEY'),
+        'api_secret' => env('MAILJET_API_SECRET'),
+        'baseEmail'=>env('MAILJET_BASE_EMAIL'),
+        'baseName'=>env('APP_NAME'),
     ],
 ];
