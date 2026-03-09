@@ -9,6 +9,7 @@ use App\Http\Controllers\MascotaController;
 use App\Http\Controllers\CitaController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\ConsultaController;
+use App\Http\Controllers\ServiciosController;
 use App\Http\Controllers\ConsultaProductoController;
 
 // autenticación y manejo de cuentas
@@ -42,6 +43,7 @@ Route::apiResource('raza',RazaController::class);
 Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
 });
 
+
 Route::middleware('auth:sanctum')->prefix('cita')->group(function(){
 Route::get('/index',[CitaController::class,'index']);
 //Route::get('/index/{id}',[CitaController::class,'index']);
@@ -69,11 +71,20 @@ Route::prefix('mascotas')
 Route::prefix('consulta')->group(function() {
     Route::apiResource('consulta',ConsultaController::class)->except('destroy');
     Route::get('/obtenerPorCita/{citaId}',[ConsultaController::class,'obtenerPorCita']);
-
-    // manejo de productos de consulta
-    Route::get('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'index']);
+     Route::get('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'index']);
     Route::post('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'store']);
     Route::put('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'update']);
     Route::delete('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'destroy']);
+});    
+
+//Servicio
+Route::middleware('auth:sanctum')->prefix('servicio')->group(function(){
+    Route::get('/index',[ProductoController::class,'index']);
+    Route::post('/store',[ProductoController::class,'store']);
+    Route::patch('/update/{id}',[ProductoController::class,'update']);
+    Route::post('/search',[ProductoController::class,'search']);
+    Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
+    Route::delete('/delete/{id}',[ProductoController::class,'destroy']);
 });
+
 
