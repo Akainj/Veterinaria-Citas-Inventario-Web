@@ -32,7 +32,7 @@ import ButtonVoid from '@/components/ButtonVoid.vue';
             </header>
 
             <main class="w-full flex-1 relative overflow-hidden px-0 py-2">
-                <div class="absolute inset-0 flex items-center justify-center gap-20 py-0 px-20 pointer-events-none z-0 opacity-10">
+                <div class="absolute inset-0 flex items-center justify-center gap-20 pt-18 px-20 pointer-events-none z-0 opacity-10">
                     <svg xmlns="http://www.w3.org/2000/svg" width="70%" height="70%" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-paw-print-icon lucide-paw-print text-[#523013] -rotate-90">
                         <circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>
                     </svg>
@@ -42,7 +42,7 @@ import ButtonVoid from '@/components/ButtonVoid.vue';
                     </svg>
                 </div>
 
-                <div class="absolute inset-0 overflow-y-auto px-4 py-3.5 z-10">
+                <div class="absolute inset-0 overflow-y-auto px-4 pt-0 py-3.5 z-10">
                     <router-view></router-view>
                 </div>
             </main>

@@ -76,8 +76,7 @@ const abrirModal = (raza?: Record<string, any>) =>{
 </script>
 
 <template>
-    <Header titulo="Razas" />
-    <CatalogosOptionbar texto="Raza" @abrirModal="abrirModal"></CatalogosOptionbar>
+    <CatalogosOptionbar titulo="Razas" texto="Raza" @abrirModal="abrirModal"></CatalogosOptionbar>
     <GenericModal 
         :header="razaSeleccionada ? 'Editar raza' : 'Agregar raza'" 
         :campos="camposRaza" 

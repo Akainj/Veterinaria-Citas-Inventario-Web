@@ -4,6 +4,5 @@ import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 </script>
 
 <template>
-    <Header titulo="Mascotas" />
-    <CatalogosOptionbar texto="Mascota"></CatalogosOptionbar>
+    <CatalogosOptionbar titulo="Mascotas" texto="Mascota"></CatalogosOptionbar>
 </template>

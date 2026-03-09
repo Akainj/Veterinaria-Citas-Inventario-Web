@@ -4,6 +4,5 @@ import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 </script>
 
 <template>
-    <Header titulo="Servicios" />
-    <CatalogosOptionbar texto="Servicio"></CatalogosOptionbar>
+    <CatalogosOptionbar titulo="Servicios" texto="Servicio"></CatalogosOptionbar>
 </template>

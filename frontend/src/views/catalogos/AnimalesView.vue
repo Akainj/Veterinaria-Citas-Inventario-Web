@@ -5,8 +5,7 @@ import CatalogosCard from '@/components/CatalogosCard.vue';
 </script>
 
 <template>
-    <Header titulo="Animales"></Header>
-    <CatalogosOptionbar texto="Animal"></CatalogosOptionbar>
+    <CatalogosOptionbar titulo="Animales" texto="Animal"></CatalogosOptionbar>
     <div class="content">
 
     </div>
