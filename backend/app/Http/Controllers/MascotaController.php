@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Mascota;
+use App\Models\Raza;
+use App\Http\Requests\MascotaRequest;
+use App\Http\Requests\CreateClienteRequest;
+use Illuminate\Facades\DB;
+use App\Http\Resources\MascotaResource;
+use App\Models\Cliente;
+
+class MascotaController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    /*
+    public function index_razas() {
+        $razas = Raza::all();
+        return response()->json($razas);
+    }
+    */
+    public function index()
+    {
+        $this->authorize('viewAny', Mascota::class);
+        $mascotas = Mascota::with(['raza', 'cliente'])->paginate(15);
+        return response()->json($mascotas, 200);
+    }
+
+    public function indexVisibles() {
+        $user = auth()->user();
+        $this->authorize('viewVisibles', Mascota::class);
+        if($user->hasRol('cliente')) {
+            $mascotas = Mascota::with(['raza'])
+            ->where('cliente_id', $user->cliente->id)
+            ->where('visibilidad', 'visible')
+            ->paginate(15);
+            return response()->json($mascotas, 200);
+        }
+
+        $mascotas = Mascota::with(['raza', 'cliente'])
+        ->where('visibilidad', 'visible')
+        ->paginate(15);
+        return response()->json($mascotas, 200);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(MascotaRequest $request)
+    {
+        $user = auth()->user();
+        $clienteDestino = Cliente::findOrFail($request->cliente_id);
+        $mascota = $request->validated();
+        $this->authorize('create', [Mascota::class, $clienteDestino]);
+        if($user->hasRol('cliente')) {
+            $mascota['cliente_id'] = $user->cliente->id;
+        }
+        $mascota = Mascota::create($mascota);
+        return response()->json(new MascotaResource($mascota), 201);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        $mascota = Mascota::with(['raza', 'cliente'])->findOrFail($id);
+        $this->authorize('view', $mascota);
+        return response()->json($mascota, 200);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(MascotaRequest $request, string $id)
+    {
+        $mascota = Mascota::findOrFail($id);
+        $this->authorize('update', $mascota);
+        $data = $request->validated();
+        $mascota->update($data);
+        return response()->json(new MascotaResource($mascota), 200);
+    }
+
+    public function cambiarEstado(string $id) {
+        $mascota = Mascota::findOrFail($id);
+        $this->authorize('switchState', [Mascota::class, $mascota]);
+        $mascota->visibilidad = $mascota->visibilidad === 'visible' ? 'invisible' : 'visible';
+        $mascota->save();
+        return response()->json(new MascotaResource($mascota), 200);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        $mascota = Mascota::findOrFail($id);
+        $this->authorize('delete', $mascota);
+        $mascota->delete();
+        return response()->json(null, 204);
+    }
+}

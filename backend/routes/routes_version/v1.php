@@ -1,0 +1,79 @@
+<?php
+
+use App\Http\Controllers\AnimalController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\RazaController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\MascotaController;
+use App\Http\Controllers\CitaController;
+use Illuminate\Http\Request;
+use App\Http\Controllers\ConsultaController;
+use App\Http\Controllers\ConsultaProductoController;
+
+// autenticación y manejo de cuentas
+Route::prefix('auth')->group(function(){
+Route::post('/CreateUserDigital',[AuthController::class,'CreateUserDigital']);
+Route::post('/CreateUserIRL',[AuthController::class,'CreateUserIRL']);
+Route::post('/CreateTrabajador',[AuthController::class,'CreateTrabajador']);
+Route::post('/login',[AuthController::class,'login']);
+Route::post('/logout',[AuthController::class,'logout']);
+});
+
+Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
+    Route::get('/index',[ProductoController::class,'index']);
+    Route::post('/store',[ProductoController::class,'store']);
+    Route::patch('/update/{id}',[ProductoController::class,'update']);
+    Route::post('/search',[ProductoController::class,'search']);
+    Route::delete('/delete/{id}',[ProductoController::class,'delete']);
+});
+// manejo de animales
+Route::middleware('auth:sanctum')->prefix('animal')->group(function(){
+Route::get('/index',[AnimalController::class,'index']);
+Route::Post('store',[AnimalController::class,'store']);
+Route::Patch('/update/{id}',[AnimalController::class,'update']);
+Route::post('/search',[AnimalController::class,'search']);
+Route::delete('/delete/{id}',[AnimalController::class,'delete']);
+});
+
+// manejo de razas
+Route::prefix('raza')->group(function(){
+Route::apiResource('raza',RazaController::class); 
+Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
+});
+
+Route::middleware('auth:sanctum')->prefix('cita')->group(function(){
+Route::get('/index',[CitaController::class,'index']);
+//Route::get('/index/{id}',[CitaController::class,'index']);
+Route::post('/store',[CitaController::class,'store']);
+Route::patch('/update/{id}',[CitaController::class,'update']);
+Route::patch('/cancel/{id}',[CitaController::class,'cancel']);
+Route::patch('/changeStatus/{id}',[CitaController::class,'changeStatus']);
+Route::post('/search',[CitaController::class,'search']);
+});
+
+// manejo de mascotas
+Route::prefix('mascotas')
+->middleware('auth:sanctum')
+->group(function() {
+    Route::get('/', [MascotaController::class, 'index']);
+    Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
+    Route::post('/', [MascotaController::class, 'store']);
+    Route::get('/{id}', [MascotaController::class, 'show']);
+    Route::put('/{id}', [MascotaController::class, 'update']);
+    Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
+    Route::delete('/{id}', [MascotaController::class, 'destroy']);
+});
+
+// manejo de consultas
+Route::prefix('consulta')->group(function() {
+    Route::apiResource('consulta',ConsultaController::class)->except('destroy');
+    Route::get('/obtenerPorCita/{citaId}',[ConsultaController::class,'obtenerPorCita']);
+
+    // manejo de productos de consulta
+    Route::get('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'index']);
+    Route::post('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'store']);
+    Route::put('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'update']);
+    Route::delete('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'destroy']);
+});
+
