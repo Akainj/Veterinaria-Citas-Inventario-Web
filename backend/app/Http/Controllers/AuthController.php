@@ -12,8 +12,9 @@ use Illuminate\Validation\ValidationException;
 use App\Traits\ApiResponse;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\LoginRequest;
-use App\MailjetClass;
-use App\MailTemplate;
+
+use App\Models\Token;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 class AuthController extends Controller
 {
@@ -64,12 +65,7 @@ class AuthController extends Controller
              'cliente'=>$user->cliente
             ];
         });
-  
-     //  $mailjet->from()->to(['Email'=>$data['usuario']->email,'Name'=>$data['usuario']->name])->subject('Confirmar cuenta')->htmlContent(MailTemplate::EmailVerification('baseURl',$data['usuario']))->send();
-
-      // return $this->Respuesta($mailjet,'usuario creado',200,null);
-       $event = event(new UserRegister($data['usuario']));
-        return $this->Respuesta($event,'usuario creado',200,null);
+        return $this->Respuesta(null,'usuario creado',200,null);
         }catch(\Throwable $th){
             $this->Respuesta(null,'Ocurrio un error',400,$th->getMessage());
         }
@@ -77,33 +73,38 @@ class AuthController extends Controller
 
     public function CreateUserDigital(CreateClienteRequest $request)
     {
-        $request->validate(['password'=>'required|min:8'],['password.required'=>'La contraseña es obligatoria','password.min'=>'la contraseña debe de tener al menos 8 caracteres']);
-        $data = DB::transaction(function() use ($request){
-        $user = User::create([
-            'nombre'=>$request->nombre,
-            'telefono'=>$request->telefono,
-            'email'=>$request->email,
-            'password'=>Hash::make($request->password),
-            'rol_id'=>'1',
-            'estado'=>'pendiente',
-        ]);   
-        $user->cliente()->create([
-            'municipio'=>$request->municipio,
-            'colonia'=>$request->colonia,
-            'codigo_postal'=>$request->codigo_postal,
-            'calle'=>$request->calle,
-            'numero_exterior'=>$request->numero_exterior,
-        ]);
-        return [
-            'usuario'=>$user,
-            'cliente'=>$user->cliente
-        ];
-        });
-    
-        return $this->Respuesta([
-            'usuario'=>$data['usuario'],
-            'cliente'=>$data['cliente']
-        ],'usuario creado',200,null);
+        try{
+            $request->validate(['password'=>'required|min:8'],['password.required'=>'La contraseña es obligatoria','password.min'=>'la contraseña debe de tener al menos 8 caracteres']);
+            $data = DB::transaction(function() use ($request){
+            $user = User::create([
+                'nombre'=>$request->nombre,
+                'telefono'=>$request->telefono,
+                'email'=>$request->email,
+                'password'=>Hash::make($request->password),
+                'rol_id'=>'1',
+                'estado'=>'pendiente',
+            ]);   
+            $user->cliente()->create([
+                'municipio'=>$request->municipio,
+                'colonia'=>$request->colonia,
+                'codigo_postal'=>$request->codigo_postal,
+                'calle'=>$request->calle,
+                'numero_exterior'=>$request->numero_exterior,
+            ]);
+            return [
+                'usuario'=>$user,
+                'cliente'=>$user->cliente
+            ];
+            });
+            event(new UserRegister($data['usuario']));
+            return $this->Respuesta([
+                'usuario'=>$data['usuario'],
+                'cliente'=>$data['cliente']
+            ],'usuario creado',200,null);
+        }catch(\Throwable $th){
+            return $this->Respuesta(null,'Ocurrio un error',400,$th->getMessage());
+        }
+        
     }
 
     public function CreateTrabajador(CreateTrabajadorRequest $request)
@@ -128,4 +129,49 @@ class AuthController extends Controller
         ]); 
     }
     
+    public function VerificarCuenta(Request $request){
+        $token = Token::with('user')->where('token','=',hash('sha256',$request->header('token')))->first();
+        if(!$token  || $token->state != 'process'){
+            return $this->Respuesta(null,'error al validar el token',400,null);
+        }
+        if($token->expired_at < now()){
+            $token->update(['state'=>'expired']);
+            return $this->Respuesta(null,'el token ha expirado',400,null);
+        }
+        if($token->user->email_verified_at){
+            return $this->Respuesta(null,'El correo ya ha sido verificado',400,null);
+        }
+        $token->user->email_verified_at = now();
+        $token->update(['state'=>'used']);
+        $token->user->save();
+        return $this->Respuesta(null,'El correo ha sido verificado',200,null);
+    }
+
+    public function GenerateToken(Request $request){
+        $user = User::where('email','=',$request->email)->where('telefono','=',$request->telefono)->first();
+        if(!$user || $user->email_verified_at){
+            return $this->Respuesta(null,'error al generar el token',400,'user exists or email verified');
+        }
+     //   event(new UserRegister($user));
+        return $this->Respuesta(null,'el correo fue enviado',200,null);
+    }
+
+    public function RecuperarPassword(Request $request){
+        $user = User::where('email','=',$request->email)->where('telefono','=',$request->telefono)->first();
+        if(!$user){
+            return $this->Respuesta(null,'error al generar el token',400,'user not found');
+        }
+     //   event(new UserRegister($user));
+        return $this->Respuesta(null,'el correo fue enviado',200,null);
+    }
+
+    public function ReclamarCuenta(Request $request){
+        $user = User::where('email','=',$request->email)->where('telefono','=',$request->telefono)->first();
+        if(!$user){
+            return $this->Respuesta(null,'error al generar el token',400,'user not found');
+        }
+     //   event(new UserRegister($user));
+        return $this->Respuesta(null,'el correo fue enviado',200,null);
+    }
+
 }

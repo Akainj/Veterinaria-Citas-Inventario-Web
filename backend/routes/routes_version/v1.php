@@ -18,6 +18,8 @@ Route::post('/CreateUserIRL',[AuthController::class,'CreateUserIRL']);
 Route::post('/CreateTrabajador',[AuthController::class,'CreateTrabajador']);
 Route::post('/login',[AuthController::class,'login']);
 Route::post('/logout',[AuthController::class,'logout']);
+Route::patch('/verificarcuenta',[AuthController::class,'VerificarCuenta']);
+Route::post('/generatetoken',[AuthController::class,'GenerateToken']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){

@@ -46,7 +46,7 @@ class MailjetClass
     }
 
     public function send(){
-        return Http::withBasicAuth($this->apiKey,$this->apiSecret)->post($this->baseUrl,[
+        return Http::retry(3, 300)->withBasicAuth($this->apiKey,$this->apiSecret)->post($this->baseUrl,[
             'Messages'=>[$this->body]
         ]);
     }
