@@ -9,10 +9,14 @@ use Illuminate\Auth\Access\AuthorizationException;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/api.php',
+        api: __DIR__.'/../routes/routes_version/v1.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+   /* ->withMiddleware(function (Middleware $middleware): void {
+       $middleware->alias([
+        'checkRole' => \App\Http\Middleware\Servicios::class,
+    ]);*/
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(prepend: [
             \Illuminate\Http\Middleware\HandleCors::class,
