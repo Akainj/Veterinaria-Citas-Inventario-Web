@@ -1,144 +1,81 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use Illuminate\Http\Request;
 use App\Models\Servicios;
+use App\Http\Resources\ServicioResource;
+use App\Http\Requests\ServicioRequest;
+use App\Http\Requests\ServicioFilterRequest;
 use Illuminate\Support\Facades\Log;
+use App\Traits\ApiResponse;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class ServiciosController extends Controller
 {
+    use ApiResponse,AuthorizesRequests;
+
     public function index(Request $request)
     {
-       $tipo = $request->input('tipo');
-       $direccion = $request->input('direccion', 'asc');
-       $servicio = Servicios::where('visibilidad',$tipo)
-         ->orderby($tipo,$direccion)
-         ->select('id','tipo','nombre','visibilidad')
-         ->paginate(15);
-
-         return response()->json([
-            'response'=>true,
-            'message'=>'Servicios mostrados correctamente',
-            'data'=>$servicio
-          ],200);
+       $this->authorize('viewAny',Servicios::class);
+       $servicios = Servicios::where('deleted_at','=',null) ->paginate(15);
+         if($servicios->isEmpty()){
+            return $this->Respuesta(null,'No se encontraron servicios',404,null);
+        }
+        return $this->Respuesta(ServicioResource::collection($servicios),'15 servicios',200,null);
     }
 
     //Crea un nuevo servicio en la base de datos
-    public function store(Request $request)
+    public function store(ServicioRequest $request)
     {
-        $validate = $request->validate([
-            'tipo'   => 'required|string',
-            'nombre' => 'required|string'
-        ]);
-
-        try
-        {
-          $servicio = new Servicios;
-          $servicio ->tipo=$validate['tipo'];
-          $servicio ->nombre=$validate['nombre'];
-          $servicio ->visibilidad='visible';
-          $servicio->save();
-
-          return response()->json([
-            'response'=>true,
-            'message'=>'Servicio Creado Correctamente',
-            'data'=>$servicio
-          ],201);
-
-        }catch (\Exception $e)
-        {
-          Log::error("Error al crear Servicio: " . $e->getMessage());
-          return response()->json([
-            'response'=>false,
-            'messaje'=>'Error al crear al servico'
-          ],500);
+          $this->authorize('create',Servicios::class);
+          $servicio = Servicios::create($request->validated());
+          return $this->Respuesta(new ServicioResource($servicio),'Servicio creado correctamente',201,null);
+    }
+    
+    public function search(ServicioFilterRequest $request){
+        $this->authorize('viewAny',[Servicio::class]);
+        $servicios = Servicio::Filter($request)->paginate(15);
+        if($servicios->isEmpty()){
+            return $this->Respuesta(null,'No se encontraron servicios con los criterios de búsqueda',404,null);
         }
+        return $this->Respuesta(ServicioResource::collection($servicios),'servicios encontrados',200,null);
     }
 
     //Actualiza un servicio existente.
-    public function update(Request $request, $id)
+    public function update(ServicioRequest $request, $id)
     {
-        $validated = $request->validate([
-           'nombre'   => 'required|string',
-            'tipo' => 'required|string'
-        ]);
-
-         try{
-          $servicio = Servicios::findOrFail($id);
-          $servicio ->tipo=$validated['tipo'];
-          $servicio ->nombre=$validated['nombre'];
-          $servicio->save();
-
-          return response()->json([
-            'res'     => true,
-            'message' => 'Servicio actualizado correctamente',
-            'data'    => $servicio
-        ], 200);
-
-         }catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-        
-        return response()->json([
-            'res'     => false,
-            'message' => 'El servicio con ID ' . $request->id_servicio . ' no existe.'
-        ], 404);
-
-    } catch (\Exception $e) {
-      
-        return response()->json([
-            'res'     => false,
-            'message' => 'Error interno en el servidor.'
-        ], 500);
-    }    
-    return response()->json([$servicio]);
+        $this->authorize('update',Servicios::class);
+        $servicios = Servicios::where('deleted_at','=',null) ->find($id);
+         if(!$servico){
+            return $this->Respuesta(null,'Servicio no encontrado',404,null);
+        }
+        $servicio->update($request->validated());
+        return $this->Respuesta(new ServicioResource($Servicio),'Servicio actualizado correctamente',200,null);
     }
 
     //Elimina permanentemente (Hard Delete) un servicio de la base de datos
     public function destroy($id)
     {
-      try
-      {
-       
-       $servicio = Servicios::find($id)->first();
+        $this->authorize('delete',Servicios::class);
+        $servicios = Servicios::where('deleted_at','=',null) ->find($id);
+      if(!$servico){
+            return $this->Respuesta(null,'Servicio no encontrado',404,null);
+        }
        $servicio->delete();
-
-
-       return response()->json([
-            'res'     => true,
-            'message' => 'Servicio Eliminado Correctamente',
-            'data'    => $servicio
-        ], 200);
-    } catch (\Exception $e) {
-      
-        return response()->json([
-            'res'     => false,
-            'message' => 'Error interno en el servidor.'
-        ], 500);
-    }    
+        return $this->Respuesta($Servicio,'Servicio eliminado correctamente',200,null);
     }
 
     public function cambiarEstado($id)
     {
-        try{
-
-            $servicio = Servicios::find($id);
-            $nuevoEstado = $servicio->visibilidad == 'visible' ? 'invisible' : 'visible';
-            $servicio ->visibilidad=$nuevoEstado;
-            $servicio->save();
-
-
-        return response()->json([
-            'res' => true,
-            'message'=>'Cambiado correctamente',
-            'data'=>$servicio
-        ],200);
-
-        }catch(\Exception $e)
-        {
-            \Log::error("Error al cambiar estado del servicio ID $id: " . $e->getMessage());
-            return response()->json([
-                'res'=>false,
-                'message'=>'No se cambio el registro',
-            ],500);
+         $this->authorize('CambiarEstado',Servicios::class);
+            $servicios = Servicios::where('deleted_at','=',null) ->find($id);
+            if(!$servico){
+            return $this->Respuesta(null,'Servicio no encontrado',404,null);
         }
+        $nuevoEstado = $servicio->visibilidad == 'visible' ? 'invisible' : 'visible';
+        $servicio ->visibilidad=$nuevoEstado;
+        $servicio->save();
+        return $this->Respuesta($Servicio,'Servicio actualizado correctamente',200,null);
     }
 }

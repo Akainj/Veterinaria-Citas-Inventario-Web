@@ -16,6 +16,12 @@ const routes: RouteRecordRaw[] = [
     // which is lazy-loaded when the route is visited.
     component: () => import('../views/AboutView.vue'),
   },
+  {
+    path: '/CrearServicio',
+    name: 'servicios',
+    // Usamos lazy-loading igual que en 'about' para que la app cargue más rápido
+    component: () => import('../views/ServiciosView.vue'),
+  },
 ]
 
 const router = createRouter({

@@ -9,6 +9,7 @@ use App\Http\Controllers\MascotaController;
 use App\Http\Controllers\CitaController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\ConsultaController;
+use App\Http\Controllers\ServiciosController;
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
@@ -69,4 +70,14 @@ Route::prefix('mascotas')
 Route::prefix('consulta')->group(function() {
     Route::apiResource('consulta',ConsultaController::class)->except('destroy');
     Route::get('/obtenerPorCita/{citaId}',[ConsultaController::class,'obtenerPorCita']);
-});     
+});    
+
+//Servicio
+Route::middleware('auth:sanctum')->prefix('servicio')->group(function(){
+    Route::get('/index',[ProductoController::class,'index']);
+    Route::post('/store',[ProductoController::class,'store']);
+    Route::patch('/update/{id}',[ProductoController::class,'update']);
+    Route::post('/search',[ProductoController::class,'search']);
+    Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
+    Route::delete('/delete/{id}',[ProductoController::class,'destroy']);
+});
