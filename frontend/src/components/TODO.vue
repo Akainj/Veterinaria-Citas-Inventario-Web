@@ -30,6 +30,10 @@
             <span class="letter">O</span>
             <span class="letter">S</span>
             -->
+            <span class="letter">S</span>
+            <span class="letter">A</span>
+            <span class="letter">L</span>
+            <span class="letter">E</span>
         </h1>
     </div>
 </template>
