@@ -26,11 +26,11 @@ const navegarA = (nombreRuta) => {
         
         <div class="flex py-2 px-5 items-center justify-center border-b-2  bg-[#523013] border-[#a07a58] h-16" 
             :class="sidebarExpanded ? 'justify-end' : 'justify-center'">
-            <span v-if="sidebarExpanded" class="font-extrabold text-[#fce9d8] text-2xl tracking-wider mr-auto">
+            <span v-if="sidebarExpanded" class="font-extrabold text-[#fcf7f2] text-2xl tracking-wider mr-auto">
                 VetApp
             </span>
             
-            <button @click="toggleMenu" class="btn-expand text-[#fce9d8] transition-transform cursor-pointer font-extrabold">
+            <button @click="toggleMenu" class="btn-expand text-[#fcf7f2] transition-transform cursor-pointer font-extrabold">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" 
                 class="size-6 transition-transform duration-400"
                 :class="sidebarExpanded ? 'rotate-180' : 'rotate-0'">

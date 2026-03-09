@@ -5,6 +5,8 @@ import { useFetch } from '@vueuse/core';
 import { useToast } from '../../composables/useToast';
 import { camposRaza } from '@/data/CamposRaza';
 import GenericModal from '@/components/modals/GenericModal.vue';
+import Header from '@/components/Header.vue';
+import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 
 const { showToast, ToastStatus, showToastFromCode } = useToast();
 
@@ -74,7 +76,8 @@ const abrirModal = (raza?: Record<string, any>) =>{
 </script>
 
 <template>
-    <TODO />
+    <Header titulo="Razas" />
+    <CatalogosOptionbar texto="Raza" @abrirModal="abrirModal"></CatalogosOptionbar>
     <GenericModal 
         :header="razaSeleccionada ? 'Editar raza' : 'Agregar raza'" 
         :campos="camposRaza" 
@@ -84,7 +87,4 @@ const abrirModal = (raza?: Record<string, any>) =>{
         @accept="guardarRaza" 
         @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })"
     />
-    <button @click="abrirModal()">
-        AGREGAR RAZA
-    </button>
 </template>

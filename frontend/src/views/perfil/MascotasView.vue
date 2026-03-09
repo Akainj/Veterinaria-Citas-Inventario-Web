@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import TODO from '@/components/TODO.vue';
+import Header from '@/components/Header.vue';
+import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 </script>
 
 <template>
-    <TODO />
+    <Header titulo="Mascotas" />
+    <CatalogosOptionbar texto="Mascota"></CatalogosOptionbar>
 </template>

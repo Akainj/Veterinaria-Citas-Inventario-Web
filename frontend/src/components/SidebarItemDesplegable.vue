@@ -18,12 +18,12 @@ const clicked = () => {
 
 <template>
     <button @click="clicked" class="sidebar-item relative group flex flex-row items-center font-extrabold border-[#523013]
-    cursor-pointer text-[#523013] py-2"
+    cursor-pointer text-[#523013] hover:text-[#fcf7f2]"
     :class="[
-        isExpanded ? 'justify-start px-5 hover:pl-10' : 'justify-center',
+        isExpanded ? 'justify-start px-5 hover:pl-10 py-2' : 'justify-center py-4',
         //isSelected ? 'bg-[#523013] text-[#fce9d8]' : '',
         //isSelected&&isExpanded ? 'px-10' : '',
-        isDropped ? 'bg-[#9f4934] text-[#fce9d8]' : '',
+        isDropped ? 'bg-[#9f4934] text-[#fcf7f2]' : '',
         isDropped&&isExpanded ? 'pr-5 pl-10' : '',
     ]" >
         <slot name="icono"></slot>
@@ -37,9 +37,9 @@ const clicked = () => {
         </div>
 
         <div v-if="!isExpanded" 
-            class="absolute left-full ml-4 px-3 py-1.5 bg-[#523013] text-[#fce9d8] text-sm rounded-md shadow-lg whitespace-nowrap z-50 pointer-events-none
+            class="absolute left-full ml-4 px-5 py-1.5 bg-[#9f4934] text-[#fcf7f2] border-2 border-[#a07a58] text-base rounded-md shadow-lg whitespace-nowrap z-50 pointer-events-none
                     opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-left scale-95 group-hover:scale-100">
-            <div class="absolute top-1/2 -left-1 -mt-1 w-2 h-2 bg-[#523013] rotate-45"></div>
+            <div class="absolute top-1/2 -left-3.5 -mt-1 w-2.5 h-2.5 bg-[#9f4934] border-2 border-[#a07a58] rounded-full"></div>
             {{ texto }}
         </div>
     </button>

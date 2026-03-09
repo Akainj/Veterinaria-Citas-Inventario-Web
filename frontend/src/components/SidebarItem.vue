@@ -10,10 +10,10 @@ const emit = defineEmits(['select']);
 
 <template>
     <button @click="emit('select')" class="sidebar-item relative group flex items-center font-extrabold border-[#523013]
-    cursor-pointer text-[#523013] py-2"
+    cursor-pointer text-[#523013]  hover:text-[#fcf7f2] py-2"
     :class="[
-        isExpanded ? 'justify-start px-5 hover:pl-10' : 'justify-center',
-        isSelected ? 'bg-[#523013] text-[#fce9d8]' : '',
+        isExpanded ? 'justify-start px-5 hover:pl-10 py-2' : 'justify-center py-4',
+        isSelected ? 'bg-[#523013] text-[#fcf7f2]' : '',
         isSelected&&isExpanded ? 'pl-10' : ''
     ]" >
         <slot name="icono"></slot>
@@ -26,9 +26,9 @@ const emit = defineEmits(['select']);
         </div>
 
         <div v-if="!isExpanded" 
-            class="absolute left-full ml-4 px-3 py-1.5 bg-[#523013] text-[#fce9d8] text-sm rounded-md shadow-lg whitespace-nowrap z-50 pointer-events-none
+            class="absolute left-full ml-4 px-5 py-1.5 bg-[#9f4934] text-[#fcf7f2] border-2 border-[#a07a58] text-base rounded-md shadow-lg whitespace-nowrap z-50 pointer-events-none
                     opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 origin-left scale-95 group-hover:scale-100">
-            <div class="absolute top-1/2 -left-1 -mt-1 w-2 h-2 bg-[#523013] rotate-45"></div>
+            <div class="absolute top-1/2 -left-3.5 -mt-1 w-2.5 h-2.5 bg-[#9f4934] border-2 border-[#a07a58] rounded-full"></div>
             {{ texto }}
         </div>
     </button>
@@ -38,6 +38,6 @@ const emit = defineEmits(['select']);
 @reference "tailwindcss";
 
 .sidebar-item:hover {
-    @apply bg-[#dc7474] text-[#fce9d8];
+    @apply bg-[#dc7474];
 }
 </style>
