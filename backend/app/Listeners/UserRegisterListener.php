@@ -15,10 +15,10 @@ class UserRegisterListener
     /**
      * Create the event listener.
      */
-    public $mailjet;
-    public function __construct(public MailjetClass $mail)
+
+    public function __construct(public MailjetClass $mailjet)
     {
-        $this->mailjet = $mail;
+
     }
 
     /**
@@ -30,7 +30,7 @@ class UserRegisterListener
         Token::create([
             'user_id'=>$event->user->id,
             'token'=>hash('sha256',$randomToken),
-            'type'=>'reclamar',
+            'type'=>'confirmar',
             'expired_at'=>Carbon::now()->addDay(2),
         ]);
         $baseURl = env('APP_URL').'/verification?token='.$randomToken;

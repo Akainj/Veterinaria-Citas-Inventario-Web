@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('user_id');
             $table->string('token');
-            $table->enum('type',['reclamar','confirmar']);
+            $table->enum('type',['reclamar','confirmar','recuperar']);
             $table->date('expired_at');
             $table->enum('state',['expired','used','process'])->default('process');
             $table->foreign('user_id')->references('id')->on('users');

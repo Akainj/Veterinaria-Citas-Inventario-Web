@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\PasswordSetter;
 use App\Events\UserRegister;
+use App\Events\ReclamarCuenta;
+use App\Exceptions\TokenException;
 use App\Http\Requests\CreateClienteRequest;
 use App\Http\Requests\CreateTrabajadorRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use App\Traits\ApiResponse;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\LoginRequest;
@@ -96,7 +97,7 @@ class AuthController extends Controller
                 'cliente'=>$user->cliente
             ];
             });
-            event(new UserRegister($data['usuario']));
+           // event(new UserRegister($data['usuario']));
             return $this->Respuesta([
                 'usuario'=>$data['usuario'],
                 'cliente'=>$data['cliente']
@@ -131,16 +132,7 @@ class AuthController extends Controller
     
     public function VerificarCuenta(Request $request){
         $token = Token::with('user')->where('token','=',hash('sha256',$request->header('token')))->first();
-        if(!$token  || $token->state != 'process'){
-            return $this->Respuesta(null,'error al validar el token',400,null);
-        }
-        if($token->expired_at < now()){
-            $token->update(['state'=>'expired']);
-            return $this->Respuesta(null,'el token ha expirado',400,null);
-        }
-        if($token->user->email_verified_at){
-            return $this->Respuesta(null,'El correo ya ha sido verificado',400,null);
-        }
+        $this->globalTokenHandler($token);
         $token->user->email_verified_at = now();
         $token->update(['state'=>'used']);
         $token->user->save();
@@ -152,16 +144,36 @@ class AuthController extends Controller
         if(!$user || $user->email_verified_at){
             return $this->Respuesta(null,'error al generar el token',400,'user exists or email verified');
         }
-     //   event(new UserRegister($user));
+        event(new UserRegister($user));
         return $this->Respuesta(null,'el correo fue enviado',200,null);
     }
+    
+    public function globalTokenHandler(Token $token){
+         if(!$token  || $token->state != 'process'){
+            
+         throw new TokenException('El token no es valido');
+        }
+        if($token->expired_at < now()){
+            $token->update(['state'=>'expired']);
+            throw new TokenException('el token ha expirado');
 
+        }
+        if($token->user->email_verified_at && $token->type == 'reclamar'){
+             throw new TokenException('El correo ya ha sido verificado');
+        }
+    }
+
+    public function ValidarToken(Request $request){
+        $token = Token::with('user')->where('token','=',hash('sha256',$request->header('token')))->first();
+        $this->globalTokenHandler($token);
+        return $this->Respuesta(null,'el token es valido',200,null);
+    }
     public function RecuperarPassword(Request $request){
         $user = User::where('email','=',$request->email)->where('telefono','=',$request->telefono)->first();
-        if(!$user){
-            return $this->Respuesta(null,'error al generar el token',400,'user not found');
+        if(!$user || !$user->email_verified_at){
+            return $this->Respuesta(null,'error al generar el token',400,'user not found or not verified');
         }
-     //   event(new UserRegister($user));
+     event(new PasswordSetter($user));
         return $this->Respuesta(null,'el correo fue enviado',200,null);
     }
 
@@ -170,8 +182,27 @@ class AuthController extends Controller
         if(!$user){
             return $this->Respuesta(null,'error al generar el token',400,'user not found');
         }
-     //   event(new UserRegister($user));
+       if($user->email_verified_at){
+            return $this->Respuesta(null,'El correo ya ha sido verificado',400,null);
+        }
+        event(new ReclamarCuenta($user));
         return $this->Respuesta(null,'el correo fue enviado',200,null);
+    }
+
+    public function SetContraseña(Request $request){
+        $request->validate([
+            'password'=>['required','min:8']
+        ],['password.required'=>'la contraseña es obligatoria','password.min'=>'la contraseña debe de tener minimo 8 caracteres']);
+        $token = Token::with('user')->where('token','=',hash('sha256',$request->header('token')))->first();
+        $this->globalTokenHandler($token);
+        $token->update(['state'=>'used']);
+        if($token->type == 'reclamar'){
+            $token->user->email_verified_at = now();
+            $token->user->estado = 'registrado';
+        }
+        $token->user->password = $request->password;
+        $token->user->save();
+        return $this->Respuesta(null,'la contraseña ha sido agregada',200,null);
     }
 
 }
