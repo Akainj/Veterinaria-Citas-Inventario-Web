@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 defineProps<
     {
         titulo: string;
@@ -8,7 +7,7 @@ defineProps<
 </script>
 
 <template>
-    <h1 class="w-full bg-[#583500] rounded-[10px] flex justify-between items-center">
-        {{ titulo }}
-    </h1>
+        <h1 class="w-full z-50 bg-[#523013] rounded-md px-5 py-3.5 flex justify-start items-center text-[#fcf7f2] text-3xl font-extrabold border-2 border-[#523013]">
+            {{ titulo }}
+        </h1>
 </template>

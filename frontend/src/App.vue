@@ -4,7 +4,7 @@ import Toast from './components/Toast.vue'
 </script>
 
 <template>
-
+<!-- 
   <nav>
     <RouterLink to="/">Home</RouterLink>
     <RouterLink to="/login">login</RouterLink>
@@ -19,6 +19,7 @@ import Toast from './components/Toast.vue'
     <RouterLink to="/admin/reportes">reporetes</RouterLink>
     <RouterLink to="/admin/usuarios">usuarios</RouterLink>
   </nav>
+  -->
   <RouterView />
   <Toast />
 </template>

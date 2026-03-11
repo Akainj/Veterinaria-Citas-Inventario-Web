@@ -18,7 +18,8 @@ const defaultMessages: Record<ToastStatus, (itemName?: string) => string> = {
             'cliente': 'Cliente registrado en el sistema',
             'raza': 'Raza agregada al catálogo',
             'animal': 'Animal registrado en el sistema',
-            'usuario': 'Usuario creado correctamente'
+            'usuario': 'Usuario creado correctamente',
+            
         };
         const key = itemName?.toLowerCase() || 'elemento';
         return messages[key] || `${itemName} creado correctamente`;
@@ -181,27 +182,31 @@ export function useToast() {
                 'mascota': 'Mascota registrada exitosamente',
                 'servicio': 'Servicio creado correctamente',
                 'cita': 'Cita agendada exitosamente',
-                'cliente': 'Cliente registrado en el sistema'
+                'cliente': 'Cliente registrado en el sistema',
+                'animal': 'Animal registrado en el sistema'
             },
             200: {
                 'producto': 'Producto actualizado correctamente',
                 'mascota': 'Datos de mascota actualizados',
                 'servicio': 'Servicio modificado correctamente',
                 'cita': 'Cita reprogramada exitosamente',
-                'cliente': 'Información del cliente actualizada'
+                'cliente': 'Información del cliente actualizada',
+                'animal': 'Información del animal actualizada'
             },
             204: {
                 'producto': 'Producto eliminado del inventario',
                 'mascota': 'Mascota eliminada del registro',
                 'servicio': 'Servicio eliminado del catálogo',
-                'cita': 'Cita cancelada exitosamente'
+                'cita': 'Cita cancelada exitosamente',
+                'animal': 'Animal eliminado del sistema',
             },
             403: {
                 'producto': 'No tienes permiso para realizar esta operación',
                 'mascota': 'No tienes permiso para modificar esta mascota',
                 'servicio': 'No tienes permiso para modificar este servicio',
                 'cita': 'No tienes permiso para modificar esta cita',
-                'default': 'No tienes permiso para realizar esta operación'
+                'default': 'No tienes permiso para realizar esta operación',
+                'animal': 'No tienes permiso para modificar este animal'
             },
             404:{
                 'producto': 'El producto no existe en el inventario',
