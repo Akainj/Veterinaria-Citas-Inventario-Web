@@ -5,7 +5,7 @@ import { useToast } from '@/composables/useToast';
 import { camposAnimal } from '@/data/CamposAnimal';
 import GenericModal from '@/components/modals/GenericModal.vue'; 
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
-import type { Columna } from '@/interfaces/CardColumn';
+//import {Colyn}
 import CatalogosCard from '@/components/CatalogosCard.vue';
 
 const { showToast, ToastStatus, showToastFromCode } = useToast();
