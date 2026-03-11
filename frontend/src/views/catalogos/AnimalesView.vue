@@ -5,7 +5,7 @@ import { useToast } from '@/composables/useToast';
 import { camposAnimal } from '@/data/CamposAnimal';
 import GenericModal from '@/components/modals/GenericModal.vue'; 
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
-//import {Colyn}
+import { AnimalColumns } from '@/data/ColumnasAnimal';
 import CatalogosCard from '@/components/CatalogosCard.vue';
 
 const { showToast, ToastStatus, showToastFromCode } = useToast();
@@ -13,11 +13,6 @@ const { showToast, ToastStatus, showToastFromCode } = useToast();
 const showModal = ref<boolean>(false);
 const animalSeleccionado = ref<Record<string,any> | null>(null);
 const loading = ref<boolean>(false);
-const columnasPantalla = ref<Columna[]>([
-    {key: 'nombre', label: 'Nombre'},
-    {key: 'visibilidad', label: 'Visibilidad'},
-    {key: 'opciones', label: 'Opciones'}
-]);
 
 const animales = ref<Record<string, any>[]>([]);
 
@@ -120,7 +115,7 @@ const abrirModal = (animal?: Record<string, any>) =>{
             </div>
 
             <div class="flex flex-1 px-5 h-full items-center">
-                <div v-for="col in columnasPantalla"
+                <div v-for="col in AnimalColumns"
                 :key="'header-' + col.key"
                 class="flex-1 pr-4 text-center w-11/12"
                 >
@@ -136,7 +131,7 @@ const abrirModal = (animal?: Record<string, any>) =>{
             :key="animal.id"
             :item="animal"
             :numero="index+1"
-            :columnas="columnasPantalla"
+            :columnas="AnimalColumns"
             :isVisible="animal.visibilidad === 'visible'"
             :is-fetching="loading"
             @cambiarEstado="alternarVisibilidad"
