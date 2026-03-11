@@ -11,7 +11,7 @@ class Servicios extends Model
 {
     use SoftDeletes,HasFactory;
     
-    protected $table = 'Servicios';
+    protected $table = 'servicios';
 
     protected $fillable = [
         'nombre',

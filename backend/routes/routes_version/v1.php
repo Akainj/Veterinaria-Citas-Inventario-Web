@@ -79,12 +79,12 @@ Route::prefix('consulta')->group(function() {
 
 //Servicio
 Route::middleware('auth:sanctum')->prefix('servicio')->group(function(){
-    Route::get('/index',[ProductoController::class,'index']);
-    Route::post('/store',[ProductoController::class,'store']);
-    Route::patch('/update/{id}',[ProductoController::class,'update']);
-    Route::post('/search',[ProductoController::class,'search']);
-    Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
-    Route::delete('/delete/{id}',[ProductoController::class,'destroy']);
+    Route::get('/index',[ServiciosController::class,'index']);
+    Route::post('/store',[ServiciosController::class,'store']);
+    Route::patch('/update/{id}',[ServiciosController::class,'update']);
+    Route::post('/search',[ServiciosController::class,'search']);
+    Route::put('/cambiar-estado/{id}', [ServiciosController::class, 'cambiarEstado']);
+    Route::delete('/delete/{id}',[ServiciosController::class,'destroy']);
 });
 
 
