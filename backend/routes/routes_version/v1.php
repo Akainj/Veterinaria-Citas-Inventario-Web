@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\ServiciosController;
 use App\Http\Controllers\ConsultaProductoController;
+use App\Http\Controllers\TrabajadorController;
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
@@ -88,3 +89,11 @@ Route::middleware('auth:sanctum')->prefix('servicio')->group(function(){
 });
 
 
+Route::prefix('trabajador')->group(function () {
+    Route::get('/trabajadores', [TrabajadorController::class, 'index']);
+    Route::get('/trabajadores/{id}', [TrabajadorController::class, 'show']);
+    Route::put('/trabajadores/{id}', [TrabajadorController::class, 'update']);
+    Route::put('/trabajadores/{id}/horarios', [TrabajadorController::class, 'syncHorarios']);
+    Route::delete('/trabajadores/{id}/desactivar', [TrabajadorController::class, 'desactivarTrabajador']);
+    Route::put('/trabajadores/{id}/activar', [TrabajadorController::class, 'activarTrabajador']);
+});
