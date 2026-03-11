@@ -84,7 +84,7 @@ const resetModal = () => {
 </script>
 
 <template>
-    <div class="modal-fondo fixed inset-0 bg-black/50 z-[999] backdrop-blur-sm transition-all duration-300"
+    <div class="modal-fondo fixed inset-0 bg-black/40 z-[999] backdrop-blur-sm transition-all duration-300"
         :class="{ 'opacity-100 visible': isActive, 'opacity-0 invisible': !isActive }" @click="cerrarModal">
         <div class="modal-wrapper fixed w-[90%] max-w-[540px] max-h-[90vh] transition-all duration-300 gap-20 flex flex-col"
             :class="{
@@ -93,24 +93,24 @@ const resetModal = () => {
 
             }" @click.stop>
             <div
-                class="modal-contenido rounded-[20px] p-5 bg-[#FDFAF5] shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex flex-col max-h-[90vh]">
+                class="modal-contenido rounded-[20px] p-5 bg-[#e2d2c4] shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex flex-col max-h-[90vh]">
                 <!-- Header -->
-                <h2 class="text-2xl font-bold text-[#4a7c59] mb-4">{{ header }}</h2>
+                <h2 class="text-3xl font-extrabold text-[#523013] mb-4">{{ header }}</h2>
 
                 <!-- Contenedor scrolleable de campos por si se extiende mucho-->
                 <div class="flex-1 overflow-y-auto pr-2 -mr-2">
                     <form class="flex flex-col gap-3">
                         <div v-for="campo in campos" :key="campo.modelKey" class="campos-form">
-                            <label class="block text-[#8B6F47] mb-[6px] font-medium">
+                            <label class="block text-[#523013] mb-[6px] font-bold">
                                 {{ campo.label }}
-                                <span v-if="campo.required" class="text-red-500">*</span>
+                                <span v-if="campo.required" class="text-[#b51f1f]">*</span>
                             </label>
                             
                             <!-- select -->
                             <template v-if="campo.type === 'select'">
                                 <select 
                                     v-model="formData[campo.modelKey]" 
-                                    class="modal-select w-full py-3 px-4 border-none rounded-xl bg-[#E8D9C5] box-border cursor-pointer max-h-12 overflow-hidden"
+                                    class="modal-select w-full py-3 px-4 rounded-md bg-[#fcf7f2] cursor-pointer max-h-12 font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] overflow-hidden"
                                     :required="campo.required"
                                     :disabled="campo.disabled"
                                 >
@@ -128,7 +128,7 @@ const resetModal = () => {
                                     :required="campo.required"
                                     :disabled="campo.disabled"
                                     :rows="campo.rows || 3"
-                                    class="modal-input w-full py-3 px-4 border-none rounded-xl bg-[#E8D9C5] box-border resize-none"
+                                    class="modal-input w-full py-3 px-4 border-none rounded-md bg-[#E8D9C5] box-border font-extrabold text-[#523013]  resize-none"
                                 ></textarea>
                             </template>
 
@@ -143,21 +143,21 @@ const resetModal = () => {
                                     :min="campo.min"
                                     :max="campo.max"
                                     :pattern="campo.pattern"
-                                    class="modal-input w-full py-3 px-4 border-none rounded-xl bg-[#E8D9C5] box-border"
+                                    class="modal-input w-full py-3 px-4 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] placeholder-[#523013a4] box-border rounded-t-md border-b-2 border-b-[#812c8f]"
                                 >
                             </template>
                         </div>
                     </form>
                 </div>
 
-                <div class="flex gap-[15px] justify-center mt-5 pt-4 border-t border-[#E8D9C5]">
+                <div class="flex gap-[15px] justify-center mt-5 pt-4 border-t-2 border-[#a07a58]">
                     <button
                         type="button"
-                        class="flex-1 py-3 rounded-xl font-semibold cursor-pointer transition-all duration-200 bg-[#E8D9C5] text-[#8B6F47] hover:bg-[#d6c7b3]"
+                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
                         @click="cerrarModal">Cerrar</button>
                     <button
                         type="button"
-                        class="flex-1 py-3 rounded-xl font-semibold cursor-pointer transition-all duration-200 bg-[#C4A484] text-white hover:bg-[#b3936d]"
+                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
                         @click="aceptarModal">{{ isEdit ? 'Actualizar' : 'Guardar' }}</button>
                 </div>
             </div>

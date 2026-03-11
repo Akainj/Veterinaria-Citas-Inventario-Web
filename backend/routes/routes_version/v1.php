@@ -29,6 +29,13 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
     Route::post('/search',[ProductoController::class,'search']);
     Route::delete('/delete/{id}',[ProductoController::class,'delete']);
 });
+
+//Rutas para pruebas
+Route::get('animales/index',[AnimalController::class,'index']);
+Route::post('animales/store', [AnimalController::class, 'store']);
+Route::patch('animales/update/{id}', [Animalontroller::class, 'update']);
+Route::delete('animales/delete/{id}', [Animalontroller::class, 'delete']);
+
 // manejo de animales
 Route::middleware('auth:sanctum')->prefix('animal')->group(function(){
 Route::get('/index',[AnimalController::class,'index']);
