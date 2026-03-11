@@ -45,37 +45,37 @@ class ServiciosController extends Controller
     //Actualiza un servicio existente.
     public function update(ServicioRequest $request, $id)
     {
-        $this->authorize('update',Servicios::class);
-        $servicios = Servicios::where('deleted_at','=',null) ->find($id);
-         if(!$servico){
+        $servicio = Servicios::where('deleted_at','=',null) ->find($id);
+         if(!$servicio){
             return $this->Respuesta(null,'Servicio no encontrado',404,null);
         }
+        $this->authorize('update', $servicio);
         $servicio->update($request->validated());
-        return $this->Respuesta(new ServicioResource($Servicio),'Servicio actualizado correctamente',200,null);
+        return $this->Respuesta(new ServicioResource($servicio),'Servicio actualizado correctamente',200,null);
     }
 
     //Elimina permanentemente (Hard Delete) un servicio de la base de datos
     public function destroy($id)
     {
-        $this->authorize('delete',Servicios::class);
-        $servicios = Servicios::where('deleted_at','=',null) ->find($id);
-      if(!$servico){
+        $servicio = Servicios::where('deleted_at','=',null) ->find($id);
+      if(!$servicio){
             return $this->Respuesta(null,'Servicio no encontrado',404,null);
         }
+        $this->authorize('delete',$servicio);
        $servicio->delete();
-        return $this->Respuesta($Servicio,'Servicio eliminado correctamente',200,null);
+        return $this->Respuesta($servicio,'Servicio eliminado correctamente',200,null);
     }
 
     public function cambiarEstado($id)
     {
-         $this->authorize('CambiarEstado',Servicios::class);
-            $servicios = Servicios::where('deleted_at','=',null) ->find($id);
-            if(!$servico){
+            $servicio = Servicios::where('deleted_at','=',null) ->find($id);
+            if(!$servicio){
             return $this->Respuesta(null,'Servicio no encontrado',404,null);
         }
+         $this->authorize('CambiarEstado',$servicio);
         $nuevoEstado = $servicio->visibilidad == 'visible' ? 'invisible' : 'visible';
         $servicio ->visibilidad=$nuevoEstado;
         $servicio->save();
-        return $this->Respuesta($Servicio,'Servicio actualizado correctamente',200,null);
+        return $this->Respuesta($servicio,'Servicio actualizado correctamente',200,null);
     }
 }
