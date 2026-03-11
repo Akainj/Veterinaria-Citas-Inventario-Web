@@ -1,7 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import Sidebar from '@/components/Sidebar.vue';
-import Header from '@/components/Header.vue';
 import ButtonVoid from '@/components/ButtonVoid.vue';
 </script>
 
@@ -42,7 +41,7 @@ import ButtonVoid from '@/components/ButtonVoid.vue';
                     </svg>
                 </div>
 
-                <div class="absolute inset-0 overflow-y-auto px-4 pt-0 py-3.5 z-10">
+                <div class="absolute inset-0 px-4 pt-0 py-3.5 z-10">
                     <router-view></router-view>
                 </div>
             </main>
@@ -53,6 +52,6 @@ import ButtonVoid from '@/components/ButtonVoid.vue';
 <style scoped>
     @reference "tailwindcss";
     .dashboard-layout {
-        background: #C9BAAD;
+        background: #eddcce;
     }
 </style>

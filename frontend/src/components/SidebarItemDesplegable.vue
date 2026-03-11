@@ -23,7 +23,7 @@ const clicked = () => {
         isExpanded ? 'justify-start px-5 hover:pl-10 py-2' : 'justify-center py-4',
         //isSelected ? 'bg-[#523013] text-[#fce9d8]' : '',
         //isSelected&&isExpanded ? 'px-10' : '',
-        isDropped ? 'bg-[#9f4934] text-[#fcf7f2]' : '',
+        isDropped ? 'bg-[#b15b45] text-[#fcf7f2]' : '',
         isDropped&&isExpanded ? 'pr-5 pl-10' : '',
     ]" >
         <slot name="icono"></slot>
