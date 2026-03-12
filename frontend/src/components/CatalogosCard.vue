@@ -12,6 +12,8 @@ defineProps<{
 
 const emits = defineEmits<{
     (e: 'cambiarEstado', id: number): void
+    (e: 'editar', id: number): void
+    (e: 'eliminar', id: number): void
 }>();
 </script>
 
@@ -31,7 +33,12 @@ const emits = defineEmits<{
             <div class="flex flex-1 px-5 h-full items-center">
                 <div v-for="c in columnas" :key="c.key" class="flex-1 flex justify-center font-extrabold text-lg text-center">
                     <template v-if="c.key === 'opciones'">
-                        <CatalogosCardBotones :isVisible="isVisible" />
+                        <CatalogosCardBotones 
+                        :isVisible="isVisible" 
+                        :id="item.id"
+                        @editar="emits('editar', item.id)"
+                        @eliminar="emits('eliminar', item.id)"
+                        />
                     </template>
                     <template v-else>
                         {{ item[c.key] }}

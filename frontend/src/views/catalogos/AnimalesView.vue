@@ -45,20 +45,35 @@ const obtenerAnimales = async() => {
 obtenerAnimales();
 
 const guardarAnimal = async (data: Record<string, any>) => {
+    console.log(animalSeleccionado.value);
     try {
+        const respuesta = ref<Record<string, any> | null>(null);
         //const { response } = await useFetch('/api/v1/animal/store', { //ruta real
-        const { response } = await useFetch('http://127.0.0.1:8000/api/v1/animales/store', { //ruta pruebas
+
+        if(animalSeleccionado.value){
+            const { response } = await useFetch('http://127.0.0.1:8000/api/v1/animales/update/' + animalSeleccionado.value.id, { //ruta pruebas
+            method: 'PATCH',
+            body: JSON.stringify(data),
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }}).patch().json();
+            respuesta.value = response.value;
+        }else{
+            const { response } = await useFetch('http://127.0.0.1:8000/api/v1/animales/store', { //ruta pruebas
             method: 'POST',
             body: JSON.stringify(data),
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'
             }
-        });
+            }).post().json();
+            respuesta.value = response.value;
+        }
+        
 
-        if (response.value) {
-            console.log(response.value.status);
-            showToastFromCode(response.value.status, 'animal');
+        if (respuesta.value) {
+            showToastFromCode(respuesta.value.status, 'animal');
             obtenerAnimales();
         } else {
             showToast({ 
@@ -101,6 +116,29 @@ const alternarVisibilidad = async (id: number) => {
         });
     }
 }
+
+const eliminarAnimal = async (id:number) => {
+    try{
+        const { response, data } = await useFetch('http://127.0.0.1:8000/api/v1/animales/delete/' + id, {
+            method: 'DELETE',
+            headers: {
+                'Accept': 'application/json',
+            }
+        }).delete().json();
+
+        if (response.value?.ok) {
+            showToast({ status: ToastStatus.DELETED, itemName: data.value.nombre });
+            obtenerAnimales();
+        } else {
+            showToast({ 
+                status: ToastStatus.ERROR, 
+                customMessage: 'Error al eliminar' 
+            });
+        }
+    }catch(e){
+
+    }
+};
 
 const abrirModal = (animal?: Record<string, any>) =>{
     if(animal){
@@ -152,6 +190,8 @@ const abrirModal = (animal?: Record<string, any>) =>{
             :isVisible="animal.visibilidad === 'visible'"
             :is-fetching="loading"
             @cambiarEstado="alternarVisibilidad"
+            @eliminar="eliminarAnimal"
+            @editar="abrirModal(animal)"
             />
         </div>
 </div>
