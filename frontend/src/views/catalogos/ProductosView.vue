@@ -4,7 +4,6 @@ import { useFetch } from '@vueuse/core';
 import GenericModal from '@/components/modals/GenericModal.vue';
 import { camposProducto } from '@/data/CamposProducto';
 import { useToast } from '../../composables/useToast';
-import Header from '@/components/Header.vue';
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 
 const { showToast, ToastStatus, showToastFromCode } = useToast();

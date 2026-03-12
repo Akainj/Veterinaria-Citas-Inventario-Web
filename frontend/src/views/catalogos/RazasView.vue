@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import TODO from '@/components/TODO.vue';
 import { ref, watch } from 'vue';
 import { useFetch } from '@vueuse/core';
 import { useToast } from '../../composables/useToast';
@@ -9,10 +8,12 @@ import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 
 const { showToast, ToastStatus, showToastFromCode } = useToast();
 
+const animalesurl = 'http://127.0.0.1:8000/api/v1/animales/index';
+
 // const razas = ref<any[]>([]);
 const showModal = ref<boolean>(false);
 const razaSeleccionada = ref<Record<string,any> | null>(null);
-const { data: animales } = useFetch('http://localhost:8000/api/v1/animal/index').json();
+const { data: animales } = useFetch(animalesurl).get().json();
 
 watch(animales, (nuevoValor) => {
 
@@ -24,7 +25,7 @@ watch(animales, (nuevoValor) => {
     );
 
     if (campoAnimal) {
-        campoAnimal.options = nuevoValor.data.map((a:any)=>({
+        campoAnimal.options = nuevoValor.map((a:any)=>({
             label: a.nombre,
             value: a.id
         }));

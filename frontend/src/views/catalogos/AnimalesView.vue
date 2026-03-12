@@ -25,10 +25,7 @@ const obtenerAnimales = async() => {
             }
         }).get().json();
         loading.value = isFetching.value;
-        console.log(response)
         if (response.value && response.value?.ok) {
-            console.log(response.value.status);
-            showToastFromCode(response.value.status, 'animales');
             animales.value = data.value;
         } else {
             showToast({ 
@@ -78,10 +75,30 @@ const guardarAnimal = async (data: Record<string, any>) => {
     }
 }
 
-const alternarVisibilidad = (id: number) => {
-    const animal = animales.value.find(a => a.id === id);
-    if(animal) {
-        animal.visibilidad = animal.visibilidad === 'visible' ? 'invisible' : 'visible';
+const alternarVisibilidad = async (id: number) => {
+    try {
+        const { response } = await useFetch('http://127.0.0.1:8000/api/v1/animales/cambiar-estado/' + id, {
+            method: 'PUT',
+            headers: {
+                'Accept': 'application/json',
+            }
+        }).put().json();
+
+        if (response.value?.ok) {
+            showToast({ status: ToastStatus.STATUS_CHANGED, itemName: 'animal' });
+            obtenerAnimales();
+        } else {
+            showToast({ 
+                status: ToastStatus.ERROR, 
+                customMessage: 'Error al cambiar estado' 
+            });
+        }
+    } catch (e) {
+        console.error(e);
+        showToast({ 
+            status: ToastStatus.ERROR, 
+            customMessage: 'Error de conexión' 
+        });
     }
 }
 

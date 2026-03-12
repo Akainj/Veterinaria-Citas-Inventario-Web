@@ -97,4 +97,11 @@ class AnimalController extends Controller
         $animal->delete();
         return $this->Respuesta(null,'Animal eliminado correctamente',200,null);
     }
+
+    public function switchState($id){
+        $animal = Animales::findOrFail($id);
+        $animal->visibilidad = $animal->visibilidad === 'visible' ? 'invisible' : 'visible';
+        $animal->save();
+        return response()->json($animal, 200);
+    }
 }
