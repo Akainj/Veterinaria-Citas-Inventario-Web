@@ -23,7 +23,7 @@ class Cita extends Model
         'fecha'=>'date'
     ];
     public function mascota():BelongsTo{
-        return $this->belongsTo(Mascota::class,'mascota_id');
+        return $this->belongsTo(Mascota::class,'mascota_id')->withTrashed();
     }
 
     public function horarioTrabajador():BelongsTo{

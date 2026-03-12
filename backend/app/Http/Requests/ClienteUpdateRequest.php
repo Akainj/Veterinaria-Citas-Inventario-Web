@@ -11,14 +11,7 @@ class ClienteUpdateRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return [
-          'nombre'=>['required','string'], 
-          'municipio'=>['string','max:60'],
-          'colonia'=>['string','max:60'],
-          'codigo_postal'=>['string','max:5'],
-          'calle'=>['string','max:60'],
-          'numero_exterior'=>['string','max:20']
-        ];
+        return true;
     }
 
     /**
@@ -28,7 +21,19 @@ class ClienteUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+
+    return [
+          'nombre'=>['required','string'], 
+          'municipio'=>['string','max:60'],
+          'colonia'=>['string','max:60'],
+          'codigo_postal'=>['string','max:5'],
+          'calle'=>['string','max:60'],
+          'numero_exterior'=>['string','max:20']
+        ];
+    }
+
+     public function messages():array{
+       return [
         'nombre.string'=>'El nombre debe de ser caracteres',
         'municipio.max'=>'El nombre del municipio excede los 60 caracteres',
         'colonia.max'=>'El nombre del municipio excede los 60 caracteres',

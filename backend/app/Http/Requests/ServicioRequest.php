@@ -11,11 +11,7 @@ class ServicioRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return [
-            'nombre'=>['required','string','max:50'],
-            'descripcion'=>['nullable','string','max:1000'],
-            'visibilidad'=>['required','in:visible,invisible']
-        ];
+        return true;
     }
 
     /**
@@ -26,6 +22,15 @@ class ServicioRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'nombre'=>['required','string','max:50'],
+            'descripcion'=>['nullable','string','max:1000'],
+            'visibilidad'=>['required','in:visible,invisible']
+        ];
+    }
+
+    public function messages(): array
+{
+    return [
             'nombre.required'=>'El nombre es requerido',
             'nombre.string'=>'El nombre debe ser una cadena de texto',
             'nombre.max'=>'El nombre no debe exceder los 50 caracteres',
@@ -33,5 +38,5 @@ class ServicioRequest extends FormRequest
             'visibilidad.required'=>'La visibilidad es requerida',
             'visibilidad.in'=>'La visibilidad debe ser visible, invisible o removido'
         ];
-    }
+}
 }
