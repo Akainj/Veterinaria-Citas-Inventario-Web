@@ -15,11 +15,17 @@ use App\Http\Controllers\TrabajadorController;
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
-Route::post('/CreateUserDigital',[AuthController::class,'CreateUserDigital']);
-Route::post('/CreateUserIRL',[AuthController::class,'CreateUserIRL']);
-Route::post('/CreateTrabajador',[AuthController::class,'CreateTrabajador']);
+Route::post('/createUserdigital',[AuthController::class,'CreateUserDigital']);
+Route::post('/createUserirl',[AuthController::class,'CreateUserIRL']);
+Route::post('/createTrabajador',[AuthController::class,'CreateTrabajador']);
 Route::post('/login',[AuthController::class,'login']);
 Route::post('/logout',[AuthController::class,'logout']);
+Route::patch('/verificarcuenta',[AuthController::class,'VerificarCuenta']);
+Route::post('/generatetoken',[AuthController::class,'GenerateToken']);
+Route::post('/reclamarcuenta',[AuthController::class,'ReclamarCuenta']);
+Route::post('/verificartoken',[AuthController::class,'ValidarToken']);
+Route::post('/recuperarpassword',[AuthController::class,'RecuperarPassword']);
+Route::patch('/setpassword',[AuthController::class,'SetContraseña']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
