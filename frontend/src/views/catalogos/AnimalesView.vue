@@ -17,14 +17,13 @@ const loading = ref<boolean>(false);
 const animales = ref<Record<string, any>[]>([]);
 
 const obtenerAnimales = async() => {
+    loading.value = true;
     try {
-        //const { response, data } = await useFetch('/api/v1/animal/index', { //ruta real
-        const { response, data, isFetching } = await useFetch('http://127.0.0.1:8000/api/v1/animales/index', { // ruta prueba
+        const { response, data } = await useFetch('http://127.0.0.1:8000/api/v1/animales/index', { // ruta prueba
             headers: {
                 'Accept': 'application/json',
             }
         }).get().json();
-        loading.value = isFetching.value;
         if (response.value && response.value?.ok) {
             animales.value = data.value;
         } else {
@@ -39,6 +38,8 @@ const obtenerAnimales = async() => {
             status: ToastStatus.ERROR, 
             customMessage: 'Error de conexión' 
         });
+    } finally {
+        loading.value = false;
     }
 }
 
