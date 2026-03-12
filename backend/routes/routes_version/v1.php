@@ -40,8 +40,9 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
 // -----------------------------------------------------------
 Route::get('animales/index',[AnimalController::class,'index']);
 Route::post('animales/store', [AnimalController::class, 'store']);
-Route::patch('animales/update/{id}', [Animalontroller::class, 'update']);
-Route::delete('animales/delete/{id}', [Animalontroller::class, 'delete']);
+Route::patch('animales/update/{id}', [AnimalController::class, 'update']);
+Route::delete('animales/delete/{id}', [AnimalController::class, 'delete']);
+Route::put('animales/cambiar-estado/{id}', [AnimalController::class, 'switchState']);
 // -----------------------------------------------------------
 
 // manejo de animales
@@ -54,6 +55,7 @@ Route::Post('store',[AnimalController::class,'store']);
 Route::Patch('/update/{id}',[AnimalController::class,'update']);
 Route::post('/search',[AnimalController::class,'search']);
 Route::delete('/delete/{id}',[AnimalController::class,'delete']);
+Route::put('/cambiar-estado/{id}', [AnimalController::class, 'cambiarEstado']);
 });
 
 // manejo de razas

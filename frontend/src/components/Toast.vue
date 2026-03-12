@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted } from 'vue';
+import { computed } from 'vue';
 import { useToast } from '../composables/useToast';
 
 const { toastState, hideToast } = useToast();
@@ -36,9 +36,7 @@ const iconSvg = computed(() => {
     return icons[toastState.type];
 });
 
-onUnmounted(() => {
-    hideToast();
-});
+
 </script>
 
 <template>

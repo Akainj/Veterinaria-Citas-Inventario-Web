@@ -12,13 +12,18 @@ defineProps<{
 
 const emits = defineEmits<{
     (e: 'cambiarEstado', id: number): void
+    (e: 'editar', id: number): void
+    (e: 'eliminar', id: number): void
 }>();
 </script>
 
 <template>
     <div class="flex items-center">
-        <div v-if="isFetching">
-
+        <div v-if="isFetching" class="flex items-center w-11/12 h-14 my-2 rounded-md mr-2 shadow-sm overflow-hidden bg-gradient-to-r from-[#f3f4f6] to-[#e5e7eb] animate-pulse">
+            <div class="flex justify-center items-center h-full w-16 bg-gray-300 rounded animate-pulse"></div>
+            <div class="flex flex-1 px-5 h-full items-center space-x-4">
+                <div v-for="c in columnas" :key="'skel-' + c.key" class="flex-1 h-6 bg-gray-300 rounded animate-pulse"></div>
+            </div>
         </div>
         <div v-else class="flex items-center w-11/12 h-14 my-2 rounded-md mr-2 shadow-sm overflow-hidden"
         :class="isVisible ? 'bg-[#fcf7f2] text-[#523013]' : 'bg-[#fcf7f290] text-[#523013b2]'">
@@ -31,7 +36,12 @@ const emits = defineEmits<{
             <div class="flex flex-1 px-5 h-full items-center">
                 <div v-for="c in columnas" :key="c.key" class="flex-1 flex justify-center font-extrabold text-lg text-center">
                     <template v-if="c.key === 'opciones'">
-                        <CatalogosCardBotones :isVisible="isVisible" />
+                        <CatalogosCardBotones 
+                        :isVisible="isVisible" 
+                        :id="item.id"
+                        @editar="emits('editar', item.id)"
+                        @eliminar="emits('eliminar', item.id)"
+                        />
                     </template>
                     <template v-else>
                         {{ item[c.key] }}

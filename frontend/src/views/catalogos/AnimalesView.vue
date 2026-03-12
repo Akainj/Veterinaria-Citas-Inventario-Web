@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useFetch } from '@vueuse/core';
 import { useToast } from '@/composables/useToast';
 import { camposAnimal } from '@/data/CamposAnimal';
@@ -17,18 +17,14 @@ const loading = ref<boolean>(false);
 const animales = ref<Record<string, any>[]>([]);
 
 const obtenerAnimales = async() => {
+    loading.value = true;
     try {
-        //const { response, data } = await useFetch('/api/v1/animal/index', { //ruta real
-        const { response, data, isFetching } = await useFetch('http://127.0.0.1:8000/api/v1/animales/index', { // ruta prueba
+        const { response, data } = await useFetch('http://127.0.0.1:8000/api/v1/animales/index', { // ruta prueba
             headers: {
                 'Accept': 'application/json',
             }
         }).get().json();
-        loading.value = isFetching.value;
-        console.log(response)
         if (response.value && response.value?.ok) {
-            console.log(response.value.status);
-            showToastFromCode(response.value.status, 'animales');
             animales.value = data.value;
         } else {
             showToast({ 
@@ -42,26 +38,45 @@ const obtenerAnimales = async() => {
             status: ToastStatus.ERROR, 
             customMessage: 'Error de conexión' 
         });
+    } finally {
+        loading.value = false;
     }
 }
 
-obtenerAnimales();
+onMounted(() => {
+    obtenerAnimales();
+});
 
 const guardarAnimal = async (data: Record<string, any>) => {
+    console.log(animalSeleccionado.value);
     try {
+        const respuesta = ref<Record<string, any> | null>(null);
         //const { response } = await useFetch('/api/v1/animal/store', { //ruta real
-        const { response } = await useFetch('http://127.0.0.1:8000/api/v1/animales/store', { //ruta pruebas
+
+        if(animalSeleccionado.value){
+            const { response } = await useFetch('http://127.0.0.1:8000/api/v1/animales/update/' + animalSeleccionado.value.id, { //ruta pruebas
+            method: 'PATCH',
+            body: JSON.stringify(data),
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }}).patch().json();
+            respuesta.value = response.value;
+        }else{
+            const { response } = await useFetch('http://127.0.0.1:8000/api/v1/animales/store', { //ruta pruebas
             method: 'POST',
             body: JSON.stringify(data),
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'
             }
-        });
+            }).post().json();
+            respuesta.value = response.value;
+        }
+        
 
-        if (response.value) {
-            console.log(response.value.status);
-            showToastFromCode(response.value.status, 'animal');
+        if (respuesta.value) {
+            showToastFromCode(respuesta.value.status, 'animal');
             obtenerAnimales();
         } else {
             showToast({ 
@@ -78,12 +93,55 @@ const guardarAnimal = async (data: Record<string, any>) => {
     }
 }
 
-const alternarVisibilidad = (id: number) => {
-    const animal = animales.value.find(a => a.id === id);
-    if(animal) {
-        animal.visibilidad = animal.visibilidad === 'visible' ? 'invisible' : 'visible';
+const alternarVisibilidad = async (id: number) => {
+    try {
+        const { response } = await useFetch('http://127.0.0.1:8000/api/v1/animales/cambiar-estado/' + id, {
+            method: 'PUT',
+            headers: {
+                'Accept': 'application/json',
+            }
+        }).put().json();
+
+        if (response.value?.ok) {
+            showToast({ status: ToastStatus.STATUS_CHANGED, itemName: 'animal' });
+            obtenerAnimales();
+        } else {
+            showToast({ 
+                status: ToastStatus.ERROR, 
+                customMessage: 'Error al cambiar estado' 
+            });
+        }
+    } catch (e) {
+        console.error(e);
+        showToast({ 
+            status: ToastStatus.ERROR, 
+            customMessage: 'Error de conexión' 
+        });
     }
 }
+
+const eliminarAnimal = async (id:number) => {
+    try{
+        const { response, data } = await useFetch('http://127.0.0.1:8000/api/v1/animales/delete/' + id, {
+            method: 'DELETE',
+            headers: {
+                'Accept': 'application/json',
+            }
+        }).delete().json();
+
+        if (response.value?.ok) {
+            showToast({ status: ToastStatus.DELETED, itemName: data.value.nombre });
+            obtenerAnimales();
+        } else {
+            showToast({ 
+                status: ToastStatus.ERROR, 
+                customMessage: 'Error al eliminar' 
+            });
+        }
+    }catch(e){
+
+    }
+};
 
 const abrirModal = (animal?: Record<string, any>) =>{
     if(animal){
@@ -135,6 +193,8 @@ const abrirModal = (animal?: Record<string, any>) =>{
             :isVisible="animal.visibilidad === 'visible'"
             :is-fetching="loading"
             @cambiarEstado="alternarVisibilidad"
+            @eliminar="eliminarAnimal"
+            @editar="abrirModal(animal)"
             />
         </div>
 </div>
