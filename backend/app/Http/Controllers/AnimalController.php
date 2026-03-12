@@ -15,29 +15,46 @@ class AnimalController extends Controller
 
     public function index()
     {
+        /*
         $this->authorize('viewAny', [Animales::class]);
         $animales = Animales::where('visibilidad','!=','removido')->paginate(15);
         return $this->Respuesta(AnimalResource::collection($animales),'15 animales',200,null);
+        */
+
+        $animales = Animales::all();
+        return response()->json($animales, 200);
     }
 
     public function search(AnimalFilterRequest $request){
+        /*
         $this->authorize('viewAny', [Animales::class]);
-       $animales = Animales::Filter($request)->paginate(15);
-       if($animales->isEmpty()){
-        return $this->Respuesta(null,'No se encontraron animales con los filtros proporcionados',404,'not found');
-       }
-       return $this->Respuesta(AnimalResource::collection($animales),'Animales filtrados',200,null);
+        $animales = Animales::Filter($request)->paginate(15);
+        if($animales->isEmpty()){
+            return $this->Respuesta(null,'No se encontraron animales con los filtros proporcionados',404,'not found');
+        }
+        return $this->Respuesta(AnimalResource::collection($animales),'Animales filtrados',200,null);
+        */
+
+        $animales = Animales::Filter($request)->paginate(15);
+        if($animales->isEmpty()) return response('No se encontró', 404);
+        else return response()->json($animales, 200);
     }
 
     public function store(AnimalRequest $request)
     {
+        /*
         $this->authorize('create', [Animales::class]);
         $animal = Animales::create(['nombre'=>$request->nombre,]);
         return $this->Respuesta(new AnimalResource($animal),'Animal creado correctamente',201,null);
+        */
+
+        $animal = Animales::create(['nombre'=>$request->nombre,]);
+        return response()->json($animal, 201);
     }
 
     public function update(AnimalRequest $request,$id)
     {
+        /*
         $this->authorize('update', [Animales::class]);
         $request->validate([
         'visibilidad'=>['required','in:visible,invisible']
@@ -53,6 +70,22 @@ class AnimalController extends Controller
             'nombre'=>$request->nombre,
             'visibilidad'=>$request->visibilidad]);
         return $this->Respuesta(new AnimalResource($animal),'Animal actualizado correctamente',200,null);
+        */
+
+        $request->validate([
+        'visibilidad'=>['required','in:visible,invisible']
+        ],[
+        'visibilidad.required'=>'La visibilidad es requerida',
+        'visibilidad.in'=>'La visibilidad debe ser visible o invisible'
+        ]);
+        $animal = Animales::where('deleted_at','!=',null)->find($id);
+        if(!$animal){
+            return response()->json('No se encontró', 404);
+        }
+        $animal->update([
+            'nombre'=>$request->nombre,
+            'visibilidad'=>$request->visibilidad]);
+        return response()->json($animal, 200);
     }
 
     public function delete($id){

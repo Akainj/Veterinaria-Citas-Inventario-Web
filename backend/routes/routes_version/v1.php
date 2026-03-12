@@ -9,14 +9,23 @@ use App\Http\Controllers\MascotaController;
 use App\Http\Controllers\CitaController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\ConsultaController;
+use App\Http\Controllers\ServiciosController;
+use App\Http\Controllers\ConsultaProductoController;
+use App\Http\Controllers\TrabajadorController;
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
-Route::post('/CreateUserDigital',[AuthController::class,'CreateUserDigital']);
-Route::post('/CreateUserIRL',[AuthController::class,'CreateUserIRL']);
-Route::post('/CreateTrabajador',[AuthController::class,'CreateTrabajador']);
+Route::post('/createUserdigital',[AuthController::class,'CreateUserDigital']);
+Route::post('/createUserirl',[AuthController::class,'CreateUserIRL']);
+Route::post('/createTrabajador',[AuthController::class,'CreateTrabajador']);
 Route::post('/login',[AuthController::class,'login']);
 Route::post('/logout',[AuthController::class,'logout']);
+Route::patch('/verificarcuenta',[AuthController::class,'VerificarCuenta']);
+Route::post('/generatetoken',[AuthController::class,'GenerateToken']);
+Route::post('/reclamarcuenta',[AuthController::class,'ReclamarCuenta']);
+Route::post('/verificartoken',[AuthController::class,'ValidarToken']);
+Route::post('/recuperarpassword',[AuthController::class,'RecuperarPassword']);
+Route::patch('/setpassword',[AuthController::class,'SetContraseña']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
@@ -26,6 +35,13 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
     Route::post('/search',[ProductoController::class,'search']);
     Route::delete('/delete/{id}',[ProductoController::class,'delete']);
 });
+
+//Rutas para pruebas
+Route::get('animales/index',[AnimalController::class,'index']);
+Route::post('animales/store', [AnimalController::class, 'store']);
+Route::patch('animales/update/{id}', [Animalontroller::class, 'update']);
+Route::delete('animales/delete/{id}', [Animalontroller::class, 'delete']);
+
 // manejo de animales
 Route::get('/animal/index2',function(){
     return response()->json(['data'=>'enviado'],200);
@@ -43,6 +59,7 @@ Route::prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
 Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
 });
+
 
 Route::middleware('auth:sanctum')->prefix('cita')->group(function(){
 Route::get('/index',[CitaController::class,'index']);
@@ -71,4 +88,28 @@ Route::prefix('mascotas')
 Route::prefix('consulta')->group(function() {
     Route::apiResource('consulta',ConsultaController::class)->except('destroy');
     Route::get('/obtenerPorCita/{citaId}',[ConsultaController::class,'obtenerPorCita']);
-});     
+     Route::get('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'index']);
+    Route::post('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'store']);
+    Route::put('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'update']);
+    Route::delete('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'destroy']);
+});    
+
+//Servicio
+Route::middleware('auth:sanctum')->prefix('servicio')->group(function(){
+    Route::get('/index',[ServiciosController::class,'index']);
+    Route::post('/store',[ServiciosController::class,'store']);
+    Route::patch('/update/{id}',[ServiciosController::class,'update']);
+    Route::post('/search',[ServiciosController::class,'search']);
+    Route::put('/cambiar-estado/{id}', [ServiciosController::class, 'cambiarEstado']);
+    Route::delete('/delete/{id}',[ServiciosController::class,'destroy']);
+});
+
+
+Route::prefix('trabajador')->group(function () {
+    Route::get('/trabajadores', [TrabajadorController::class, 'index']);
+    Route::get('/trabajadores/{id}', [TrabajadorController::class, 'show']);
+    Route::put('/trabajadores/{id}', [TrabajadorController::class, 'update']);
+    Route::put('/trabajadores/{id}/horarios', [TrabajadorController::class, 'syncHorarios']);
+    Route::delete('/trabajadores/{id}/desactivar', [TrabajadorController::class, 'desactivarTrabajador']);
+    Route::put('/trabajadores/{id}/activar', [TrabajadorController::class, 'activarTrabajador']);
+});

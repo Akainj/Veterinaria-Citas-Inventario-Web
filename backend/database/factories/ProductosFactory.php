@@ -22,6 +22,7 @@ class ProductosFactory extends Factory
         return [
             'nombre'=>Str::random(20),
             'stock'=>Fake()->randomDigitNotNull(),
+            'marca'=>Str::random(10),
             'precio_compra'=>Fake()->randomDigitNotNull(),
             'precio_venta'=>Fake()->randomDigitNotNull(),
             'cantidad'=>Fake()->randomDigitNotNull(),

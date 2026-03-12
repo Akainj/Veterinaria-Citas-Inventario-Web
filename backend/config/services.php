@@ -34,5 +34,10 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
-
+    'mailjet'=>[
+        'api_key' => env('MAILJET_API_KEY'),
+        'api_secret' => env('MAILJET_API_SECRET'),
+        'baseEmail'=>env('MAILJET_BASE_EMAIL'),
+        'baseName'=>env('APP_NAME'),
+    ],
 ];
