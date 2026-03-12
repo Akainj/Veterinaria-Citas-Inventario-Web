@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useFetch } from '@vueuse/core';
 import { useToast } from '@/composables/useToast';
 import { camposAnimal } from '@/data/CamposAnimal';
@@ -43,7 +43,9 @@ const obtenerAnimales = async() => {
     }
 }
 
-obtenerAnimales();
+onMounted(() => {
+    obtenerAnimales();
+});
 
 const guardarAnimal = async (data: Record<string, any>) => {
     console.log(animalSeleccionado.value);
