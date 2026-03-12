@@ -13,48 +13,7 @@ use Illuminate\Http\Request;
 
 class CitaPolicy
 {
-    /*
-    public function acceptedDay(user $user, Cita $cita, Carbon $date): bool
-    {
-        return ($date->startOfDay()->diffInDays(Carbon::now()->startOfDay(),true)>1);
-    }    
 
-    public function acceptedDayWorker(user $user, Cita $cita, Carbon $date): bool
-    {
-        if ($date->startOfDay()->diffInDays(Carbon::now()->startOfDay(), false)<0) {
-            return true;
-        }
-        return false;
-    }
-
-    public function canWorkerDo(User $user, Cita $cita):bool{
-        if($user->hasRol('administrador') || $user->hasRol('trabajador')){
-            return true;
-        }
-        return false;
-    }
-    public function canClienteDo(User $user,Cita $cita,string $ability):bool
-    {
-        if(!$user->hasRol('cliente')){
-            return false;
-        }
-        switch($ability){
-            case 'modify': {
-                if ($cita->fecha->diffInDays(Carbon::now(),true)>1 && $cita->fecha->isFuture() && $cita->mascota->cliente_id == $user->cliente->id){
-                return true;
-                }
-            }
-            break;
-            case 'view': {
-                if($cita->mascota->cliente_id == $user->cliente->id){
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-*/
     public function viewAny(User $user): bool
     {
         if($user->hasRol('cliente') ){
@@ -121,7 +80,7 @@ class CitaPolicy
             if($user->trabajador->id == $cita->horarioTrabajador->trabajador->id){
                  return true;
             }
-            throw new AuthorizationException('el trabajador no puede cambiar estados que no son de el');
+            throw new AuthorizationException('el trabajador no puede cambiar estados de cita que no son de el');
         }
         throw new AuthorizationException('el usuario no tiene permisos para cambiar el estado de esta cita');
     }

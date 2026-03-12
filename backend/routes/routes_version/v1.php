@@ -29,7 +29,7 @@ Route::patch('/setpassword',[AuthController::class,'SetContraseña']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
-    Route::get('/index',[ProductoController::class,'index']);
+   // Route::get('/index',[ProductoController::class,'index']);
     Route::post('/store',[ProductoController::class,'store']);
     Route::patch('/update/{id}',[ProductoController::class,'update']);
     Route::post('/search',[ProductoController::class,'search']);
@@ -43,6 +43,9 @@ Route::patch('animales/update/{id}', [Animalontroller::class, 'update']);
 Route::delete('animales/delete/{id}', [Animalontroller::class, 'delete']);
 
 // manejo de animales
+Route::get('/animal/index2',function(){
+    return response()->json(['data'=>'enviado'],200);
+});
 Route::middleware('auth:sanctum')->prefix('animal')->group(function(){
 Route::get('/index',[AnimalController::class,'index']);
 Route::Post('store',[AnimalController::class,'store']);
@@ -65,7 +68,7 @@ Route::post('/store',[CitaController::class,'store']);
 Route::patch('/update/{id}',[CitaController::class,'update']);
 Route::patch('/cancel/{id}',[CitaController::class,'cancel']);
 Route::patch('/changeStatus/{id}',[CitaController::class,'changeStatus']);
-Route::post('/search',[CitaController::class,'search']);
+Route::post('/search/{history?}',[CitaController::class,'search']);
 });
 
 // manejo de mascotas
