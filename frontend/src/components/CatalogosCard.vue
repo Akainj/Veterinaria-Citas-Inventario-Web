@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Columna } from '@/interfaces/CardColumn';
+import CatalogosCardBotones from './CatalogosCardBotones.vue';
 defineProps<{
     item: Record<string, any>; 
     numero: number;
@@ -17,7 +18,7 @@ const emits = defineEmits<{
 <template>
     <div class="flex items-center">
         <div v-if="isFetching">
-            
+
         </div>
         <div v-else class="flex items-center w-11/12 h-14 my-2 rounded-md mr-2 shadow-sm overflow-hidden"
         :class="isVisible ? 'bg-[#fcf7f2] text-[#523013]' : 'bg-[#fcf7f290] text-[#523013b2]'">
@@ -29,7 +30,12 @@ const emits = defineEmits<{
 
             <div class="flex flex-1 px-5 h-full items-center">
                 <div v-for="c in columnas" :key="c.key" class="flex-1 flex justify-center font-extrabold text-lg text-center">
-                    {{ item[c.key] }}
+                    <template v-if="c.key === 'opciones'">
+                        <CatalogosCardBotones :isVisible="isVisible" />
+                    </template>
+                    <template v-else>
+                        {{ item[c.key] }}
+                    </template>
                 </div>
             </div>
         </div>

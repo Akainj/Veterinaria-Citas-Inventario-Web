@@ -31,10 +31,12 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
 });
 
 //Rutas para pruebas
+// -----------------------------------------------------------
 Route::get('animales/index',[AnimalController::class,'index']);
 Route::post('animales/store', [AnimalController::class, 'store']);
 Route::patch('animales/update/{id}', [Animalontroller::class, 'update']);
 Route::delete('animales/delete/{id}', [Animalontroller::class, 'delete']);
+// -----------------------------------------------------------
 
 // manejo de animales
 Route::middleware('auth:sanctum')->prefix('animal')->group(function(){
@@ -94,6 +96,12 @@ Route::middleware('auth:sanctum')->prefix('servicio')->group(function(){
     Route::put('/cambiar-estado/{id}', [ServiciosController::class, 'cambiarEstado']);
     Route::delete('/delete/{id}',[ServiciosController::class,'destroy']);
 });
+
+//Rutas prueba
+//-------------------------------------------------------------
+Route::get('servicio/index-prueba', [ServiciosController::class, 'index']);
+Route::post('servicio/store-prueba', [ServiciosController::class, 'store']);
+//-------------------------------------------------------------
 
 
 Route::prefix('trabajador')->group(function () {
