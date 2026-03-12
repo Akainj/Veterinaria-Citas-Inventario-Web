@@ -23,7 +23,7 @@ Route::post('/generatetoken',[AuthController::class,'GenerateToken']);
 Route::post('/reclamarcuenta',[AuthController::class,'ReclamarCuenta']);
 Route::post('/verificartoken',[AuthController::class,'ValidarToken']);
 Route::post('/recuperarpassword',[AuthController::class,'RecuperarPassword']);
-Route::post('/setpassword',[AuthController::class,'SetContraseña']);
+Route::patch('/setpassword',[AuthController::class,'SetContraseña']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){

@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('tokens_users', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id');
-            $table->string('token');
+            $table->string('token')->unique();
             $table->enum('type',['reclamar','confirmar','recuperar']);
-            $table->date('expired_at');
+            $table->datetime('expired_at');
             $table->enum('state',['expired','used','process'])->default('process');
             $table->foreign('user_id')->references('id')->on('users');
             $table->timestamps();

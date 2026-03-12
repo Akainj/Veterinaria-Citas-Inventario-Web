@@ -97,7 +97,7 @@ class AuthController extends Controller
                 'cliente'=>$user->cliente
             ];
             });
-           // event(new UserRegister($data['usuario']));
+            event(new UserRegister($data['usuario']));
             return $this->Respuesta([
                 'usuario'=>$data['usuario'],
                 'cliente'=>$data['cliente']
@@ -168,6 +168,7 @@ class AuthController extends Controller
         $this->globalTokenHandler($token);
         return $this->Respuesta(null,'el token es valido',200,null);
     }
+
     public function RecuperarPassword(Request $request){
         $user = User::where('email','=',$request->email)->where('telefono','=',$request->telefono)->first();
         if(!$user || !$user->email_verified_at){
@@ -200,7 +201,7 @@ class AuthController extends Controller
             $token->user->email_verified_at = now();
             $token->user->estado = 'registrado';
         }
-        $token->user->password = $request->password;
+        $token->user->password = Hash::make($request->password);
         $token->user->save();
         return $this->Respuesta(null,'la contraseña ha sido agregada',200,null);
     }
