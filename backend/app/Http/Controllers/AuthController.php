@@ -31,7 +31,7 @@ class AuthController extends Controller
     {
         $user = User::where('email','=',$request->email)->orwhere('telefono','=',$request->telefono)->first();
         if(!$user || !Hash::check($request->password, $user->password)){
-            return $this->Respuesta(null,'el usuario o la contraseña son incorrectos',400,'not user found');
+            return $this->Respuesta(null,'el usuario o la contraseña son incorrectos',404,'not user found');
         }
         /*if(!$user->email_verified_at){
             return $this->Respuesta(null,'El correo no ha sido verificado',400,'user not verified');

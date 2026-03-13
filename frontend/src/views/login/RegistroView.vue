@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import TODO from '@/components/TODO.vue';
+
 </script>
 
 <template>
-    <TODO />
+  <div class=" bg-login w-screen h-screen relative">
+    hola
+  </div>
 </template>

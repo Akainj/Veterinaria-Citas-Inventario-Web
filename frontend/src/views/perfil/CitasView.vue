@@ -3,5 +3,5 @@ import TODO from '@/components/TODO.vue';
 </script>
 
 <template>
-    <TODO />
+    <!--<TODO />-->
 </template>

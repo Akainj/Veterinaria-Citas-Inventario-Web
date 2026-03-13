@@ -1,6 +1,27 @@
 @import "tailwindcss";
 
-/* color palette from <https://github.com/vuejs/theme> */
+@layer login {
+  .bg-login {
+    background-color: #EFDACE;
+  }
+  .bg-login-card-right{
+    background-color: #583500;
+  }
+  .login-header{
+    color: #583500;
+  }
+  .login-sub-header{
+    color: #CC7231;
+  }
+  .login-routes{
+    color: #84170D;
+  }
+  .login-button{
+    background-color: #A67C3E;
+  }
+}
+
+/* color palette from <https://github.com/vuejs/theme> 
 :root {
   --vt-c-white: #ffffff;
   --vt-c-white-soft: #f8f8f8;
@@ -86,4 +107,4 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }*/
-*/
+
