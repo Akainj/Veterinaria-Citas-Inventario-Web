@@ -1,8 +1,31 @@
-import axios from 'axios';
+import { createFetch } from '@vueuse/core'
 
-const api = axios.create({
-    baseURL: 'http://127.0.0.1:8000/api', 
-    withCredentials: true, 
-});
+export const api = createFetch({
 
-export default api;
+  baseUrl: 'http://127.0.0.1:8000/api',
+
+  options: {
+
+    async beforeFetch({ options }) {
+
+      options.headers = {
+        ...options.headers,
+        Accept: 'application/json',
+        'Content-Type': 'application/json'
+      }
+
+      return { options }
+
+    },
+
+    onFetchError({ error }) {
+
+      console.error('API Error:', error)
+
+      return { error }
+
+    }
+
+  }
+
+})

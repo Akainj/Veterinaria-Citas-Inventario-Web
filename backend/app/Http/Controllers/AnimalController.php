@@ -15,14 +15,9 @@ class AnimalController extends Controller
 
     public function index()
     {
-        /*
-        $this->authorize('viewAny', [Animales::class]);
+        //$this->authorize('viewAny', [Animales::class]);
         $animales = Animales::where('visibilidad','!=','removido')->paginate(15);
         return $this->Respuesta(AnimalResource::collection($animales),'15 animales',200,null);
-        */
-
-        $animales = Animales::all();
-        return response()->json($animales, 200);
     }
 
     public function search(AnimalFilterRequest $request){
@@ -42,14 +37,12 @@ class AnimalController extends Controller
 
     public function store(AnimalRequest $request)
     {
-        /*
-        $this->authorize('create', [Animales::class]);
+        
+        //$this->authorize('create', [Animales::class]);
         $animal = Animales::create(['nombre'=>$request->nombre,]);
         return $this->Respuesta(new AnimalResource($animal),'Animal creado correctamente',201,null);
-        */
+        
 
-        $animal = Animales::create(['nombre'=>$request->nombre,]);
-        return response()->json($animal, 201);
     }
 
     public function update(AnimalRequest $request,$id)
@@ -90,6 +83,7 @@ class AnimalController extends Controller
     }
 
     public function delete($id){
+        $this->authorize('delete', [Animales::class]);
         $animal = Animales::findOrFail($id);
         $animal->delete();
         return response()->json(['message' => 'Animal eliminado correctamente'], 200);
