@@ -81,12 +81,9 @@ Route::prefix('mascotas')
 
 // manejo de consultas
 Route::prefix('consulta')->group(function () {
-    Route::apiResource('consulta', ConsultaController::class)->except('destroy');
-    Route::get('/obtenerPorCita/{citaId}', [ConsultaController::class, 'obtenerPorCita']);
-    Route::get('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'index']);
-    Route::post('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'store']);
-    Route::put('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'update']);
-    Route::delete('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'destroy']);
+    Route::post('/store', [ConsultaController::class, 'store']);
+    Route::patch('/update/{id}', [ConsultaController::class, 'update']);
+    Route::get('/show/{id}', [ConsultaController::class, 'show']);
 });
 
 //Servicio

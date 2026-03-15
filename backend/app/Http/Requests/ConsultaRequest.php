@@ -1,26 +1,16 @@
 <?php
-
+ 
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Contracts\Validation\Validator;
 
 class ConsultaRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
@@ -32,42 +22,45 @@ class ConsultaRequest extends FormRequest
             'total_producto' => 'nullable|numeric|min:0',
             'total' => 'nullable|numeric|min:0',
 
-            // campos de los servicios
-            'servicios' => 'required|array',
+            'servicios' => 'required|array|min:1',
             'servicios.*.servicio_id' => 'required|exists:servicios,id',
+            'servicios.*.detalles_servicio' => 'nullable|string',
+            'servicios.*.precio_servicio' => 'nullable|numeric|min:0',
+            'servicios.*.precio_producto' => 'nullable|numeric|min:0',
             'servicios.*.total' => 'nullable|numeric|min:0',
-
-            // campos de los productos en los servicios
             'servicios.*.productos' => 'nullable|array',
             'servicios.*.productos.*.producto_id' => 'required|exists:productos,id',
-            'servicios.*.productos.*.cantidad' => 'required|integer|min:1'
+            'servicios.*.productos.*.cantidad' => 'required|integer|min:1',
+            'servicios.*.productos.*.tipo_venta' => 'in:Total,Fraccionado',
+            'servicios.*.productos.*.subtotal' => 'nullable|numeric|min:0',
         ];
     }
 
-    /**
-     * Get custom messages for validator errors.
-     *
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [
             'required' => 'El campo :attribute es obligatorio.',
-            'string' => 'El campo :attribute debe ser una cadena de texto.',
-            'max' => 'El campo :attribute no puede tener más de :max caracteres.',
-            'numeric' => 'El campo :attribute debe ser un número.',
-            'min' => 'El campo :attribute debe ser mayor o igual a :min.',
-            'exists' => 'El campo :attribute seleccionado no existe.',
+            'string' => 'El campo :attribute debe ser texto.',
+            'numeric' => 'El campo :attribute debe ser numérico.',
+            'min' => 'El :attribute debe ser al menos :min.',
+            'exists' => 'El :attribute no existe.',
+            'integer' => 'Cantidad debe ser entero.',
+            'in' => 'Tipo venta inválido.',
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'descripcion_consulta' => 'descripcion de la consulta',
+            'descripcion_consulta' => 'descripción consulta',
             'cita_id' => 'cita',
             'servicios.*.servicio_id' => 'servicio',
+            'servicios.*.detalles_servicio' => 'detalles servicio',
+            'servicios.*.precio_servicio' => 'precio servicio',
             'servicios.*.productos.*.producto_id' => 'producto',
+            'servicios.*.productos.*.cantidad' => 'cantidad',
+            'servicios.*.productos.*.tipo_venta' => 'tipo venta',
+            'servicios.*.productos.*.subtotal' => 'subtotal',
         ];
     }
 }
