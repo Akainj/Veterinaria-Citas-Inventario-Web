@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolSeeder::class,
             HorarioSeeder::class,
+            ServiciosSeeder::class,
             ProductosSeeder::class,
             AnimalSeeder::class,
             RazaSeeder::class,
@@ -37,3 +38,4 @@ class DatabaseSeeder extends Seeder
         ]);
     }
 }
+

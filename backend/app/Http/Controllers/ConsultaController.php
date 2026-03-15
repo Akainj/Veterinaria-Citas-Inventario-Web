@@ -9,51 +9,82 @@ use App\Traits\ApiResponse;
 use App\Policies\ConsultaPolicy;
 use Exception;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\DB;
+use App\Models\Cita;
 
 class ConsultaController extends Controller
 {
     use ApiResponse, AuthorizesRequests;
 
-    protected $policies = [
-        Consulta::class => ConsultaPolicy::class
-    ];
-
-    public function index()
+    public function store(ConsultaRequest $request, $idCita)
     {
+        $cita = Cita::find($idCita);
+        if (!$cita) {
+            return $this->respuesta(null, 'Cita no encontrada', 404);
+        }
 
-        try {
-            $this->authorize('viewAny', Consulta::class);
-
-            $consultas = Consulta::with('cita')->get();
-            return $this->Respuesta(
-                ConsultaResource::collection($consultas),
-                'Consultas obtenidas',
-                200
-            );
-        } catch (Exception $e) {
+        if (in_array($cita->estado, ['realizada', 'cancelada', 'agendada'])) {
             return $this->Respuesta(
                 null,
-                null,
+                'Solo se puede actualizar citas en proceso',
                 403,
-                $e->getMessage()
+                null
             );
         }
-    }
 
-    public function store(ConsultaRequest $request)
-    {
-
-
+        DB::beginTransaction();
         try {
             $this->authorize('create', Consulta::class);
 
-            $consulta = Consulta::create($request->validated());
+            $datos = $request->validated();
+
+            $consulta = Consulta::create([
+                'pre_diagnostico' => $datos['pre_diagnostico'] ?? null,
+                'descripcion_consulta' => $datos['descripcion_consulta'],
+                'indicaciones' => $datos['indicaciones'] ?? null,
+                'cita_id' => $datos['cita_id'],
+                'total_servicios' => $datos['total_servicios'] ?? 0,
+                'total_producto' => $datos['total_producto'] ?? 0,
+                'total' => $datos['total'] ?? 0
+            ]);
+
+            foreach ($datos['servicios'] as $servicio) {
+
+                $consultaServicio = $consulta->consultaServicios()->create([
+                    'servicio_id' => $servicio['servicio_id'],
+                    'detalles_servicio' => $servicio['detalles_servicio'] ?? '',
+                    'precio_servicio' => $servicio['precio_servicio'] ?? 0,
+                    'precio_producto' => $servicio['precio_producto'] ?? 0,
+                    'total' => $servicio['total'] ?? 0
+                ]);
+
+                if (!empty($servicio['productos'])) {
+                    foreach ($servicio['productos'] as $producto) {
+                        $consultaServicio->productos()->attach(
+                            $producto['producto_id'],
+                            [
+                                'cantidad_usada' => $producto['cantidad'],
+                                'tipo_venta' => $producto['tipo_venta'] ?? 'Total',
+                                'subtotal' => $producto['subtotal'] ?? 0
+                            ]
+                        );
+                    }
+                }
+            }
+            DB::commit();
+
+            $consulta->load(
+                'consultaServicios.productos',
+                'consultaServicios.servicio'
+            );
+
             return $this->Respuesta(
                 new ConsultaResource($consulta),
                 'Consulta creada correctamente',
                 201
             );
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
+            DB::rollBack();
             return $this->Respuesta(
                 null,
                 'Error al crear la consulta',
@@ -86,7 +117,10 @@ class ConsultaController extends Controller
         }
 
         return $this->Respuesta(
-            new ConsultaResource($consulta),
+            new ConsultaResource($consulta->load(
+                'consultaServicios.productos',
+                'consultaServicios.servicio'
+            )),
             'Consulta obtenida correctamente',
             200,
             null
@@ -105,11 +139,86 @@ class ConsultaController extends Controller
             );
         }
 
+        // validacion de que la consulta no este realizada | cancelada
+        if (in_array($consulta->cita->estado, ['realizada', 'cancelada', 'agendada'])) {
+            return $this->Respuesta(
+                null,
+                'Solo se puede actualizar citas en proceso',
+                403,
+                null
+            );
+        }
         try {
-            $this->authorize('update', $consulta);
+            // $this->authorize('update', $consulta);
+            // aqui empieza la parte fea
+            DB::beginTransaction();
+            $datos = $request->validated();
+
+            $consulta->update([
+                'pre_diagnostico' => $datos['pre_diagnostico'] ?? $consulta->pre_diagnostico,
+                'descripcion_consulta' => $datos['descripcion_consulta'] ?? $consulta->descripcion_consulta,
+                'indicaciones' => $datos['indicaciones'] ?? $consulta->indicaciones,
+                'total_servicios' => $datos['total_servicios'] ?? $consulta->total_servicios,
+                'total_producto' => $datos['total_producto'] ?? $consulta->total_producto,
+                'total' => $datos['total'] ?? $consulta->total
+            ]);
+
+            // actualizar servicios/productos de la consulta
+            if (!empty($datos['servicios'])) {
+                // sacar los ids de los servicios enviados
+                $serviciosId = collect($datos['servicios'])->pluck('id')->filter()->toArray();
+
+                // eliminar servicios que ya no están en la peticion
+                $serviciosEliminar = $consulta->consultaServicios()
+                    ->whereNotIn('id', $serviciosId)
+                    ->get();
+                foreach ($serviciosEliminar as $servicio) {
+                    // desvincular los servicios porque si no truena mysql
+                    $servicio->productos()->detach();
+                    $servicio->delete();
+                }
 
 
-            $consulta->update($request->validated());
+                foreach ($datos['servicios'] as $servicio) {
+                    if (!empty($servicio['id'])) {
+                        $consultaServicio = $consulta->consultaServicios()->find($servicio['id']);
+                        if ($consultaServicio) {
+                            $consultaServicio->update([
+                                'servicio_id' => $servicio['servicio_id'] ?? $consultaServicio->servicio_id,
+                                'detalles_servicio' => $servicio['detalles_servicio'] ?? $consultaServicio->detalles_servicio,
+                                'precio_servicio' => $servicio['precio_servicio'] ?? $consultaServicio->precio_servicio,
+                                'precio_producto' => $servicio['precio_producto'] ?? $consultaServicio->precio_producto,
+                                'total' => $servicio['total'] ?? $consultaServicio->total
+                            ]);
+                        }
+                    } else {
+                        $consultaServicio = $consulta->consultaServicios()->create([
+                            'servicio_id' => $servicio['servicio_id'],
+                            'detalles_servicio' => $servicio['detalles_servicio'] ?? '',
+                            'precio_servicio' => $servicio['precio_servicio'] ?? 0,
+                            'precio_producto' => $servicio['precio_producto'] ?? 0,
+                            'total' => $servicio['total'] ?? 0
+                        ]);
+                    }
+
+                    if (!empty($servicio['productos'])) {
+                        $productosSync = [];
+                        foreach ($servicio['productos'] as $producto) {
+                            $productosSync[$producto['producto_id']] = [
+                                'cantidad_usada' => $producto['cantidad'],
+                                'tipo_venta' => $producto['tipo_venta'] ?? 'Total',
+                                'subtotal' => $producto['subtotal'] ?? 0
+                            ];
+                        }
+                        $consultaServicio->productos()->sync($productosSync);
+                    }
+                }
+            }
+            DB::commit();
+            $consulta->load(
+                'consultaServicios.productos',
+                'consultaServicios.servicio'
+            );
             return $this->Respuesta(
                 new ConsultaResource($consulta),
                 'Consulta actualizada correctamente',
@@ -125,16 +234,6 @@ class ConsultaController extends Controller
             );
         }
 
-    }
-
-    public function destroy($id)
-    {
-        return $this->Respuesta(
-            null,
-            'Eliminar consultas no permitido',
-            403,
-            null
-        );
     }
 
     public function obtenerPorCita($citaId)

@@ -1,22 +1,62 @@
 <script setup lang="ts">
-import TODO from '@/components/TODO.vue';
-import { ref, watch } from 'vue';
-import { useFetch } from '@vueuse/core';
+import { ref, watch, onMounted } from 'vue';
 import { useToast } from '../../composables/useToast';
 import { camposRaza } from '@/data/CamposRaza';
+import CatalogosCard from '@/components/CatalogosCard.vue';
 import GenericModal from '@/components/modals/GenericModal.vue';
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
+import { RazaColumns } from '@/data/ColumnasRaza';
+import { useRaza } from '@/composables/useRaza';
+import { useItemLoading } from '@/composables/loadingItem';
 
-const { showToast, ToastStatus, showToastFromCode } = useToast();
+const { showToast, ToastStatus } = useToast();
+const {
+    isLoading,
+    setLoading,
+    clearLoading
+} = useItemLoading();
 
-// const razas = ref<any[]>([]);
 const showModal = ref<boolean>(false);
-const razaSeleccionada = ref<Record<string,any> | null>(null);
-const { data: animales } = useFetch('http://localhost:8000/api/v1/animal/index').json();
+const razaSeleccionada = ref<Record<string, any> | null>(null);
+const {
+    razas, 
+    animales,
+    obtenerRazas,
+    guardarRaza,
+    editarRaza,
+    alternarVisibilidad,
+    eliminarRaza
+} = useRaza();
+
+onMounted(() => {
+    obtenerRazas();
+});
+
+
+
+
+const abrirModal = (raza?: Record<string, any>) => {
+    razaSeleccionada.value = raza || {visibilidad: 'visible'};
+    showModal.value = true;
+};
+
+const handleSave = async (data: Record<string, any>) => {
+    const id = razaSeleccionada.value?.id;
+    if(id) setLoading(id, true);
+    try {
+        if(id){
+            await editarRaza(id, data);
+        } else {
+            await guardarRaza(data);
+        }
+    } finally {
+        if(id) clearLoading(id);
+        showModal.value = false;
+        razaSeleccionada.value = null;
+    }
+};
 
 watch(animales, (nuevoValor) => {
-
-    console.log("Animales: ", nuevoValor);
     if (!nuevoValor) return;
 
     const campoAnimal = camposRaza.find(
@@ -24,65 +64,41 @@ watch(animales, (nuevoValor) => {
     );
 
     if (campoAnimal) {
-        campoAnimal.options = nuevoValor.data.map((a:any)=>({
+        campoAnimal.options = nuevoValor.map((a: any) => ({
             label: a.nombre,
             value: a.id
         }));
     }
-
-});
-
-const guardarRaza = async (data: Record<string, any>) => {
-
-    try{
-        const { response } = await useFetch('/api/v1/raza/raza', {
-            method: 'POST',
-            body: JSON.stringify(data),
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            }
-        });
-
-        if (response.value) {
-            console.log(response.value.status);
-            showToastFromCode(response.value.status, 'raza');
-        } else {
-            showToast({ 
-                status: ToastStatus.ERROR, 
-                customMessage: 'Error de conexión' 
-            });
-        }
-
-    }catch(e){
-        console.error(e);
-        showToast({ 
-            status: ToastStatus.ERROR, 
-            customMessage: 'Error de conexión' 
-        });
-    }
-
-};
-
-const abrirModal = (raza?: Record<string, any>) =>{
-    if(raza){
-        razaSeleccionada.value = raza;
-    }else{
-        razaSeleccionada.value = null;
-    }
-    showModal.value = true;
-};
+}, { immediate: true });
 </script>
 
 <template>
     <CatalogosOptionbar titulo="Razas" texto="Raza" @abrirModal="abrirModal"></CatalogosOptionbar>
-    <GenericModal 
-        :header="razaSeleccionada ? 'Editar raza' : 'Agregar raza'" 
-        :campos="camposRaza" 
-        :show="showModal" 
-        :model-value="razaSeleccionada"
-        @close="showModal = false" 
-        @accept="guardarRaza" 
-        @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })"
-    />
+    <GenericModal :header="razaSeleccionada ? 'Editar raza' : 'Agregar raza'" :campos="camposRaza" :show="showModal"
+        :model-value="razaSeleccionada" @close="showModal = false" @accept="handleSave"
+        @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })" />
+
+    <div
+        class="content bg-[#52301338] py-2 px-5 mt-2 mb-4 rounded-[20px] pr-2 max-h-[70vh] flex flex-col overflow-hidden">
+        <div
+            class="flex items-center justify-center px-6 py-2 w-11/12 h-14 my-2 mr-2 overflow-hidden bg-[#52301300] border-[#fcf7f200] text-[#523013] text-2xl font-extrabold rounded-md shrink-0">
+
+            <div class="flex justify-center items-center h-full w-16 font-extrabold text-lg">
+                <span class="text-2xl text-center">#</span>
+            </div>
+
+            <div class="flex flex-1 px-5 h-full items-center">
+                <div v-for="col in RazaColumns" :key="'header-' + col.key" class="flex-1 pr-4 text-center w-11/12">
+                    {{ col.label }}
+                </div>
+            </div>
+        </div>
+        <div class="w-1/12"></div>
+
+        <div class="flex flex-col gap-2 overflow-y-auto flex-1 pr-2 pb-2">
+            <CatalogosCard v-for="(raza, index) in razas" :key="raza.id" :item="raza" :numero="Number(index) + 1"
+                :columnas="RazaColumns" :isVisible="raza.visibilidad === 'visible'" :is-fetching="isLoading(raza.id)"
+                @cambiarEstado="alternarVisibilidad" @eliminar="eliminarRaza" @editar="abrirModal(raza)" />
+        </div>
+    </div>
 </template>
