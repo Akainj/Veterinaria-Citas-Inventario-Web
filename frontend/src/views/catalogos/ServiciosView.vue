@@ -98,7 +98,7 @@ const abrirModal = (servicio?: Record<string, any>) =>{
 <template>
     <CatalogosOptionbar titulo="Servicios" texto="Servicio" @abrirModal="abrirModal"></CatalogosOptionbar>
     <GenericModal 
-    :header="servicioSeleccionado ? 'Editar animal' : 'Agregar animal'" 
+    :header="servicioSeleccionado ? 'Editar servicio' : 'Agregar servicio'" 
         :campos="camposServicios" 
         :show="showModal" 
         :model-value="servicioSeleccionado"
