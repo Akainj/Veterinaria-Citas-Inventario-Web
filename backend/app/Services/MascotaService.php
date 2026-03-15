@@ -15,8 +15,10 @@ class MascotaService{
     }
 
     public function createCita(Mascota $mascota,Request $request){
-
-        $disponibilidad = Cita::where('horario_trabajador_id',$request->horario_trabajador_id)->where('fecha',$request->fecha)->where('estado','agendada')->orWhere('estado','en_proceso')->exists();
+        if(!$mascota->raza || $mascota->raza->visibilidad!='visible'){
+            throw new CitaException('ya no se reciben mas animales de este tipo, contacte al administrador');
+        }
+        $disponibilidad = Cita::where('horario_trabajador_id',$request->horario_trabajador_id)->where('fecha',$request->fecha)->whereIn('estado', ['agendada', 'en_proceso'])->exists();
         if($disponibilidad){
              throw new CitaException('este trabajador ya tiene una cita agendada a esa hora y a esa fecha');
         }
@@ -31,14 +33,18 @@ class MascotaService{
         }
 
         if($user->hasRol('cliente')){
+            $citas = Cita::where('mascota_id',$request->mascota_id)->where('fecha',$request->fecha)->whereNotIn('estado',['cancelada','realizada'])->first();
+            if($citas){
+                throw new CitaException('solo se puede reservar una cita al dia por mascota, contacte a la veterinaria para mas reservaciones');
+            }
+
             if(!$fecha->greaterThan($now->copy()->addHour())){
             throw new CitaException('Solo se puede reservar con al menos una hora de anticipacion');
             }
 
             if($mascota->cliente_id !== $user->cliente->id){
             throw new CitaException('solo puedes agendar cita a mascotas que te pertenencen');
-            }
-           return $this->CitaProcedure($request);  //Cita::create($request->validated());
+            }  //Cita::create($request->validated());
 
         }
 
@@ -51,7 +57,7 @@ class MascotaService{
             if( $user->trabajador->id !== $trabajador->trabajador_id){
                 throw new CitaException('No puedes usar un horario que no te pertenece');
             }
-             return Cita::create($request->validated());
+          //   return Cita::create($request->validated());
    
         }
 
@@ -60,10 +66,9 @@ class MascotaService{
             if(!$fecha->greaterThan($now)){
                 throw new CitaException('la reserva debe ser en una hora valida y dia valido');
             }
-             return Cita::create($request->validated());
-
+         //    return Cita::create($request->validated());
         }
-    throw new CitaException('error al generar la cita');
+        return $this->CitaProcedure($request);   
     }
 
     public function CitaProcedure(Request $request){
