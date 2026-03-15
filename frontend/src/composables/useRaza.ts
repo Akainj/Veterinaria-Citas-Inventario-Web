@@ -18,10 +18,10 @@ export function useRaza(){
 
     const { showToast, ToastStatus, showToastFromCode } = useToast();
 
-    const obtenerRazas = async () =>{
+    const obtenerRazas = async (page: number = 1) =>{
         try{
             loading.value = true;
-            const { data } = await razaService.getRazas();
+            const { data } = await razaService.getRazas(page);
             razas.value = data.value?.data ?? [];
         }catch(e){
             showToast({

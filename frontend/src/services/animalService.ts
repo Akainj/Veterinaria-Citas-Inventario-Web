@@ -1,8 +1,8 @@
 import {api} from './api';
 
 export const animalService = {
-    getAnimales(){
-        return api('/v1/animales/index').get().json();
+    getAnimales(page: number = 1){
+        return api('/v1/animales/index?page=' + page).get().json();
     },
     store(data:any){
         return api('/v1/animales/store',{
