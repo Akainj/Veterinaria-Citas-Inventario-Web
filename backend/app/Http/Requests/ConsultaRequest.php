@@ -31,6 +31,16 @@ class ConsultaRequest extends FormRequest
             'total_servicios' => 'nullable|numeric|min:0',
             'total_producto' => 'nullable|numeric|min:0',
             'total' => 'nullable|numeric|min:0',
+
+            // campos de los servicios
+            'servicios' => 'required|array',
+            'servicios.*.servicio_id' => 'required|exists:servicios,id',
+            'servicios.*.total' => 'nullable|numeric|min:0',
+
+            // campos de los productos en los servicios
+            'servicios.*.productos' => 'nullable|array',
+            'servicios.*.productos.*.producto_id' => 'required|exists:productos,id',
+            'servicios.*.productos.*.cantidad' => 'required|integer|min:1'
         ];
     }
 
@@ -51,5 +61,14 @@ class ConsultaRequest extends FormRequest
         ];
     }
 
+    public function attributes(): array
+    {
+        return [
+            'descripcion_consulta' => 'descripcion de la consulta',
+            'cita_id' => 'cita',
+            'servicios.*.servicio_id' => 'servicio',
+            'servicios.*.productos.*.producto_id' => 'producto',
+        ];
+    }
 }
 

@@ -69,7 +69,7 @@ class RazaController extends Controller
     public function store(RazaRequest $request)
     {
         try {
-            // $this->authorize('create', Raza::class);
+            $this->authorize('create', Raza::class);
 
             $raza = Raza::create($request->validated());
             return $this->respuesta(
@@ -109,7 +109,7 @@ class RazaController extends Controller
     {
         try {
             $raza = Raza::findOrFail($id);
-            // $this->authorize('view', $raza);
+            $this->authorize('view', $raza);
             return $this->Respuesta(
                 new RazaResource($raza),
                 'Raza obtenida correctamente',

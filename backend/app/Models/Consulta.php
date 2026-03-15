@@ -26,7 +26,7 @@ class Consulta extends Model
         return $this->belongsTo(Cita::class);
     }
 
-    public function consultaServicio()
+    public function consultaServicios()
     {
         return $this->hasMany(ConsultaServicio::class);
     }

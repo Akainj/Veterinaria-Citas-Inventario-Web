@@ -49,6 +49,8 @@ export function useAnimal() {
                 });
 
                 await obtenerAnimales();
+            }else{
+                showToastFromCode(response.value?.status ?? 500, 'animal');
             }
 
 
