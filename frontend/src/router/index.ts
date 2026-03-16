@@ -24,11 +24,6 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/login/RegistroView.vue'),
   },
   {
-    path: '/reclamo-cuenta',
-    name: 'reclamo-cuenta',
-    component: () => import('../views/login/ReclamoCuentaView.vue'),
-  },
-  {
     path:'/verification',
     name: 'verification',
     component: () => import('../views/login/VerificationView.vue'),

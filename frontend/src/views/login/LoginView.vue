@@ -9,8 +9,7 @@ import {fetchWithoutVerifying, fetchWithVerifying} from '@/services/api2';
 
 
 /*modal */
-const showModal = ref<boolean>(false);
-const reclamar = ref<boolean>(false);
+const visibility = ref<boolean>(false);
 const router = useRouter();
 const authStore = token(); 
 const campo = ref<string>('');
@@ -58,15 +57,14 @@ if(authStore.getToken()){
         login();
     }
 }
-function Verificarmodal(){
-    showModal.value=!showModal.value;
-    reclamar.value=false;
-}
-function reclamarModal(){
-    showModal.value=!showModal.value;
-    reclamar.value=true;
-}
+const type = ref<string>('');
 
+
+
+function showModal(value:string){
+    type.value=value;
+    visibility.value=true
+}
 function regex():boolean{
     PasswordError.value = false;
     CampoError.value=false;
@@ -131,16 +129,16 @@ function regex():boolean{
                 <input type="text" name="" value="" v-model="password" placeholder="Ingresa tu correo electrónico o número telefónico">
            </div>
             <div>
-            <p @click="reclamarModal">Reclamar cuennta</p>
-                <RouterLink to="/login">¿Olvidaste tu contraseña?</RouterLink>
+            <span @click="showModal('reclamar')">Reclamar cuennta</span>
+            <span @click="showModal('recuperar')">¿Olvidaste tu contraseña?</span>
             </div>
             <button type="submit" @click="validator">Iniciar sesion</button>
        </form> 
     </div>
-    <p>¿No tienes una cuenta?</p> <RouterLink to="/registro">Registrate</RouterLink>
-    <p @click="Verificarmodal" style="cursor:pointer;">Verificar correo electronico</p> 
+    <span>¿No tienes una cuenta?</span> <RouterLink to="/registro">Registrate</RouterLink>
+    <span @click="showModal('verificar')" style="cursor:pointer;">Verificar correo electronico</span> 
    </div>
-   <div v-if="showModal" style="width:100%;height:100%;position:absolute;top:0;left:0;background-color:rgba(0, 0, 0, 0.5);">
-       <ReclamarModal :reclamar="reclamar" @cerrar="showModal=false"/>
+   <div v-if="visibility" style="width:100%;height:100%;position:absolute;top:0;left:0;background-color:rgba(0, 0, 0, 0.5);">
+       <ReclamarModal :type="type" @cerrar="visibility=false"/>
    </div>
 </template>

@@ -154,9 +154,10 @@ class AuthController extends Controller
        
     }
     
-    public function globalTokenHandler(Token $token){
-         if(!$token  || $token->state != 'process'){
-            
+    public function globalTokenHandler($token, $bypass = false){
+
+
+        if(!$token || $token->state != 'process'){
          throw new TokenException('El token no es valido');
         }
         if($token->expired_at < now()){
@@ -164,8 +165,18 @@ class AuthController extends Controller
             throw new TokenException('el token ha expirado');
 
         }
-        if($token->user->email_verified_at && $token->type == 'reclamar'){
+
+        if($token->type == 'recuperar'){
+            $bypass = true;
+        }
+
+        if($token->user->email_verified_at && !$bypass ){
+            $token->update(['state'=>'used']);
              throw new TokenException('El correo ya ha sido verificado');
+        }
+
+        if($bypass && !$token->user->email_verified_at){
+            throw new TokenException('El correo no ha sido verificado');
         }
     }
 
@@ -201,7 +212,7 @@ class AuthController extends Controller
             'password'=>['required','min:8']
         ],['password.required'=>'la contraseña es obligatoria','password.min'=>'la contraseña debe de tener minimo 8 caracteres']);
         $token = Token::with('user')->where('token','=',hash('sha256',$request->header('token')))->first();
-        $this->globalTokenHandler($token);
+        $this->globalTokenHandler($token,$bypass=true);
         $token->update(['state'=>'used']);
         if($token->type == 'reclamar'){
             $token->user->email_verified_at = now();

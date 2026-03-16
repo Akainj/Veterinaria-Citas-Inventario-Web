@@ -28,20 +28,26 @@ import {fetchWithoutVerifying, fetchWithVerifying} from './api2';
         return fetchWithoutVerifying('auth/generatetoken').post(paiload).json();
     },
     verificartoken(token:string){
-        return fetchWithoutVerifying('auth/verificarToken',{
+        return fetchWithoutVerifying('auth/verificartoken',{
             headers: {
                 'token': token
             }
         }).post().json();
     },
-    recuperarPassword(){
+    recuperarPassword(payload:any){
+        return fetchWithoutVerifying('auth/recuperarpassword').post(payload).json();
 
     },
     reclamarCuenta(payload:any){
         return fetchWithoutVerifying('auth/reclamarcuenta').post(payload).json();
     },
-    setContraseña(){
-
+    setpassword(payload:any,token:string){
+        return fetchWithoutVerifying('auth/setpassword',{
+            headers:{
+                'token': token
+            }
+        }
+        ).patch(payload).json();
     }
 
 };

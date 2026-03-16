@@ -24,7 +24,7 @@ class MailTemplate
 </head>
 <body style="font-family: Roboto, sans-serif; padding: 0; margin: 0;">
     <h1 style="text-align: center; font-size: 30px; color: rgb(53, 29, 0);">
-        Te damos la Bienvenida  {{$user->nombre}} a nairobi veterinaria, para confirmar
+        Te damos la Bienvenida  $user->nombre a nairobi veterinaria, para confirmar
         tu registro es necesario que le des click al boton que se encuentra debajo de este mensaje.
     </h1>
     <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 20px;">

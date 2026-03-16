@@ -3,11 +3,12 @@
 
 import RegistroCliente from '@/components/modals/RegistroCliente.vue'; 
 import MessageModal from '@/components/modals/MessageModal.vue';
+import RegisterModal from '@/components/RegisterModal.vue';
 import router from '@/router';
-function registrado(data:any){
-  console.log(data);
-  console.log('registrado' + data);
-}
+import {ref} from 'vue';
+
+const showmodal = ref(false);
+
 function GoLogin(){
   router.push({name:'login'});
   console.log('GoLogin');
@@ -16,6 +17,6 @@ function GoLogin(){
 
 <template>
 <!--  <MessageModal :message="'Se te ha enviado un correo a'+{{correo}} 'para verificar tu cuenta, revisa la bandeja de spam' ":Header="'Usuario registrado exitosamente'" @cerrarModal="GoLogin"/>-->
-  <RegistroCliente :required="true" @success="registrado"/>
-
+  <RegistroCliente :required="true" @success="showmodal=true"/>
+  <RegisterModal v-if="showmodal" :onAcceptedMessage="'Usuario registrado correctamente'" TextMessage="'Se te ha enviado un correo a tu correo para verificar tu cuenta, revisa la bandeja de spam'"/>
 </template>

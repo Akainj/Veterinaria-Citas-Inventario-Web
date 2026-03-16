@@ -4,7 +4,7 @@ import { ref,watch,reactive } from 'vue';
 import useAuth from '@/composables/useAuth';
 import {camposReclamar} from '@/data/CamposReclamar';
 const props = defineProps<{
-    reclamar:boolean
+    type:string
 }>();
 const emit = defineEmits<{
     (e:'cerrar'):void;
@@ -22,18 +22,18 @@ async function submit(){
   Object.assign(errors, result.errors);
  if(result.isValid){
     const payload = {...formData};
-    if(props.reclamar){
+    if(props.type=="reclamar"){
          response.value = await useAuth().reclamarCuenta(payload);
-    }else{
+    }else if(props.type=="verificar"){
          response.value = await useAuth().generatetoken(payload);
+    }else if(props.type=="recuperar"){
+        response.value = await useAuth().RecuperarPassword(payload);
     }
-    console.log(response.value.data.message);
-    console.log(response.value.statusCode.value);
+
     if(response.value.statusCode.value == 200){
-        emit('cerrar');
+        $emit('cerrar');
     }else{
         errors['responseError']=response.value.data.message
-        console.log(errors);
     }
  }
 }

@@ -22,6 +22,14 @@ export default function useAuth(){
     const reclamarCuenta = async(payload:any)=>{
         return await Service.AuthService.reclamarCuenta(payload);
     }
- //   const hola = () => console.log("hola");
-    return {login,logout,createUserIRL,createUserDigital,verificarCuenta,generatetoken,reclamarCuenta};
+    const verificartoken = async(token:string) =>{
+        return await Service.AuthService.verificartoken(token)
+    }
+    const setpassword = async(payload:any,token:string) =>{
+        return await Service.AuthService.setpassword(payload,token);
+    }
+    const RecuperarPassword = async(payload:any) =>{
+        return await Service.AuthService.recuperarPassword(payload);
+    }
+    return {login,logout,createUserIRL,createUserDigital,verificarCuenta,generatetoken,reclamarCuenta,verificartoken,setpassword,RecuperarPassword};
 }

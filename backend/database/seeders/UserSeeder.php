@@ -19,7 +19,8 @@ class UserSeeder extends Seeder
             'email'=>'admin@example.com',
             'password'=>Hash::make('123456789'),
             'rol_id'=>3,
-            'estado'=>'registrado'
+            'estado'=>'registrado',
+            'email_verified_at'=>now()
         ]);
 
         User::create([
@@ -28,7 +29,8 @@ class UserSeeder extends Seeder
             'email'=>'trabajador@example.com',
             'password'=>Hash::make('123456789'),
             'rol_id'=>2,
-            'estado'=>'registrado'
+            'estado'=>'registrado',
+            'email_verified_at'=>now()
         ]);
 
         User::create([
@@ -37,7 +39,8 @@ class UserSeeder extends Seeder
             'email'=>'cliente@example.com',
             'password'=>Hash::make('123456789'),
             'rol_id'=>1,
-            'estado'=>'registrado'
+            'estado'=>'registrado',
+            'email_verified_at'=>now()
         ]);
 
         User::create([
@@ -46,7 +49,8 @@ class UserSeeder extends Seeder
             'email'=>'cliente2@example.com',
             'password'=>Hash::make('123456789'),
             'rol_id'=>1,
-            'estado'=>'registrado'
+            'estado'=>'registrado',
+            'email_verified_at'=>now()
         ]);
     }
 }
