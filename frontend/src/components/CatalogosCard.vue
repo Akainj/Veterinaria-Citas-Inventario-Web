@@ -5,8 +5,8 @@ defineProps<{
     item: Record<string, any>; 
     numero: number;
     columnas: Columna[];
-    isVisible: boolean
-    isFetching: boolean
+    isVisible: boolean;
+    isFetching: boolean;
 }>();
 
 
@@ -15,6 +15,19 @@ const emits = defineEmits<{
     (e: 'editar', id: number): void
     (e: 'eliminar', id: number): void
 }>();
+
+const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
+    const valor = item[key];
+    if(key === 'raza') return item.raza?.nombre || '-';
+    if(key === 'animal') return item.raza?.animal?.nombre || '-';
+    if(key === 'user') return item.cliente?.user?.nombre || '-';
+
+    if(valor === null || valor === undefined) return '-';
+    if(typeof valor === 'object' && !Array.isArray(valor)) {
+        return valor.nombre;
+    }
+    return valor;
+}
 </script>
 
 <template>
@@ -25,10 +38,10 @@ const emits = defineEmits<{
                 <div v-for="c in columnas" :key="'skel-' + c.key" class="flex-1 h-6 bg-gray-300 rounded animate-pulse"></div>
             </div>
         </div>
-        <div v-else class="flex items-center w-11/12 h-14 my-2 rounded-md mr-2 shadow-sm overflow-hidden"
+        <div v-else class="flex items-center w-11/12 h-16 rounded-md shadow-sm overflow-hidden"
         :class="isVisible ? 'bg-[#fcf7f2] text-[#523013]' : 'bg-[#fcf7f290] text-[#523013b2]'">
             
-            <div class="flex justify-center items-center h-full w-16 font-extrabold text-lg"
+            <div class="flex justify-center items-center h-full w-16 font-extrabold text-base"
             :class="isVisible ? 'bg-[#dc7474] text-[#fcf7f2]' : 'bg-[#812c8fb2] text-[#fcf7f290]'">
                 {{ numero }}
             </div>
@@ -44,13 +57,15 @@ const emits = defineEmits<{
                         />
                     </template>
                     <template v-else>
-                        {{ item[c.key] }}
+                        <span class="whitespace-normal break-words px2"> 
+                            {{ obtenerNombreColumna(item, c.key) }}
+                        </span>
                     </template>
                 </div>
             </div>
         </div>
 
-        <button @click="emits('cambiarEstado', item.id)" class="flex w-1/12 h-14 px-5 py-4 my-2 items-center rounded-full justify-center cursor-pointer"
+        <button @click="emits('cambiarEstado', item.id)" class="flex w-1/12 h-14 px-5 py-4 my-2 ml-2 items-center rounded-full justify-center cursor-pointer"
         :class="[
             isVisible ? 'bg-[#fcf7f2] border-[#fcf7f2] text-[#dc7474] hover:border-[#dc7474] hover:bg-[#dc7474] hover:text-[#fcf7f2]' : 'bg-[#fcf7f2] border-[#fcf7f2] text-[#812c8f] hover:border-[#812c8f] hover:bg-[#812c8f] hover:text-[#fcf7f2]'
         ]">

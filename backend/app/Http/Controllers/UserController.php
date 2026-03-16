@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Cliente;
 use App\Http\Requests\UserUpdateRequest;
 
 class UserController extends Controller
@@ -29,4 +30,15 @@ class UserController extends Controller
         return $this->Respuesta($user,'User eliminado correctamente',200,null);
     }
 
+    public function indexClientes() {
+        /*
+        $users = User::all();
+        return response()->json($users);
+        */
+        $clientes = Cliente::whereHas('user', function($query) {
+            $query->where('rol_id', 1);
+        })->with('user')->get();
+        
+        return response()->json($clientes, 200);
+    }
 }
