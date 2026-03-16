@@ -52,7 +52,7 @@ class MascotaController extends Controller
         return response()->json($mascotas, 200);
         */
 
-        $mascotas = Mascota::whereHas('visibilidad', 'visible')->get();
+        $mascotas = Mascota::where('visibilidad', 'visible')->get();
         return response()->json($mascotas, 200);
     }
 
@@ -73,8 +73,8 @@ class MascotaController extends Controller
         return response()->json(new MascotaResource($mascota), 201);
         */
 
-        $mascota = Mascota::create($request);
-        return respose()->json($mascota, 201);
+        $mascota = Mascota::create($request->validated());
+        return response()->json($mascota, 201);
     }
 
     /**
@@ -106,7 +106,7 @@ class MascotaController extends Controller
         */
 
         $mascota = Mascota::findOrFail($id);
-        $mascota->update($request);
+        $mascota->update($request->validated());
         return response()->json($mascota, 200);
     }
 

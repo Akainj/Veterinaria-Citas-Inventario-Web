@@ -13,11 +13,16 @@ const emit = defineEmits<{
     (e: 'close'): void,
     (e: 'accept', data: Record<string, any>): void,
     (e: 'invalid', message: string): void
+    (e: 'update:modelValue', value: Record<string, any>): void
 }>();
 
 const isActive = ref<boolean>(false);
 const formData = reactive<Record<string, any>>({});
 const isEdit = ref<boolean>(false);
+
+watch(formData, (nuevoFormulario) =>{
+    emit('update:modelValue', {...nuevoFormulario});
+}, {deep: true});
 
 watch( () => props.campos, (newCampos) => {
     newCampos.forEach(c => {

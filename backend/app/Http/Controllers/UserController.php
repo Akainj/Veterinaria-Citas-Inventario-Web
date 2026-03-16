@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Cliente;
 use App\Http\Requests\UserUpdateRequest;
 
 class UserController extends Controller
@@ -34,7 +35,10 @@ class UserController extends Controller
         $users = User::all();
         return response()->json($users);
         */
-        $clientes = User::where('rol_id', 1)->get();
+        $clientes = Cliente::whereHas('user', function($query) {
+            $query->where('rol_id', 1);
+        })->with('user')->get();
+        
         return response()->json($clientes, 200);
     }
 }

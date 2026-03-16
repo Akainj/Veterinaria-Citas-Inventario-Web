@@ -24,7 +24,7 @@ const { data: razas } = useFetch('http://127.0.0.1:8000/api/v1/raza/index-prueba
 const { data: clientes } = useFetch('http://127.0.0.1:8000/api/v1/mascotas-pruebas/users-clientes').get().json();
 
 const filtrarRazas = (animalId: any) => {
-    console.log("filtrar si empieza a filtrar");
+    //console.log("filtrar si empieza a filtrar");
     const campoRaza = camposFormulario.value.find(c => c.modelKey === 'raza_id');
     if (!campoRaza) return;
     if (!animalId || !razas.value) {
@@ -34,7 +34,7 @@ const filtrarRazas = (animalId: any) => {
     }
 
     const razasFiltradas = razas.value.filter((r: any) => r.animal_id ==animalId);
-    console.log("razas filtradas ya estan filtradas");
+    //console.log("razas filtradas ya estan filtradas");
     campoRaza.options = razasFiltradas.map((r: any) => ({
         label: r.nombre,
         value: r.id
@@ -79,12 +79,14 @@ watch(animales, (nuevoValor) => {
     console.log("Animales: ", nuevoValor);
     if (!nuevoValor) return;
 
+    const listaAnimales = nuevoValor.data ? nuevoValor.data : nuevoValor;
+
     const campoAnimal = camposFormulario.value.find(
         c => c.modelKey === 'animal_id'
     );
 
     if (campoAnimal) {
-        campoAnimal.options = nuevoValor.map((a:any)=>({
+        campoAnimal.options = listaAnimales.map((a:any)=>({
             label: a.nombre,
             value: a.id
         }));
@@ -119,12 +121,12 @@ watch(clientes, (nuevoValor) => {
     if (!nuevoValor) return;
 
     const campoClientes = camposFormulario.value.find(
-        c => c.modelKey === 'clientes_id'
+        c => c.modelKey === 'cliente_id'
     );
 
     if (campoClientes) {
         campoClientes.options = nuevoValor.map((c:any)=>({
-            label: c.nombre,
+            label: c.user?.nombre,
             value: c.id
         }));
     }
@@ -132,48 +134,47 @@ watch(clientes, (nuevoValor) => {
 });
 
 watch(() => mascotaSeleccionada.value?.animal_id, (nuevoAnimalId, viejoAnimalId) => {    
-    console.log("el watch si watcha");
+    //console.log("el watch si watcha");
     filtrarRazas(nuevoAnimalId);
     if (viejoAnimalId !== undefined && viejoAnimalId !== nuevoAnimalId && mascotaSeleccionada.value) {
         mascotaSeleccionada.value.raza_id = null;
     }
 });
 
-const guardarAnimal = async (data: Record<string, any>) => {
-    console.log(mascotaSeleccionada.value);
+const guardarMascota = async (data: Record<string, any>) => {
+    console.log("Datos a guardar: ", data);
     try {
         const respuesta = ref<Record<string, any> | null>(null);
-        //const { response } = await useFetch('/api/v1/animal/store', { //ruta real
+        const isEdit = mascotaSeleccionada.value && mascotaSeleccionada.value.id;
 
-        if(mascotaSeleccionada.value){
-            const { response } = await useFetch('http://127.0.0.1:8000/api/v1/mascotas-pruebas/update/' + mascotaSeleccionada.value.id, { //ruta pruebas
-            method: 'PATCH',
-            body: JSON.stringify(data),
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            }}).patch().json();
-            respuesta.value = response.value;
-        }else{
-            const { response } = await useFetch('http://127.0.0.1:8000/api/v1/mascotas-pruebas/store', { //ruta pruebas
-            method: 'POST',
+        let urlFetch = '';
+        let methodFetch = '';
+        
+        if(isEdit) {
+            urlFetch = 'http://127.0.0.1:8000/api/v1/mascotas-pruebas/' + mascotaSeleccionada.value?.id;
+            methodFetch = 'PUT';
+        } else {
+            urlFetch = 'http://127.0.0.1:8000/api/v1/mascotas-pruebas/';
+            methodFetch = 'POST';
+        }
+
+        const { response } = await useFetch(urlFetch, {
+            method: methodFetch,
             body: JSON.stringify(data),
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'
             }
-            }).post().json();
-            respuesta.value = response.value;
-        }
+        }).json();
         
-
-        if (respuesta.value) {
-            showToastFromCode(respuesta.value.status, 'mascota');
+        if (response.value?.ok) {
+            showToastFromCode(response.value.status, 'mascota');
             obtenerMascotas();
+            showModal.value = false;
         } else {
             showToast({ 
                 status: ToastStatus.ERROR, 
-                customMessage: 'Error de conexión' 
+                customMessage: 'Error al guardar' 
             });
         }
     } catch (e) {
@@ -214,12 +215,12 @@ const alternarVisibilidad = async (id: number) => {
 
 const eliminarMascota = async (id:number) => {
     try{
-        const { response, data } = await useFetch('http://127.0.0.1:8000/api/v1/mascotas-pruebas/delete/' + id, {
+        const { response, data } = await useFetch('http://127.0.0.1:8000/api/v1/mascotas-pruebas/' + id, {
             method: 'DELETE',
             headers: {
                 'Accept': 'application/json',
             }
-        }).delete().json();
+        }).json();
 
         if (response.value?.ok) {
             showToast({ status: ToastStatus.DELETED, itemName: data.value.nombre });
@@ -238,11 +239,18 @@ const eliminarMascota = async (id:number) => {
 const abrirModal = (mascota?: Record<string, any>) =>{
     if(mascota){
         mascotaSeleccionada.value = {...mascota};
-        if (mascota.raza?.animal?.id || mascota.raza?.animal_id) {
-            mascotaSeleccionada.value.animal_id = mascota.raza.animal?.id || mascota.raza.animal_id;
+
+        const animalId = mascota.raza?.animal?.id || mascota.raza?.animal_id;
+        const razaId = mascota.raza?.id || mascota.raza_id;
+        if (animalId) {
+            mascotaSeleccionada.value.animal_id = animalId;
+            mascotaSeleccionada.value.raza_id = razaId;
+
+            filtrarRazas(animalId);
         }
     }else{
         mascotaSeleccionada.value = {};
+        filtrarRazas(null);
     }
     showModal.value = true;
 };
@@ -256,7 +264,7 @@ const abrirModal = (mascota?: Record<string, any>) =>{
     :show="showModal" 
     v-model="mascotaSeleccionada" 
     @close="showModal = false"
-    @accept="guardarAnimal" 
+    @accept="guardarMascota" 
     @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })" 
     />
 

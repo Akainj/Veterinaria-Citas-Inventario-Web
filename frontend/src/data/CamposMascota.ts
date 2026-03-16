@@ -60,7 +60,7 @@ export const camposMascota: CampoForm[] = [
     },
     {
         label: 'Dueño',
-        modelKey: 'clientes_id',
+        modelKey: 'cliente_id',
         type: 'select',
         placeholder: 'Seleccione un dueño',
         relation: 'dueño',

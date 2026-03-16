@@ -87,8 +87,8 @@ Route::prefix('mascotas-pruebas')
     Route::get('/visibles-prueba', [MascotaController::class, 'indexVisibles']);
     Route::get('users-clientes', [UserController::class, 'indexClientes']);
     Route::post('/', [MascotaController::class, 'store']);
-    Route::get('/{id}', [MascotaController::class, 'show']);
     Route::put('/{id}', [MascotaController::class, 'update']);
+    Route::get('/{id}', [MascotaController::class, 'show']);
     Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
     Route::delete('/{id}', [MascotaController::class, 'destroy']);
 });
