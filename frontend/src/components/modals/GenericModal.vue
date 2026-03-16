@@ -29,7 +29,7 @@ watch(() => props.show, (val) => {
     isActive.value = val;
     if (!val) return;
 
-    if(props.modelValue){
+    if(props.modelValue?.id){
         isEdit.value = true;
         resetModal();
         Object.assign(formData, props.modelValue);

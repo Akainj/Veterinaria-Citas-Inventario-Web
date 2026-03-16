@@ -42,8 +42,8 @@ const guardarProducto = async (data: Record<string, any>) => {
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Productos" texto="Producto" @abrirModal="showModal = true"></CatalogosOptionbar>
-
+    <CatalogosOptionbar titulo="Productos" texto="Producto" @abrirModal="showModal = true" />
+    
     <GenericModal :header="'Agregar producto'" :campos="camposProducto" :show="showModal" @close="showModal = false"
         @accept="guardarProducto" @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })" 
         />

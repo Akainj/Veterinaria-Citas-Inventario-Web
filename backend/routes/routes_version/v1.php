@@ -40,7 +40,7 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
 
 //Rutas para pruebas
 // -----------------------------------------------------------
-Route::get('animales/index',[AnimalController::class,'index']);
+Route::get('animales/index', [AnimalController::class, 'index']);
 Route::post('animales/store', [AnimalController::class, 'store']);
 Route::patch('animales/update/{id}', [AnimalController::class, 'update']);
 Route::delete('animales/delete/{id}', [AnimalController::class, 'delete']);
@@ -108,23 +108,23 @@ Route::prefix('mascotas')
 });
 
 // manejo de consultas
-Route::prefix('consulta')->group(function() {
-    Route::apiResource('consulta',ConsultaController::class)->except('destroy');
-    Route::get('/obtenerPorCita/{citaId}',[ConsultaController::class,'obtenerPorCita']);
-     Route::get('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'index']);
+Route::prefix('consulta')->group(function () {
+    Route::apiResource('consulta', ConsultaController::class)->except('destroy');
+    Route::get('/obtenerPorCita/{citaId}', [ConsultaController::class, 'obtenerPorCita']);
+    Route::get('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'index']);
     Route::post('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'store']);
     Route::put('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'update']);
     Route::delete('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'destroy']);
-});    
+});
 
 //Servicio
-Route::middleware('auth:sanctum')->prefix('servicio')->group(function(){
-    Route::get('/index',[ServiciosController::class,'index']);
-    Route::post('/store',[ServiciosController::class,'store']);
-    Route::patch('/update/{id}',[ServiciosController::class,'update']);
-    Route::post('/search',[ServiciosController::class,'search']);
+Route::middleware('auth:sanctum')->prefix('servicio')->group(function () {
+    Route::get('/index', [ServiciosController::class, 'index']);
+    Route::post('/store', [ServiciosController::class, 'store']);
+    Route::patch('/update/{id}', [ServiciosController::class, 'update']);
+    Route::post('/search', [ServiciosController::class, 'search']);
     Route::put('/cambiar-estado/{id}', [ServiciosController::class, 'cambiarEstado']);
-    Route::delete('/delete/{id}',[ServiciosController::class,'destroy']);
+    Route::delete('/delete/{id}', [ServiciosController::class, 'destroy']);
 });
 
 //Rutas prueba
