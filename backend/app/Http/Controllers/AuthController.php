@@ -33,9 +33,9 @@ class AuthController extends Controller
         if(!$user || !Hash::check($request->password, $user->password)){
             return $this->Respuesta(null,'el usuario o la contraseña son incorrectos',404,'not user found');
         }
-        /*if(!$user->email_verified_at){
+        if(!$user->email_verified_at){
             return $this->Respuesta(null,'El correo no ha sido verificado',400,'user not verified');
-        }*/
+        }
         $token = $user->createToken('token')->plainTextToken;
         return $this->Respuesta([
             'token'=>$token,
@@ -100,7 +100,6 @@ class AuthController extends Controller
             event(new UserRegister($data['usuario']));
             return $this->Respuesta([
                 'usuario'=>$data['usuario'],
-                'cliente'=>$data['cliente']
             ],'usuario creado',200,null);
         }catch(\Throwable $th){
             return $this->Respuesta(null,'Ocurrio un error',400,$th->getMessage());
@@ -144,8 +143,15 @@ class AuthController extends Controller
         if(!$user || $user->email_verified_at){
             return $this->Respuesta(null,'error al generar el token',400,'user exists or email verified');
         }
-        event(new UserRegister($user));
-        return $this->Respuesta(null,'el correo fue enviado',200,null);
+        if($user->password){
+            event(new UserRegister($user));
+            return $this->Respuesta(null,'se te ha enviado un correo de verificacion, revisa la bandeja de spam',200,null);
+        }else{
+            event(new ReclamarCuenta($user));
+            return $this->Respuesta(null,'se te ha enviado un correo para reclamar tu cuenta, revisa la bandeja de spam',200,null);
+        }
+        
+       
     }
     
     public function globalTokenHandler(Token $token){

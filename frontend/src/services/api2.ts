@@ -5,12 +5,15 @@ const baseUrl = 'http://127.0.0.1:8000/api/v1';
 
 export const fetchWithoutVerifying  = createFetch({
     baseUrl:baseUrl,
-    combination: 'overwrite', 
+    combination: 'chain', 
     fetchOptions: {
         headers:{
             'Content-Type': 'application/json',
             'Accept': 'application/json'
         }
+    },
+    options:{
+        updateDataOnError:true,
     }
 });
 

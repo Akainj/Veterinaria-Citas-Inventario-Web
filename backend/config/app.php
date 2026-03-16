@@ -122,6 +122,6 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
-    'baseUrl'=>env('APP_BASE_URL'),
+    'baseUrl'=>env('BASE_FRONTED_URL'),
 
 ];
