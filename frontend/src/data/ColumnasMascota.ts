@@ -5,6 +5,7 @@ export const MascotaColumns: Columna[] = [
     {key: 'animal', label: 'Animal'},
     {key: 'raza', label: 'Raza'},
     {key: 'sexo', label: 'Sexo'},
-    {key: 'dueño', label: 'Dueño'},
+    {key: 'user', label: 'Dueño'},
+    {key: 'visibilidad', label: 'Visibilidad'},
     {key: 'opciones', label: 'Opciones'}
 ];

@@ -128,7 +128,7 @@ const resetModal = () => {
                                     :required="campo.required"
                                     :disabled="campo.disabled"
                                     :rows="campo.rows || 3"
-                                    class="modal-input w-full py-3 px-4 border-none rounded-md bg-[#E8D9C5] box-border font-extrabold text-[#523013]  resize-none"
+                                    class="modal-input w-full py-3 px-4  rounded-md bg-[#fcf7f2] box-border font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] resize-none"
                                 ></textarea>
                             </template>
 

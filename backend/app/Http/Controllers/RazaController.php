@@ -15,6 +15,12 @@ use Illuminate\Database\QueryException;
 class RazaController extends Controller
 {
     use ApiResponse;
+
+    public function indexPrueba() {
+        $razas = Raza::all();
+        return response()->json($razas, 200);
+    }
+
     public function index(Request $request)
     {
         try {

@@ -29,4 +29,12 @@ class UserController extends Controller
         return $this->Respuesta($user,'User eliminado correctamente',200,null);
     }
 
+    public function indexClientes() {
+        /*
+        $users = User::all();
+        return response()->json($users);
+        */
+        $clientes = User::where('rol_id', 1)->get();
+        return response()->json($clientes, 200);
+    }
 }

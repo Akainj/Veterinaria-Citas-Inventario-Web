@@ -103,7 +103,7 @@ const alternarVisibilidad = async (id: number) => {
         }).put().json();
 
         if (response.value?.ok) {
-            showToast({ status: ToastStatus.STATUS_CHANGED, itemName: 'animal' });
+            showToast({ status: ToastStatus.STATUS_CHANGED, itemName: 'mascota' });
             obtenerAnimales();
         } else {
             showToast({ 

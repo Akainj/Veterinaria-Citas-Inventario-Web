@@ -12,6 +12,8 @@ use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\ServiciosController;
 use App\Http\Controllers\ConsultaProductoController;
 use App\Http\Controllers\TrabajadorController;
+use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\UserController;
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
@@ -61,7 +63,9 @@ Route::put('/cambiar-estado/{id}', [AnimalController::class, 'cambiarEstado']);
 // manejo de razas
 Route::prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
-Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
+Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']); 
+
+Route::get('index-prueba', [Razacontroller::class, 'indexPrueba']);
 });
 
 
@@ -74,6 +78,21 @@ Route::patch('/cancel/{id}',[CitaController::class,'cancel']);
 Route::patch('/changeStatus/{id}',[CitaController::class,'changeStatus']);
 Route::post('/search/{history?}',[CitaController::class,'search']);
 });
+
+//-------------------------------------------------------
+//Rutas de prueba
+Route::prefix('mascotas-pruebas')
+->group(function() {
+    Route::get('/', [MascotaController::class, 'index']);
+    Route::get('/visibles-prueba', [MascotaController::class, 'indexVisibles']);
+    Route::get('users-clientes', [UserController::class, 'indexClientes']);
+    Route::post('/', [MascotaController::class, 'store']);
+    Route::get('/{id}', [MascotaController::class, 'show']);
+    Route::put('/{id}', [MascotaController::class, 'update']);
+    Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
+    Route::delete('/{id}', [MascotaController::class, 'destroy']);
+});
+//-------------------------------------------------------
 
 // manejo de mascotas
 Route::prefix('mascotas')
