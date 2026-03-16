@@ -48,16 +48,13 @@ Route::put('animales/cambiar-estado/{id}', [AnimalController::class, 'switchStat
 // -----------------------------------------------------------
 
 // manejo de animales
-Route::get('/animal/index2',function(){
-    return response()->json(['data'=>'enviado'],200);
-});
-Route::middleware('auth:sanctum')->prefix('animal')->group(function(){
-Route::get('/index',[AnimalController::class,'index']);
-Route::Post('store',[AnimalController::class,'store']);
-Route::Patch('/update/{id}',[AnimalController::class,'update']);
-Route::post('/search',[AnimalController::class,'search']);
-Route::delete('/delete/{id}',[AnimalController::class,'delete']);
-Route::put('/cambiar-estado/{id}', [AnimalController::class, 'cambiarEstado']);
+Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
+    Route::get('/index', [AnimalController::class, 'index']);
+    Route::Post('store', [AnimalController::class, 'store']);
+    Route::Patch('/update/{id}', [AnimalController::class, 'update']);
+    Route::post('/search', [AnimalController::class, 'search']);
+    Route::delete('/delete/{id}', [AnimalController::class, 'delete']);
+    Route::put('/cambiar-estado/{id}', [AnimalController::class, 'cambiarEstado']);
 });
 
 // manejo de razas
@@ -109,12 +106,9 @@ Route::prefix('mascotas')
 
 // manejo de consultas
 Route::prefix('consulta')->group(function () {
-    Route::apiResource('consulta', ConsultaController::class)->except('destroy');
-    Route::get('/obtenerPorCita/{citaId}', [ConsultaController::class, 'obtenerPorCita']);
-    Route::get('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'index']);
-    Route::post('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'store']);
-    Route::put('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'update']);
-    Route::delete('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'destroy']);
+    Route::post('/store', [ConsultaController::class, 'store']);
+    Route::patch('/update/{id}', [ConsultaController::class, 'update']);
+    Route::get('/show/{id}', [ConsultaController::class, 'show']);
 });
 
 //Servicio

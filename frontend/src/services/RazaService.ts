@@ -1,8 +1,8 @@
 import {api} from './api';
 
 export const razaService = {
-    getRazas(){
-        return api('/v1/raza/raza').get().json();
+    getRazas(page: number = 1){
+        return api('/v1/raza/raza?page=' + page).get().json();
     },
     store(data:any){
         return api('/v1/raza/raza',{

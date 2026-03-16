@@ -38,7 +38,7 @@ class AnimalController extends Controller
     public function store(AnimalRequest $request)
     {
         
-        //$this->authorize('create', [Animales::class]);
+        $this->authorize('create', [Animales::class]);
         $animal = Animales::create(['nombre'=>$request->nombre,]);
         return $this->Respuesta(new AnimalResource($animal),'Animal creado correctamente',201,null);
         
@@ -49,7 +49,7 @@ class AnimalController extends Controller
     {
 
         
-        // $this->authorize('update', [Animales::class]);
+        $this->authorize('update', [Animales::class]);
         $request->validate([
         'visibilidad'=>['required','in:visible,invisible']
         ],[
@@ -90,6 +90,7 @@ class AnimalController extends Controller
     }
 
     public function switchState($id){
+        $this->authorize('update', [Animales::class]);
         $animal = Animales::findOrFail($id);
         $animal->visibilidad = $animal->visibilidad === 'visible' ? 'invisible' : 'visible';
         $animal->save();

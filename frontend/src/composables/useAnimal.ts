@@ -8,10 +8,10 @@ export function useAnimal() {
     const { showToast, ToastStatus, showToastFromCode } = useToast();
 
 
-    const obtenerAnimales = async () => {
+    const obtenerAnimales = async (page: number = 1) => {
         try {
             loading.value = true;
-            const { data } = await animalService.getAnimales();
+            const { data } = await animalService.getAnimales(page);
             animales.value = data.value?.data ?? [];
         } catch (e) {
             showToast({
@@ -49,6 +49,8 @@ export function useAnimal() {
                 });
 
                 await obtenerAnimales();
+            }else{
+                showToastFromCode(response.value?.status ?? 500, 'animal');
             }
 
 
