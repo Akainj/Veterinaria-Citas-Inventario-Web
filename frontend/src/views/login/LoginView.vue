@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import ReclamarModal from '@/components/modals/ReclamarModal.vue';
-import { ref,watch,computed } from 'vue';
+import { ref,watch,computed,reactive,onMounted } from 'vue';
 import {useFetch} from '@vueuse/core';
 import {token} from '@/stores/auth';
 import {useRouter} from 'vue-router';
 import {loginForm} from '@/data/loginForm';
+import AuthService from '@/services/AuthService';
+import router from '@/router';
 import {fetchWithoutVerifying, fetchWithVerifying} from '@/services/api2';
 
 
-/*modal */
+
 const visibility = ref<boolean>(false);
-const router = useRouter();
+const type = ref<string>('');
 const authStore = token(); 
 const campo = ref<string>('');
 const password = ref<string>('');
@@ -21,45 +23,30 @@ const form = computed<loginForm>(() => ({
     [name.value]: campo.value,
     password: password.value
 }));
-const {data,error,statusCode,execute:automatic}=fetchWithVerifying('auth/user',
-        {
-             immediate:false,
-        },
-        {
-            afterFetch({data}){
-                router.push({name:'dashboard'});
-                console.log(data);
-                return {data};
-            }
-    }).get().json();
 
-const {isFetching, error:errorLogin,data:dataLogin,execute:login} = fetchWithoutVerifying('auth/login',{
-        updateDataOnError:true,
-        immediate:false,
-    },{
-            afterFetch({data}){
-            if(data.data.token){
-                console.log('hola')
-                authStore.setToken(data.data.token);
-                router.push({name:'dashboard'});
-            }else{
-                console.log('data: ',data.data);
-            }
-        }
-      }).post(form).json();
 
-if(authStore.getToken()){
-    automatic();
-}  
+
+onMounted(async () => {
+  const autmoaticLogin= await fetchWithVerifying('auth/user').get().json();
+    if(autmoaticLogin.statusCode.value==200){
+        console.log('entro')
+        router.push({name:'dashboard'});
+    }
+});
+const loginService = ref(null);
+async function loginFuncion(){
+    loginService.value = await fetchWithoutVerifying('auth/login').post(form).json();
+    if(loginService.value.statusCode==200){
+        authStore.setToken(loginService.value.data.data.token);
+        router.push({name:'dashboard'});
+    }
+}
 
  function validator(){
     if(regex()){
-        login();
+        loginFuncion();
     }
 }
-const type = ref<string>('');
-
-
 
 function showModal(value:string){
     type.value=value;
@@ -105,40 +92,43 @@ function regex():boolean{
 </script>
 
 <template>
-   <div class=" bg-login w-screen h-screen relative">
-    <div>
-       <div>
-            <h1>Nairobi veterinaria</h1>
-            <h2>Ellos no pueden hablar. Déjanos hablar por ellos.</h2>
-       </div> 
-       <div>
-            <h2>Inicio de sesión</h2>
-            <h3>Inicia sesión con los datos que ingresaste durante tu registro</h3>
-        </div> 
-        <form @submit.prevent @keyup.enter="validator" >
+    <div class=" bg-login w-screen h-screen relative">
+        <div>
             <div>
-                 <label for="">Ingresa tu correo electrónico o número telefónico</label>
-                 <p v-if="errorLogin">Erorr: {{dataLogin?.message}}</p>
-                 <span v-if="CampoError">El campo es incorrecto</span>
-                 <input type="text" name="" value="" v-model="campo" placeholder="Ingresa tu correo electrónico o número telefónico">
-            </div>
+                <h1>Nairobi veterinaria</h1>
+                <h2>Ellos no pueden hablar. Déjanos hablar por ellos.</h2>
+            </div> 
+            <div>
+                <h2>Inicio de sesión</h2>
+                <h3>Inicia sesión con los datos que ingresaste durante tu registro</h3>
+            </div> 
+
+            <form @submit.prevent="validator" >
+                <div>
+                    <label for="campo">Ingresa tu correo electrónico o número telefónico</label>
+                    <p v-if="loginService?.error" class="text-red-500">{{loginService?.data?.message}}</p>
+                    <span v-if="CampoError" class="text-red-500">El campo es incorrecto</span>
+                    <input type="text" name="campo" value="" v-model="campo" placeholder="Ingresa tu correo electrónico o número telefónico">
+                </div>
            
-           <div>
-                <label for="">Ingresa tu contraseña</label>
-                <span v-if="PasswordError">El campo es incorrecto</span>
-                <input type="text" name="" value="" v-model="password" placeholder="Ingresa tu correo electrónico o número telefónico">
-           </div>
-            <div>
-            <span @click="showModal('reclamar')">Reclamar cuennta</span>
-            <span @click="showModal('recuperar')">¿Olvidaste tu contraseña?</span>
-            </div>
-            <button type="submit" @click="validator">Iniciar sesion</button>
-       </form> 
+                <div>
+                    <label for="password">Ingresa tu contraseña</label>
+                    <span v-if="PasswordError" class="text-red-500">El campo es incorrecto</span>
+                    <input type="password" name="password" value="" v-model="password" placeholder="ingresa tu contraseña">
+                </div>
+                <div>
+                    <span @click="showModal('reclamar')">Reclamar cuenta</span>
+                    <span @click="showModal('recuperar')">¿Olvidaste tu contraseña?</span>
+                </div>
+                <button type="submit">Iniciar sesion</button>
+            </form> 
+        </div>
+
+        <span>¿No tienes una cuenta?</span> <RouterLink to="/registro">Registrate</RouterLink>
+        <span @click="showModal('verificar')" style="cursor:pointer;">Verificar correo electronico</span> 
     </div>
-    <span>¿No tienes una cuenta?</span> <RouterLink to="/registro">Registrate</RouterLink>
-    <span @click="showModal('verificar')" style="cursor:pointer;">Verificar correo electronico</span> 
-   </div>
-   <div v-if="visibility" style="width:100%;height:100%;position:absolute;top:0;left:0;background-color:rgba(0, 0, 0, 0.5);">
+
+    <div v-if="visibility" style="width:100%;height:100%;position:absolute;top:0;left:0;background-color:rgba(0, 0, 0, 0.5);">
        <ReclamarModal :type="type" @cerrar="visibility=false"/>
-   </div>
+    </div>
 </template>

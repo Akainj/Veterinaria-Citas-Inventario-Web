@@ -40,7 +40,7 @@
 
 
 <template>
-    <form @submit.prevent >
+    <form @submit.prevent="submit" >
         <div v-for="field in fields">
             <div>
                 <label :for="field.modelKey">{{field.label}}</label>
@@ -49,7 +49,7 @@
             </div>
         </div>
             
-        <button type="submit" @click="submit">hola</button>
+        <button type="submit" >Registrar</button>
     </form>
 </template>
 

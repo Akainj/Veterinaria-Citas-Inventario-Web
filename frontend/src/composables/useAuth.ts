@@ -4,6 +4,9 @@ export default function useAuth(){
     const login = async (payload:any) => {
         return await Service.AuthService.login(payload);
     }
+    const automaticLogin = async()=>{
+        return await Service.AuthService.automaticLogin();
+    }
     const logout = async () => {
         return await Service.AuthService.logout;
     }
@@ -31,5 +34,5 @@ export default function useAuth(){
     const RecuperarPassword = async(payload:any) =>{
         return await Service.AuthService.recuperarPassword(payload);
     }
-    return {login,logout,createUserIRL,createUserDigital,verificarCuenta,generatetoken,reclamarCuenta,verificartoken,setpassword,RecuperarPassword};
+    return {login,logout,createUserIRL,createUserDigital,verificarCuenta,generatetoken,reclamarCuenta,verificartoken,setpassword,RecuperarPassword,automaticLogin};
 }

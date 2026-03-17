@@ -24,8 +24,8 @@ import {fetchWithoutVerifying, fetchWithVerifying} from './api2';
             }
         }).patch().json();
     },
-    generateToken(paiload:any){
-        return fetchWithoutVerifying('auth/generatetoken').post(paiload).json();
+    generateToken(payload:any){
+        return fetchWithoutVerifying('auth/generatetoken').post(payload).json();
     },
     verificartoken(token:string){
         return fetchWithoutVerifying('auth/verificartoken',{
@@ -39,15 +39,18 @@ import {fetchWithoutVerifying, fetchWithVerifying} from './api2';
 
     },
     reclamarCuenta(payload:any){
-        return fetchWithoutVerifying('auth/reclamarcuenta').post(payload).json();
+        return fetchWithVerifying('auth/reclamarcuenta').post(payload).json();
     },
     setpassword(payload:any,token:string){
         return fetchWithoutVerifying('auth/setpassword',{
             headers:{
                 'token': token
             }
-        }
-        ).patch(payload).json();
+        }).patch(payload).json();
+    },
+
+    automaticLogin(){
+        return fetchWithoutVerifying('auth/user').get().json();
     }
 
 };

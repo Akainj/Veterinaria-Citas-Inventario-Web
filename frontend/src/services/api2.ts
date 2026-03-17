@@ -1,6 +1,8 @@
 import { createFetch } from '@vueuse/core';
 import {token} from '@/stores/auth';
 import {useRouter} from 'vue-router';
+import router from '@/router';
+import { abort } from 'node:process';
 const baseUrl = 'http://127.0.0.1:8000/api/v1';
 
 export const fetchWithoutVerifying  = createFetch({
@@ -27,12 +29,11 @@ export const fetchWithVerifying  = createFetch({
         }
     },options:{
         updateDataOnError:true,
-        async beforeFetch({ options }) {
+        async beforeFetch({ options,cancel  }) {
             const authToken = token();
             if(!authToken.getToken()){
-                const router = useRouter();
-                router.push({name:'login'});
-                return { options };
+                if(router.currentRoute.value.name !== 'login') router.push({name:'login'});
+                cancel();
             };
             options.headers = {
                 ...options.headers,
@@ -44,7 +45,6 @@ export const fetchWithVerifying  = createFetch({
             if(ctx.response?.status==401){
                 const authToken = token();
                 authToken.removeToken();
-                const router = useRouter();
                 if(router.currentRoute.value.name !== 'login') router.push({name:'login'});
             }
             return ctx ;
