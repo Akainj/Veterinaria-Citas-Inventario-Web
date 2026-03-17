@@ -47,11 +47,11 @@ class Productos extends Model
                  });
     }
 
-    // relacion de muchos a muchos con consultaservicio
     public function consultaServicios()
     {
-        return $this->belongsToMany(ConsultaServicio::class, 'consulta_servicios_productos')
+        return $this->belongsToMany(ConsultaServicio::class, 'consulta_servicios_productos', 'producto_id', 'consulta_servicio_id')
                     ->withPivot('cantidad_usada', 'tipo_venta', 'subtotal')
                     ->withTimestamps();
     }
 }
+
