@@ -45,6 +45,8 @@ async function loginFuncion(){
 
  function validator(){
     if(regex()){
+        campo.value = campo.value.toLowerCase();
+        console.log(campo.value);
         loginFuncion();
     }
 }
