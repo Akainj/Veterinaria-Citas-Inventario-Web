@@ -118,7 +118,7 @@ const toastState = reactive<ToastState>({
     title: '',
     message: '',
     type: 'success',
-    duration: 4000
+    duration: 10
 });
 
 let hideTimer: ReturnType<typeof setTimeout> | null = null;

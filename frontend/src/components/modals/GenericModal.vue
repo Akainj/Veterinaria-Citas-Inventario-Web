@@ -13,11 +13,16 @@ const emit = defineEmits<{
     (e: 'close'): void,
     (e: 'accept', data: Record<string, any>): void,
     (e: 'invalid', message: string): void
+    (e: 'update:modelValue', value: Record<string, any>): void
 }>();
 
 const isActive = ref<boolean>(false);
 const formData = reactive<Record<string, any>>({});
 const isEdit = ref<boolean>(false);
+
+watch(formData, (nuevoFormulario) =>{
+    emit('update:modelValue', {...nuevoFormulario});
+}, {deep: true});
 
 watch( () => props.campos, (newCampos) => {
     newCampos.forEach(c => {
@@ -29,7 +34,7 @@ watch(() => props.show, (val) => {
     isActive.value = val;
     if (!val) return;
 
-    if(props.modelValue){
+    if(props.modelValue?.id){
         isEdit.value = true;
         resetModal();
         Object.assign(formData, props.modelValue);
@@ -99,7 +104,7 @@ const resetModal = () => {
 
                 <!-- Contenedor scrolleable de campos por si se extiende mucho-->
                 <div class="flex-1 overflow-y-auto pr-2 -mr-2">
-                    <form class="flex flex-col gap-3">
+                    <form  class="flex flex-col gap-3">
                         <div v-for="campo in campos" :key="campo.modelKey" class="campos-form">
                             <label class="block text-[#523013] mb-[6px] font-bold">
                                 {{ campo.label }}
@@ -128,7 +133,7 @@ const resetModal = () => {
                                     :required="campo.required"
                                     :disabled="campo.disabled"
                                     :rows="campo.rows || 3"
-                                    class="modal-input w-full py-3 px-4 border-none rounded-md bg-[#E8D9C5] box-border font-extrabold text-[#523013]  resize-none"
+                                    class="modal-input w-full py-3 px-4  rounded-md bg-[#fcf7f2] box-border font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] resize-none"
                                 ></textarea>
                             </template>
 
