@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Servicio;
+use App\Models\Servicios;
 use App\Models\Consulta;
 use App\Models\ConsultaServicioProductos;
 use App\Models\Productos;
@@ -21,7 +21,7 @@ class ConsultaServicio extends Model
 
     public function servicio()
     {
-        return $this->belongsTo(Servicio::class);
+        return $this->belongsTo(Servicios::class);
     }
 
     public function consulta()
@@ -32,7 +32,7 @@ class ConsultaServicio extends Model
 
     public function productos()
     {
-        return $this->belongsToMany(Productos::class, 'consulta_servicios_productos')
+        return $this->belongsToMany(Productos::class, 'consulta_servicios_productos', 'consulta_servicio_id', 'producto_id')
                     ->withPivot('cantidad_usada', 'tipo_venta', 'subtotal')
                     ->withTimestamps();
     }
@@ -42,3 +42,4 @@ class ConsultaServicio extends Model
         return $this->hasMany(ConsultaServicioProductos::class);
     }
 }
+
