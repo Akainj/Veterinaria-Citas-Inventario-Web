@@ -7,11 +7,18 @@ import GenericModal from '@/components/modals/GenericModal.vue';
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 import { MascotaColumns } from '@/data/ColumnasMascota';
 import CatalogosCard from '@/components/CatalogosCard.vue';
+import {useItemLoading} from '@/composables/loadingItem';
+import { clear } from 'node:console';
 //import { camposAnimal } from '@/data/CamposAnimal';
 
-const camposFormulario = ref(camposMascota);
+const camposFormulario = camposMascota;
 
 const { showToast, ToastStatus, showToastFromCode } = useToast();
+const {
+    isLoading,
+    setLoading,
+    clearLoading
+} = useItemLoading();
 
 const showModal = ref<boolean>(false);
 const mascotaSeleccionada = ref<Record<string,any> | null>(null);
@@ -20,28 +27,19 @@ const loading = ref<boolean>(false);
 const mascotas = ref<Record<string, any>[]>([]);
 
 const { data: animales} = useFetch('http://127.0.0.1:8000/api/v1/animales/index').get().json();
-const { data: razas } = useFetch('http://127.0.0.1:8000/api/v1/raza/index-prueba').get().json();
+const { data: razas } = useFetch('http://127.0.0.1:8000/api/v1/raza/raza').get().json();
 const { data: clientes } = useFetch('http://127.0.0.1:8000/api/v1/mascotas-pruebas/users-clientes').get().json();
 
 const filtrarRazas = (animalId: any) => {
-    //console.log("filtrar si empieza a filtrar");
-    const campoRaza = camposFormulario.value.find(c => c.modelKey === 'raza_id');
-    if (!campoRaza) return;
-    if (!animalId || !razas.value) {
-        campoRaza.options = []; 
-        camposFormulario.value = [...camposFormulario.value]
-        return;
-    }
+    const campoRaza = camposFormulario.find(c => c.modelKey === 'raza_id');
+    if (!campoRaza || !animalId || !razas.value) return;
 
-    const razasFiltradas = razas.value.filter((r: any) => r.animal_id ==animalId);
-    //console.log("razas filtradas ya estan filtradas");
+    const razasFiltradas = (razas.value.data || razas.value).filter((r: any) => r.animal_id == animalId);
     campoRaza.options = razasFiltradas.map((r: any) => ({
         label: r.nombre,
         value: r.id
     }));
-
-    camposFormulario.value = [...camposFormulario.value];
-}
+};
 
 const obtenerMascotas = async() => {
     loading.value = true;
@@ -52,7 +50,12 @@ const obtenerMascotas = async() => {
             }
         }).get().json();
         if (response.value && response.value?.ok) {
-            mascotas.value = data.value;
+            mascotas.value = data.value.map((m: any) => ({
+                ...m,
+                razaNombre: m.raza?.nombre || '-',
+                animalNombre: m.raza?.animal?.nombre || m.animal || '-',
+                clienteNombre: m.cliente?.user?.nombre || '-'
+            }));
         } else {
             showToast({ 
                 status: ToastStatus.ERROR, 
@@ -81,7 +84,7 @@ watch(animales, (nuevoValor) => {
 
     const listaAnimales = nuevoValor.data ? nuevoValor.data : nuevoValor;
 
-    const campoAnimal = camposFormulario.value.find(
+    const campoAnimal = camposFormulario.find(
         c => c.modelKey === 'animal_id'
     );
 
@@ -89,30 +92,19 @@ watch(animales, (nuevoValor) => {
         campoAnimal.options = listaAnimales.map((a:any)=>({
             label: a.nombre,
             value: a.id
-        }));
+        })); 
     }
 });
 
 watch(razas, (nuevoValor) => {
-    if(mascotaSeleccionada.value?.animal_id) {
-        filtrarRazas(mascotaSeleccionada.value?.animal_id);
-    }
+    if(mascotaSeleccionada.value?.animal_id) filtrarRazas(mascotaSeleccionada.value.animal_id);
 
-    console.log("Razas: ", nuevoValor);
     if (!nuevoValor) return;
-
-    /*
-    const campoRaza = camposMascota.find(
-        c => c.modelKey === 'raza_id'
-    );
-
+    const razasArray = nuevoValor?.data || nuevoValor || [];
+    const campoRaza = camposFormulario.find(c => c.modelKey === 'raza_id');
     if (campoRaza) {
-        campoRaza.options = nuevoValor.map((r:any)=>({
-            label: r.nombre,
-            value: r.id
-        }));
+        campoRaza.options = razasArray.map((r:any)=>({ label: r.nombre, value: r.id }));
     }
-    */
 });
 
 watch(clientes, (nuevoValor) => {
@@ -120,7 +112,7 @@ watch(clientes, (nuevoValor) => {
     console.log("Clientes: ", nuevoValor);
     if (!nuevoValor) return;
 
-    const campoClientes = camposFormulario.value.find(
+    const campoClientes = camposFormulario.find(
         c => c.modelKey === 'cliente_id'
     );
 
@@ -143,8 +135,8 @@ watch(() => mascotaSeleccionada.value?.animal_id, (nuevoAnimalId, viejoAnimalId)
 
 const guardarMascota = async (data: Record<string, any>) => {
     console.log("Datos a guardar: ", data);
+    loading.value = true;
     try {
-        const respuesta = ref<Record<string, any> | null>(null);
         const isEdit = mascotaSeleccionada.value && mascotaSeleccionada.value.id;
 
         let urlFetch = '';
@@ -183,11 +175,15 @@ const guardarMascota = async (data: Record<string, any>) => {
             status: ToastStatus.ERROR, 
             customMessage: 'Error de conexión' 
         });
+    }finally{
+        loading.value = false;
     }
 }
 
 const alternarVisibilidad = async (id: number) => {
+    loading.value = true;
     try {
+        setLoading(id, true);
         const { response } = await useFetch('http://127.0.0.1:8000/api/v1/mascotas-pruebas/cambiar-estado/' + id, {
             method: 'PUT',
             headers: {
@@ -197,7 +193,7 @@ const alternarVisibilidad = async (id: number) => {
 
         if (response.value?.ok) {
             showToast({ status: ToastStatus.STATUS_CHANGED, itemName: 'mascotas' });
-            obtenerMascotas();
+            await obtenerMascotas();
         } else {
             showToast({ 
                 status: ToastStatus.ERROR, 
@@ -210,10 +206,14 @@ const alternarVisibilidad = async (id: number) => {
             status: ToastStatus.ERROR, 
             customMessage: 'Error de conexión' 
         });
+    }finally{
+        clearLoading(id);
+        loading.value = false;
     }
 }
 
 const eliminarMascota = async (id:number) => {
+    loading.value = true;
     try{
         const { response, data } = await useFetch('http://127.0.0.1:8000/api/v1/mascotas-pruebas/' + id, {
             method: 'DELETE',
@@ -224,7 +224,7 @@ const eliminarMascota = async (id:number) => {
 
         if (response.value?.ok) {
             showToast({ status: ToastStatus.DELETED, itemName: data.value.nombre });
-            obtenerMascotas();
+            await obtenerMascotas();
         } else {
             showToast({ 
                 status: ToastStatus.ERROR, 
@@ -232,7 +232,12 @@ const eliminarMascota = async (id:number) => {
             });
         }
     }catch(e){
-
+        showToast({ 
+                status: ToastStatus.ERROR, 
+                customMessage: 'Error de conexión' 
+            });
+    }finally{
+        loading.value = false;
     }
 };
 
@@ -240,17 +245,21 @@ const abrirModal = (mascota?: Record<string, any>) =>{
     if(mascota){
         mascotaSeleccionada.value = {...mascota};
 
-        const animalId = mascota.raza?.animal?.id || mascota.raza?.animal_id;
-        const razaId = mascota.raza?.id || mascota.raza_id;
-        if (animalId) {
-            mascotaSeleccionada.value.animal_id = animalId;
-            mascotaSeleccionada.value.raza_id = razaId;
+        Object.assign(mascotaSeleccionada.value, mascota); 
 
+        const animalId = mascota.raza?.animal?.id || mascota.raza?.animal_id;
+        if(animalId) {
+            mascotaSeleccionada.value.animal_id = animalId;
             filtrarRazas(animalId);
+
+            // asignar raza si no hay
+            if(!mascotaSeleccionada.value.raza_id){
+                const campoRaza = camposFormulario.find(c => c.modelKey === 'raza_id');
+                if(campoRaza?.options?.length) mascotaSeleccionada.value.raza_id = campoRaza.options[0].value;
+            }
         }
-    }else{
+    } else {
         mascotaSeleccionada.value = {};
-        filtrarRazas(null);
     }
     showModal.value = true;
 };
@@ -298,7 +307,7 @@ const abrirModal = (mascota?: Record<string, any>) =>{
             :numero="index+1"
             :columnas="MascotaColumns"
             :isVisible="mascota.visibilidad === 'visible'"
-            :is-fetching="loading"
+            :is-fetching="isLoading(mascota.id)"
             @cambiarEstado="alternarVisibilidad"
             @eliminar="eliminarMascota"
             @editar="abrirModal(mascota)"

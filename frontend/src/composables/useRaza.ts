@@ -1,10 +1,10 @@
 import { razaService } from "@/services/RazaService";
 import { useToast } from '../composables/useToast';
-import { ref, onMounted} from "vue";
+import { ref, onMounted } from "vue";
 import { useAnimal } from "./useAnimal";
 
 
-export function useRaza(){
+export function useRaza() {
     const razas = ref<any[]>([]);
     const loading = ref<boolean>(false);
     const {
@@ -18,81 +18,89 @@ export function useRaza(){
 
     const { showToast, ToastStatus, showToastFromCode } = useToast();
 
-    const obtenerRazas = async (page: number = 1) =>{
-        try{
+    const obtenerRazas = async (page: number = 1) => {
+        try {
             loading.value = true;
             const { data } = await razaService.getRazas(page);
             razas.value = data.value?.data ?? [];
-        }catch(e){
+        } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Ocurrió un error cargando las razas'
             });
-        }finally{
+        } finally {
             loading.value = false;
         }
     }
 
-    const guardarRaza = async(data: Record<string, any>) => {
-        try{
+    const guardarRaza = async (data: Record<string, any>) => {
+        try {
             loading.value = true;
             const { response } = await razaService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'raza');
             await obtenerRazas();
-        }catch(e){
+        } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Ocurrió un error creando raza'
             });
-        }finally{
+        } finally {
             loading.value = false;
         }
     }
 
-    const editarRaza = async(id: number, data: Record<string, any>) => {
-        try{
+    const editarRaza = async (id: number, data: Record<string, any>) => {
+        try {
             loading.value = true;
             const { response } = await razaService.update(id, data);
             showToastFromCode(response.value?.status ?? 500, 'raza');
             await obtenerRazas();
-        }catch(e){
+        } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Ocurrió un error actualizando raza'
             });
-        }finally{
-            loading.value = false;
-        }
-    }
-    
-    const alternarVisibilidad = async (id: number) => {
-        try{
-            loading.value = true;
-            const {response} = await razaService.cambiarEstado(id);
-            showToastFromCode(response.value?.status ?? 500, 'raza');
-            await obtenerRazas();
-        }catch(e){
-            showToast({
-                status: ToastStatus.ERROR,
-                customMessage: 'Ocurrió un error actualizando raza'
-            });
-        }finally{
+        } finally {
             loading.value = false;
         }
     }
 
-    const eliminarRaza = async (id: number) =>{
-        try{
+    const alternarVisibilidad = async (id: number) => {
+        try {
             loading.value = true;
-            const {response} = await razaService.delete(id);
+            const { response } = await razaService.cambiarEstado(id);
+            if (response.value?.ok) {
+                showToast({
+                    status: ToastStatus.STATUS_CHANGED,
+                    itemName: 'raza'
+                });
+
+                await obtenerRazas();
+            }else{
+                showToastFromCode(response.value?.status ?? 500, 'raza');
+            }
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Ocurrió un error actualizando raza'
+            });
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    const eliminarRaza = async (id: number) => {
+        try {
+            loading.value = true;
+            const { response } = await razaService.delete(id);
             showToastFromCode(response.value?.status ?? 500, 'raza');
             await obtenerRazas();
-        }catch(e){
+        } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Ocurrió un error eliminando la raza'
             });
-        }finally{
+        } finally {
             loading.value = false;
         }
     }

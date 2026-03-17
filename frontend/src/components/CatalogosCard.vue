@@ -18,14 +18,16 @@ const emits = defineEmits<{
 
 const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
     const valor = item[key];
-    if(key === 'raza') return item.raza?.nombre || '-';
-    if(key === 'animal') return item.raza?.animal?.nombre || '-';
+
+    if(key === 'raza') return item.raza?.nombre || item.nombre || '-';
+    if(key === 'animal') {
+        if(typeof item.animal === 'string') return item.animal;     
+        return item.animal?.nombre || '-';                            
+    }
     if(key === 'user') return item.cliente?.user?.nombre || '-';
 
     if(valor === null || valor === undefined) return '-';
-    if(typeof valor === 'object' && !Array.isArray(valor)) {
-        return valor.nombre;
-    }
+    if(typeof valor === 'object' && !Array.isArray(valor)) return valor.nombre;
     return valor;
 }
 </script>

@@ -80,6 +80,7 @@ const aceptarModal = () => {
 
 const resetModal = () => {
     props.campos.forEach(c => {
+        if (formData[c.modelKey] !== undefined && formData[c.modelKey] !== null && formData[c.modelKey] !== '') return;
         if (c.type === 'number') formData[c.modelKey] = 0;
         else if (c.type === 'select' && c.options?.length) formData[c.modelKey] = c.options[0].value;
         else formData[c.modelKey] = '';

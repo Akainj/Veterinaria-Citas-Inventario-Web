@@ -90,7 +90,7 @@ class AnimalController extends Controller
     }
 
     public function switchState($id){
-        $this->authorize('update', [Animales::class]);
+        // $this->authorize('update', [Animales::class]);
         $animal = Animales::findOrFail($id);
         $animal->visibilidad = $animal->visibilidad === 'visible' ? 'invisible' : 'visible';
         $animal->save();

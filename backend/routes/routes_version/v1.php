@@ -7,12 +7,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\MascotaController;
 use App\Http\Controllers\CitaController;
-use Illuminate\Http\Request;
 use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\ServiciosController;
-use App\Http\Controllers\ConsultaProductoController;
 use App\Http\Controllers\TrabajadorController;
-use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\UserController;
 
 // autenticación y manejo de cuentas
@@ -54,13 +51,13 @@ Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
     Route::Patch('/update/{id}', [AnimalController::class, 'update']);
     Route::post('/search', [AnimalController::class, 'search']);
     Route::delete('/delete/{id}', [AnimalController::class, 'delete']);
-    Route::put('/cambiar-estado/{id}', [AnimalController::class, 'cambiarEstado']);
+    Route::put('/cambiar-estado/{id}', [AnimalController::class, 'switchState']);
 });
 
 // manejo de razas
 Route::prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
-Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']); 
+Route::patch('cambiar-estado/{id}',[RazaController::class,'cambiarEstado']); 
 
 Route::get('index-prueba', [Razacontroller::class, 'indexPrueba']);
 });
