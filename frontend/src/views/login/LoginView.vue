@@ -18,6 +18,7 @@ const campo = ref<string>('');
 const password = ref<string>('');
 const CampoError = ref<boolean>(false);
 const PasswordError = ref<boolean>(false);
+const PasswordError = ref<string>(false);
 const name = ref<string>('');
 const form = computed<loginForm>(() => ({
     [name.value]: campo.value,
@@ -43,6 +44,11 @@ async function loginFuncion(){
 }
 
  function validator(){
+   /* if(Number.isNaN(Number(campo.value))|| !Number.isInteger(Number(campo.value))){
+        console.log('not numbers');
+    }else{
+        console.log('number');
+    }*/
     if(regex()){
         loginFuncion();
     }
@@ -59,9 +65,7 @@ function regex():boolean{
     const TelefonoPattern = /^[0-9]{10}$/;
     if(!EmailPattern.test(campo.value) && !TelefonoPattern.test(campo.value)){
         CampoError.value=true;
-        console.log('entro')
         if(password.value.length <= 8){
-             console.log('entro2')
         PasswordError.value = true;
         }
        return false;
@@ -107,7 +111,7 @@ function regex():boolean{
                 <div>
                     <label for="campo">Ingresa tu correo electrónico o número telefónico</label>
                     <p v-if="loginService?.error" class="text-red-500">{{loginService?.data?.message}}</p>
-                    <span v-if="CampoError" class="text-red-500">El campo es incorrecto</span>
+                    <span v-if="CampoError" class="text-red-500">Telefono o correo electronico incorrecto</span>
                     <input type="text" name="campo" value="" v-model="campo" placeholder="Ingresa tu correo electrónico o número telefónico">
                 </div>
            
