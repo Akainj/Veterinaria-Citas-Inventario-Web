@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Mascota;
 use App\Models\Raza;
+use App\Traits\ApiResponse;
 use App\Http\Requests\MascotaRequest;
 use App\Http\Requests\CreateClienteRequest;
 use Illuminate\Facades\DB;
@@ -13,6 +14,7 @@ use App\Models\Cliente;
 
 class MascotaController extends Controller
 {
+    use ApiResponse;
     /**
      * Display a listing of the resource.
      */
@@ -31,7 +33,7 @@ class MascotaController extends Controller
         */
 
         $mascotas = Mascota::with(['raza.animal', 'cliente.user'])->get();
-        return response()->json($mascotas, 200);
+        return $this->respuesta($mascotas, 'Todas las mascotas', 200);
     }
 
     public function indexVisibles() {
@@ -53,7 +55,7 @@ class MascotaController extends Controller
         */
 
         $mascotas = Mascota::where('visibilidad', 'visible')->get();
-        return response()->json($mascotas, 200);
+        return $this->respuesta($mascotas, 'Todas las mascotas visibles', 200);
     }
 
     /**
@@ -74,7 +76,7 @@ class MascotaController extends Controller
         */
 
         $mascota = Mascota::create($request->validated());
-        return response()->json($mascota, 201);
+        return $this->respuesta($mascota, 'Mascota creada correctamente', 201);
     }
 
     /**
@@ -89,7 +91,7 @@ class MascotaController extends Controller
         */
 
         $mascota = Mascota::findOrFail($id);
-        return response()->json($mascota, 200); 
+        return $this->respuesta($mascota, 'Mascota encontrada', 200);
     }
 
     /**
@@ -107,7 +109,7 @@ class MascotaController extends Controller
 
         $mascota = Mascota::findOrFail($id);
         $mascota->update($request->validated());
-        return response()->json($mascota, 200);
+        return $this->respuesta($mascota, 'Mascota actualizada corectamente', 200);
     }
 
     public function cambiarEstado(string $id) {
@@ -122,7 +124,7 @@ class MascotaController extends Controller
         $mascota = Mascota::findOrFail($id);
         $mascota->visibilidad = $mascota->visibilidad === 'visible' ? 'invisible' : 'visible';
         $mascota->save();
-        return response()->json($mascota, 200);
+        return $this->respuesta($mascota, 'Estado actualizado correctamente', 200);
     }
 
     /**
@@ -139,6 +141,6 @@ class MascotaController extends Controller
 
         $mascota = Mascota::findOrFail($id);
         $mascota->delete();
-        return response()->json($mascota, 204);
+        return $this->respuesta($mascota, 'Mascota eliminada corectamente', 204);
     }
 }
