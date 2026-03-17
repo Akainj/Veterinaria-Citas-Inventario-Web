@@ -136,3 +136,8 @@ Route::prefix('trabajador')->group(function () {
     Route::delete('/trabajadores/{id}/desactivar', [TrabajadorController::class, 'desactivarTrabajador']);
     Route::put('/trabajadores/{id}/activar', [TrabajadorController::class, 'activarTrabajador']);
 });
+
+//ruta de prueba
+Route::get('/auth/user',function(Request $request){
+    return response()->json(['data'=>$request->user()],200);
+})->middleware('auth:sanctum');
