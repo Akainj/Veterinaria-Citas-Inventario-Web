@@ -165,7 +165,9 @@ class AuthController extends Controller
             throw new TokenException('el token ha expirado');
 
         }
-
+        if($token->type == 'reclamar'){
+            $bypass = false;
+        }
         if($token->type == 'recuperar'){
             $bypass = true;
         }
