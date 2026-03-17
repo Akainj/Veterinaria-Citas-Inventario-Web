@@ -30,7 +30,7 @@ use Carbon\Carbon;class ReclamarCuentaList
             'type'=>'reclamar',
             'expired_at'=>Carbon::now()->addDay(2),
         ]);
-        $baseURl = env('APP_URL').'/reclamacion?token='.$randomToken;
+        $baseURl = config('app.baseUrl').'/reclamacion?token='.$randomToken;
         $this->mailjet->from()->to(['Email'=>$event->user->email,'Name'=>$event->user->name])->subject('Reclamar cuenta')->htmlContent(MailTemplate::ReclamarCuenta($baseURl,$event->user))->send();
     }
 }

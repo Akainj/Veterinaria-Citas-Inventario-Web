@@ -31,7 +31,7 @@ class PasswordSetterList
             'type'=>'recuperar',
             'expired_at'=>Carbon::now()->addDay(2),
         ]);
-        $baseURl = env('APP_URL').'/reclamacion?token='.$randomToken;
+        $baseURl = config('app.baseUrl').'/reclamacion?token='.$randomToken;
         $this->mailjet->from()->to(['Email'=>$event->user->email,'Name'=>$event->user->name])->subject('reestablecer contraseña')->htmlContent(MailTemplate::PasswordReset($baseURl,$event->user))->send();
     }
 }
