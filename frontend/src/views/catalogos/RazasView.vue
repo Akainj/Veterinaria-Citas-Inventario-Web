@@ -16,11 +16,12 @@ const {
     clearLoading
 } = useItemLoading();
 
+const camposFormulario = ref([...camposRaza]);
 const showModal = ref<boolean>(false);
 const razaSeleccionada = ref<Record<string, any> | null>(null);
 const {
     razas, 
-    animales,
+    animalList,
     obtenerRazas,
     guardarRaza,
     editarRaza,
@@ -31,9 +32,6 @@ const {
 onMounted(() => {
     obtenerRazas();
 });
-
-
-
 
 const abrirModal = (raza?: Record<string, any>) => {
     razaSeleccionada.value = raza || {visibilidad: 'visible'};
@@ -56,8 +54,17 @@ const handleSave = async (data: Record<string, any>) => {
     }
 };
 
-watch(animales, (nuevoValor) => {
-    if (!nuevoValor) return;
+const handleToggle = async (id: number) => {
+    setLoading(id, true);
+    try {
+        await alternarVisibilidad(id);
+    } finally {
+        clearLoading(id);
+    }
+};
+
+watch(animalList, (nuevoValor) => {
+    if (!nuevoValor || !nuevoValor.length) return;
 
     const campoAnimal = camposRaza.find(
         c => c.modelKey === 'animal_id'
@@ -74,7 +81,7 @@ watch(animales, (nuevoValor) => {
 
 <template>
     <CatalogosOptionbar titulo="Razas" texto="Raza" @abrirModal="abrirModal"></CatalogosOptionbar>
-    <GenericModal :header="razaSeleccionada ? 'Editar raza' : 'Agregar raza'" :campos="camposRaza" :show="showModal"
+    <GenericModal :header="razaSeleccionada?.id ? 'Editar raza' : 'Agregar raza'" :campos="camposFormulario" :show="showModal"
         :model-value="razaSeleccionada" @close="showModal = false" @accept="handleSave"
         @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })" />
 
@@ -98,7 +105,7 @@ watch(animales, (nuevoValor) => {
         <div class="flex flex-col gap-2 overflow-y-auto flex-1 pr-2 pb-2">
             <CatalogosCard v-for="(raza, index) in razas" :key="raza.id" :item="raza" :numero="Number(index) + 1"
                 :columnas="RazaColumns" :isVisible="raza.visibilidad === 'visible'" :is-fetching="isLoading(raza.id)"
-                @cambiarEstado="alternarVisibilidad" @eliminar="eliminarRaza" @editar="abrirModal(raza)" />
+                @cambiarEstado="handleToggle" @eliminar="eliminarRaza" @editar="abrirModal(raza)" />
         </div>
     </div>
 </template>

@@ -35,6 +35,11 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
     Route::delete('/delete/{id}',[ProductoController::class,'delete']);
 });
 
+// clientes
+Route::/*middleware('auth:sanctum')->*/prefix('user')->group(function(){
+    Route::get('/index', [UserController::class, 'indexClientes']);
+});
+
 //Rutas para pruebas
 // -----------------------------------------------------------
 Route::get('animales/index', [AnimalController::class, 'index']);
@@ -45,10 +50,11 @@ Route::put('animales/cambiar-estado/{id}', [AnimalController::class, 'switchStat
 // -----------------------------------------------------------
 
 // manejo de animales
-Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
+Route::/*middleware('auth:sanctum')->*/prefix('animal')->group(function () {
     Route::get('/index', [AnimalController::class, 'index']);
     Route::Post('store', [AnimalController::class, 'store']);
     Route::Patch('/update/{id}', [AnimalController::class, 'update']);
+    Route::get('full', [AnimalController::class, 'fullList']);
     Route::post('/search', [AnimalController::class, 'search']);
     Route::delete('/delete/{id}', [AnimalController::class, 'delete']);
     Route::put('/cambiar-estado/{id}', [AnimalController::class, 'switchState']);
@@ -58,8 +64,7 @@ Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
 Route::prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
 Route::patch('cambiar-estado/{id}',[RazaController::class,'cambiarEstado']); 
-
-Route::get('index-prueba', [Razacontroller::class, 'indexPrueba']);
+Route::get('full', [RazaController::class, 'fullList']);
 });
 
 
@@ -90,8 +95,8 @@ Route::prefix('mascotas-pruebas')
 
 // manejo de mascotas
 Route::prefix('mascotas')
-->middleware('auth:sanctum')
-->group(function() {
+->/*middleware('auth:sanctum')
+->*/group(function() {
     Route::get('/', [MascotaController::class, 'index']);
     Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
     Route::post('/', [MascotaController::class, 'store']);

@@ -7,16 +7,30 @@ import { useAnimal } from "./useAnimal";
 export function useRaza() {
     const razas = ref<any[]>([]);
     const loading = ref<boolean>(false);
+    const razaList = ref<any[]>([]);
     const {
-        animales,
-        obtenerAnimales
+        animalList,
+        getFullList
     } = useAnimal();
 
     onMounted(() => {
-        obtenerAnimales();
+        getFullList();
+        getFullListRazas();
     })
 
     const { showToast, ToastStatus, showToastFromCode } = useToast();
+
+    const getFullListRazas = async () => {
+        try {
+            const { data } = await razaService.fullRazas();
+            razaList.value = data.value?.data ?? [];
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Ocurrio un error cargando las razas'
+            });
+        }
+    };
 
     const obtenerRazas = async (page: number = 1) => {
         try {
@@ -76,7 +90,7 @@ export function useRaza() {
                 });
 
                 await obtenerRazas();
-            }else{
+            } else {
                 showToastFromCode(response.value?.status ?? 500, 'raza');
             }
         } catch (e) {
@@ -108,11 +122,14 @@ export function useRaza() {
     return {
         razas,
         loading,
-        animales,
+        animalList,
+        razaList,
         obtenerRazas,
         guardarRaza,
         editarRaza,
         alternarVisibilidad,
-        eliminarRaza
+        eliminarRaza,
+        getFullList,
+        getFullListRazas
     }
 }

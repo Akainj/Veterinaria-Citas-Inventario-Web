@@ -16,9 +16,22 @@ class RazaController extends Controller
 {
     use ApiResponse;
 
-    public function indexPrueba() {
-        $razas = Raza::all();
-        return response()->json($razas, 200);
+    public function fullList(){
+        try {
+            $razas = Raza::with('animal')->where('visibilidad', 'visible')->get();
+            return $this->respuesta(
+                RazaResource::collection($razas),
+                'Razas obtenidas correctamente',
+                200
+            );
+        } catch (Exception $e) {
+            return $this->Respuesta(
+                null,
+                'Ocurrio un problema obteniendo las razas',
+                403,
+                $e->getMessage()
+            );
+        }
     }
 
     public function index(Request $request)
@@ -75,7 +88,7 @@ class RazaController extends Controller
     public function store(RazaRequest $request)
     {
         try {
-            $this->authorize('create', Raza::class);
+            // $this->authorize('create', Raza::class);
 
             $raza = Raza::create($request->validated());
             return $this->respuesta(

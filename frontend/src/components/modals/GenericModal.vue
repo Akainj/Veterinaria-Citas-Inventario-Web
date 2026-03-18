@@ -2,7 +2,7 @@
 import { ref, reactive, watch } from 'vue';
 import { CampoForm } from '../../interfaces/CamposForm';
 
-const props= defineProps<{
+const props = defineProps<{
     header: string;
     campos: CampoForm[];
     show: boolean;
@@ -20,27 +20,47 @@ const isActive = ref<boolean>(false);
 const formData = reactive<Record<string, any>>({});
 const isEdit = ref<boolean>(false);
 
-watch(formData, (nuevoFormulario) =>{
-    emit('update:modelValue', {...nuevoFormulario});
-}, {deep: true});
+watch(formData, (nuevoFormulario) => {
+    emit('update:modelValue', { ...nuevoFormulario });
+}, { deep: true });
 
-watch( () => props.campos, (newCampos) => {
+watch(() => props.campos, (newCampos) => {
     newCampos.forEach(c => {
-        if (!(c.modelKey in formData)) formData[c.modelKey] = '';
+        if (c.type === 'select' && c.options?.length) {
+            formData[c.modelKey] = formData[c.modelKey] 
+                || props.modelValue?.[c.modelKey] 
+                || c.options[0].value;
+        }
     });
-}, { immediate: true});
+}, { deep: true, immediate: true });
 
 watch(() => props.show, (val) => {
     isActive.value = val;
     if (!val) return;
 
-    if(props.modelValue?.id){
+    if (props.modelValue?.id) {
         isEdit.value = true;
         resetModal();
         Object.assign(formData, props.modelValue);
-    }else{
+
+        // <-- Esto asegura que los selects tomen el valor correcto
+        props.campos.forEach(c => {
+            if(c.type === 'select' && c.options?.length) {
+                formData[c.modelKey] = formData[c.modelKey] 
+                    || props.modelValue?.[c.modelKey] 
+                    || c.options[0].value;
+            }
+        });
+
+    } else {
         isEdit.value = false;
         resetModal();
+
+        props.campos.forEach(c => {
+            if(c.type === 'select' && c.options?.length) {
+                formData[c.modelKey] = c.options[0].value;
+            }
+        });
     }
 });
 
@@ -80,10 +100,13 @@ const aceptarModal = () => {
 
 const resetModal = () => {
     props.campos.forEach(c => {
-        if (formData[c.modelKey] !== undefined && formData[c.modelKey] !== null && formData[c.modelKey] !== '') return;
-        if (c.type === 'number') formData[c.modelKey] = 0;
-        else if (c.type === 'select' && c.options?.length) formData[c.modelKey] = c.options[0].value;
-        else formData[c.modelKey] = '';
+        if (c.type === 'number') {
+            formData[c.modelKey] = 0;
+        } else if (c.type === 'select') {
+            formData[c.modelKey] = null;
+        } else {
+            formData[c.modelKey] = '';
+        }
     });
 };
 
@@ -105,21 +128,18 @@ const resetModal = () => {
 
                 <!-- Contenedor scrolleable de campos por si se extiende mucho-->
                 <div class="flex-1 overflow-y-auto pr-2 -mr-2">
-                    <form  class="flex flex-col gap-3">
+                    <form class="flex flex-col gap-3">
                         <div v-for="campo in campos" :key="campo.modelKey" class="campos-form">
                             <label class="block text-[#523013] mb-[6px] font-bold">
                                 {{ campo.label }}
                                 <span v-if="campo.required" class="text-[#b51f1f]">*</span>
                             </label>
-                            
+
                             <!-- select -->
                             <template v-if="campo.type === 'select'">
-                                <select 
-                                    v-model="formData[campo.modelKey]" 
+                                <select v-model="formData[campo.modelKey]"
                                     class="modal-select w-full py-3 px-4 rounded-md bg-[#fcf7f2] cursor-pointer max-h-12 font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] overflow-hidden"
-                                    :required="campo.required"
-                                    :disabled="campo.disabled"
-                                >
+                                    :required="campo.required" :disabled="campo.disabled">
                                     <option v-for="opt in campo.options" :key="opt.value" :value="opt.value">
                                         {{ opt.label }}
                                     </option>
@@ -128,41 +148,28 @@ const resetModal = () => {
 
                             <!-- textarea -->
                             <template v-else-if="campo.type === 'textarea'">
-                                <textarea 
-                                    v-model="formData[campo.modelKey]"
-                                    :placeholder="campo.placeholder"
-                                    :required="campo.required"
-                                    :disabled="campo.disabled"
-                                    :rows="campo.rows || 3"
-                                    class="modal-input w-full py-3 px-4  rounded-md bg-[#fcf7f2] box-border font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] resize-none"
-                                ></textarea>
+                                <textarea v-model="formData[campo.modelKey]" :placeholder="campo.placeholder"
+                                    :required="campo.required" :disabled="campo.disabled" :rows="campo.rows || 3"
+                                    class="modal-input w-full py-3 px-4  rounded-md bg-[#fcf7f2] box-border font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] resize-none"></textarea>
                             </template>
 
                             <!-- los otros tipos 👍 con gorra de caterpillar -->
                             <template v-else>
-                                <input 
-                                    :type="campo.type"
-                                    v-model="formData[campo.modelKey]"
-                                    :placeholder="campo.placeholder"
-                                    :required="campo.required"
-                                    :disabled="campo.disabled"
-                                    :min="campo.min"
-                                    :max="campo.max"
+                                <input :type="campo.type" v-model="formData[campo.modelKey]"
+                                    :placeholder="campo.placeholder" :required="campo.required"
+                                    :disabled="campo.disabled" :min="campo.min" :max="campo.max"
                                     :pattern="campo.pattern"
-                                    class="modal-input w-full py-3 px-4 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] placeholder-[#523013a4] box-border rounded-t-md border-b-2 border-b-[#812c8f]"
-                                >
+                                    class="modal-input w-full py-3 px-4 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] placeholder-[#523013a4] box-border rounded-t-md border-b-2 border-b-[#812c8f]">
                             </template>
                         </div>
                     </form>
                 </div>
 
                 <div class="flex gap-[15px] justify-center mt-5 pt-4 border-t-2 border-[#a07a58]">
-                    <button
-                        type="button"
+                    <button type="button"
                         class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
                         @click="cerrarModal">Cerrar</button>
-                    <button
-                        type="button"
+                    <button type="button"
                         class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
                         @click="aceptarModal">{{ isEdit ? 'Actualizar' : 'Guardar' }}</button>
                 </div>
@@ -170,4 +177,3 @@ const resetModal = () => {
         </div>
     </div>
 </template>
-
