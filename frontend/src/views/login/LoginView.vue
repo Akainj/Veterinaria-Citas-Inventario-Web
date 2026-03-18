@@ -92,48 +92,72 @@ function regex():boolean{
 </script>
 
 <template>
-    <div class=" bg-login w-screen h-screen relative">
-        <div class="wrapper-login text-color" >
-            <div class="left-wrapper">
-                <div class="header-margin">
-                    <h1>Nairobi veterinaria</h1>
-                    <h2>Ellos no pueden hablar. Déjanos hablar por ellos.</h2>
+    <div class="bg-[#eddcce] w-screen h-screen flex relative items-center justify-center">
+        <div class="wrapper-login flex items-stretch justify-center drop-shadow-2xl"> 
+            
+            <div class="left-wrapper flex flex-col justify-center px-8 bg-[#523013] rounded-l-[20px]">
+                <div class="header-margin text-[#fcf7f2] items-center justify-center">
+                    <h1 class="text-center text-[#fcf7f2] font-extrabold text-4xl mb-2">Nairobi veterinaria</h1>
+                    <h2 class="text-center text-[#fcf7f2] font-bold text 3xl">Ellos no pueden hablar. Déjanos hablar por ellos.</h2>
                 </div> 
             </div>
-            <div class="right-wrapper" >
-                <div class="header-right"> 
-                    <h2 class="center">Inicio de sesión</h2>
-                    <h3 class="subtext">Inicia sesión con los datos que ingresaste durante tu registro</h3>
+
+            <div class="flex flex-col">
+                
+                <div class="right-wrapper px-10 py-8 pb-5 bg-[#eddcce] border-2 border-b-0 border-[#523013] rounded-tr-[20px] flex-grow">
+                    <div class="header-right mb-6"> 
+                        <h2 class="text-3xl text-[#523013] font-extrabold text-center">Inicio de sesión</h2>
+                        <h3 class="block mt-4 font-medium text-[#523013] text-sm text-center">Inicia sesión con los datos que ingresaste durante tu registro</h3>
+                    </div> 
+                    
+                    <form @submit.prevent="validator">
+                        <div class="mb-4">
+                            <label for="campo" class="block text-[#523013] mb-1 font-bold">Ingresa tu correo electrónico o número telefónico</label>
+                            <p v-if="loginService?.error" class="text-[#b51f1f] block text-sm">{{loginService?.data?.message}}</p>
+                            <span v-if="CampoError" class="text-[#b51f1f] block font-bold text-sm">Telefono o correo electronico no validos</span>
+                            <input class="w-full py-2 px-3 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] focus:outline-none" type="text" name="campo" v-model="campo" placeholder="example@example.com">
+                        </div>
+               
+                        <div class="mb-4">
+                            <label for="password" class="block text-[#523013] mb-1 font-bold">Ingresa tu contraseña</label>
+                            <span v-if="PasswordError" class="text-[#b51f1f] block font-bold text-sm">El campo es incorrecto</span>
+                            <input class="w-full py-2 px-3 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] focus:outline-none" type="password" name="password" v-model="password" placeholder="ingresa tu contraseña">
+                        </div>
+                        
+                        <div class="flex justify-between items-center mb-2 text-sm">
+                            <span class="cursor-pointer font-bold text-[#b51f1f] text-base hover:underline" @click="showModal('reclamar')">Reclamar cuenta</span>
+                            <span class="cursor-pointer font-bold text-[#b51f1f] text-base hover:underline" @click="showModal('recuperar')">¿Olvidaste tu contraseña?</span>
+                        </div>
+                        
+                        <div class="flex justify-center">
+                            <button type="submit" class="w-full py-3 flex items-center font-extrabold justify-center text-xl rounded-md bg-[#fcf7f2] text-[#812c8f] hover:scale-105 cursor-pointer shadow-lg hover:text-[#fcf7f2] hover:bg-[#812c8f]">
+                                <span class="px-1">Iniciar sesión</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-in-icon lucide-log-in"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+                            </button>
+                        </div>
+                    </form> 
                 </div> 
-                <form @submit.prevent="validator" >
-                    <div >
-                        <label for="campo">Ingresa tu correo electrónico o número telefónico</label>
-                        <p v-if="loginService?.error" class="text-red-500 block">{{loginService?.data?.message}}</p>
-                        <span v-if="CampoError" class="text-red-500 block">Telefono o correo electronico no validos</span>
-                        <input class="input" type="text" name="campo" value="" v-model="campo" placeholder="example@example.com">
-                    </div>
-           
-                <div>
-                    <label for="password">Ingresa tu contraseña</label>
-                    <span v-if="PasswordError" class="text-red-500 block">El campo es incorrecto</span>
-                    <input class="input" type="password" name="password" value="" v-model="password" placeholder="ingresa tu contraseña">
+                
+                <div class="bottom-wrapper px-10 py-6 bg-[#eddcce] border-2 border-t border-[#523013] rounded-br-[20px] flex flex-col gap-3">
+                    <button @click="showModal('verificar')" class="w-full py-3 flex items-center font-extrabold justify-center text-xl rounded-md bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 cursor-pointer shadow-lg hover:text-[#fcf7f2] hover:bg-[#b51f1f]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-at-sign-icon lucide-at-sign"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+                        <span class="px-1">Verificar correo electrónico</span>
+                    </button>           
+                    
+                    <RouterLink to="/registro" class="">
+                        <button class="w-full py-3 flex items-center font-extrabold justify-center text-xl rounded-md bg-[#fcf7f2] text-[#812c8f] hover:scale-105 cursor-pointer shadow-lg hover:text-[#fcf7f2] hover:bg-[#812c8f]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus-icon lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                            <span class="px-1">Crear cuenta nueva</span>
+                        </button>
+                    </RouterLink>
                 </div>
-                <div>
-                    <span class="pointer" @click="showModal('reclamar')">Reclamar cuenta</span>
-                    <span class="pointer" @click="showModal('recuperar')">¿Olvidaste tu contraseña?</span>
-                </div>
-                <button type="submit" class="pointer">Iniciar sesion</button>
-            </form> 
-            <span>¿No tienes una cuenta?</span> <RouterLink to="/registro">Registrate</RouterLink>
-            <span @click="showModal('verificar')"  class="block pointer">Verificar correo electronico</span>           
-        </div>       
+                
+            </div>  
         </div>
 
-        
-    </div>
-
-    <div v-if="visibility" style="width:100%;height:100%;position:absolute;top:0;left:0;background-color:rgba(0, 0, 0, 0.5);">
-       <ReclamarModal :type="type" @cerrar="visibility=false"/>
+        <div v-if="visibility" class="absolute inset-0 bg-black/50 flex items-center justify-center z-50">
+           <ReclamarModal :type="type" @cerrar="visibility=false"/>
+        </div>
     </div>
 </template>
 
