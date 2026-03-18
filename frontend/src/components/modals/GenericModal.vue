@@ -43,7 +43,6 @@ watch(() => props.show, (val) => {
         resetModal();
         Object.assign(formData, props.modelValue);
 
-        // <-- Esto asegura que los selects tomen el valor correcto
         props.campos.forEach(c => {
             if(c.type === 'select' && c.options?.length) {
                 formData[c.modelKey] = formData[c.modelKey] 

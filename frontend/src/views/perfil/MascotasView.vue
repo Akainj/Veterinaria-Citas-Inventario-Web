@@ -50,10 +50,9 @@ onMounted(async () => {
 });
 
 const abrirModal = async (mascota?: Record<string, any>) => {
-  // Reset
+
   mascotaSeleccionada.value = null;
-  
-  // Set new state
+
   if (mascota?.id) {
     mascotaSeleccionada.value = { ...mascota };
   } else {
@@ -62,7 +61,21 @@ const abrirModal = async (mascota?: Record<string, any>) => {
       animal_id: animalList.value[0]?.id || null
     };
   }
-  
+
+  const campoRaza = camposFormulario.value.find(c => c.modelKey === 'raza_id');
+  if (campoRaza && mascotaSeleccionada.value?.animal_id) {
+    campoRaza.options = filtrarRazas(mascotaSeleccionada.value.animal_id).map(r => ({
+      label: r.nombre,
+      value: r.id
+    }));
+
+    if (!mascotaSeleccionada.value.raza_id && campoRaza.options.length) {
+      mascotaSeleccionada.value.raza_id = campoRaza.options[0].value;
+    }
+
+    camposFormulario.value = [...camposFormulario.value];
+  }
+
   showModal.value = true;
 };
 

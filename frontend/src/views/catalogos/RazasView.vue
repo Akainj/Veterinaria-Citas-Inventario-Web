@@ -19,6 +19,7 @@ const {
 const camposFormulario = ref([...camposRaza]);
 const showModal = ref<boolean>(false);
 const razaSeleccionada = ref<Record<string, any> | null>(null);
+
 const {
     razas, 
     animalList,
@@ -63,6 +64,15 @@ const handleToggle = async (id: number) => {
     }
 };
 
+const handleEliminar = async (id: number) => {
+    setLoading(id, true);
+    try {
+        await eliminarRaza(id);
+    } finally {
+        clearLoading(id);
+    }
+}
+
 watch(animalList, (nuevoValor) => {
     if (!nuevoValor || !nuevoValor.length) return;
 
@@ -105,7 +115,7 @@ watch(animalList, (nuevoValor) => {
         <div class="flex flex-col gap-2 overflow-y-auto flex-1 pr-2 pb-2">
             <CatalogosCard v-for="(raza, index) in razas" :key="raza.id" :item="raza" :numero="Number(index) + 1"
                 :columnas="RazaColumns" :isVisible="raza.visibilidad === 'visible'" :is-fetching="isLoading(raza.id)"
-                @cambiarEstado="handleToggle" @eliminar="eliminarRaza" @editar="abrirModal(raza)" />
+                @cambiarEstado="handleToggle" @eliminar="handleEliminar" @editar="abrirModal(raza)" />
         </div>
     </div>
 </template>
