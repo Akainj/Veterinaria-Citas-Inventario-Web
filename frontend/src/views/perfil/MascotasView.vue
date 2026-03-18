@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue';
+import { ref, watch, onMounted, computed } from 'vue';
 import { useToast } from '@/composables/useToast';
 import { camposMascota } from '@/data/CamposMascota';
 import CatalogosCard from '@/components/CatalogosCard.vue';
@@ -9,12 +9,18 @@ import { MascotaColumns } from '@/data/ColumnasMascota';
 import { useMascota } from '@/composables/useMascota';
 import { useItemLoading } from '@/composables/loadingItem';
 import { useCliente } from '@/composables/useCliente';
+
 const { showToast } = useToast();
 const { isLoading, setLoading, clearLoading } = useItemLoading();
 
 const camposFormulario = ref([...camposMascota]);
 const showModal = ref(false);
 const mascotaSeleccionada = ref<Record<string, any> | null>(null);
+
+const modalHeader = computed(() => {
+  return mascotaSeleccionada.value?.id ? 'Editar mascota' : 'Agregar mascota';
+});
+
 const {
   mascotas,
   animalList,
@@ -44,16 +50,19 @@ onMounted(async () => {
 });
 
 const abrirModal = async (mascota?: Record<string, any>) => {
-
-  if (mascota) {
+  // Reset
+  mascotaSeleccionada.value = null;
+  
+  // Set new state
+  if (mascota?.id) {
     mascotaSeleccionada.value = { ...mascota };
   } else {
     mascotaSeleccionada.value = {
       visibilidad: 'visible',
-      animal_id: animalList.value[0]?.id
+      animal_id: animalList.value[0]?.id || null
     };
   }
-
+  
   showModal.value = true;
 };
 
@@ -69,8 +78,12 @@ const handleSave = async (data: Record<string, any>) => {
   } else {
     await storeMascota(data);
   }
-
   await obtenerMascotas();
+  showModal.value = false;
+  mascotaSeleccionada.value = null;
+};
+
+const handleClose = () => {
   showModal.value = false;
   mascotaSeleccionada.value = null;
 };
@@ -78,12 +91,12 @@ const handleSave = async (data: Record<string, any>) => {
 const handleCambiarEstado = async (id: number) => {
   setLoading(id, true);
   try {
-    await cambiarEstadoMascota(id)
+    await cambiarEstadoMascota(id);
   } finally {
     clearLoading(id);
   }
-
 };
+
 const handleEliminar = async (id: number) => {
   setLoading(id, true);
   try {
@@ -91,7 +104,7 @@ const handleEliminar = async (id: number) => {
   } finally {
     clearLoading(id);
   }
-}
+};
 
 watch([animalList, razaList], ([animales, razas]) => {
   if (!animales?.length || !razas?.length) return;
@@ -136,7 +149,7 @@ watch(mascotaSeleccionada, (val) => {
       value: r.id
     }));
 
-    if (campoRaza.options.length) {
+    if (campoRaza.options.length && !val.raza_id) {
       val.raza_id = campoRaza.options[0].value;
     }
 
@@ -160,21 +173,23 @@ watch(clientesList, (clientes) => {
 
   camposFormulario.value = [...camposFormulario.value];
 }, { immediate: true });
-
 </script>
 
 <template>
   <CatalogosOptionbar titulo="Mascotas" texto="Mascota" @abrirModal="abrirModal" />
-  <GenericModal :header="mascotaSeleccionada?.id ? 'Editar mascota' : 'Agregar mascota'" :campos="camposFormulario"
-    :show="showModal" :model-value="mascotaSeleccionada" @close="showModal = false" @accept="handleSave"
-    @invalid="showToast({ status: 'warning', customMessage: $event })"
-    @update:model-value="mascotaSeleccionada = $event" />
+  <GenericModal 
+    :header="modalHeader" 
+    :campos="camposFormulario" 
+    :show="showModal"
+    :model-value="mascotaSeleccionada" 
+    @close="handleClose" 
+    @accept="handleSave"
+    @invalid="showToast({ status: 'warning', customMessage: $event })" 
+  />
 
-  <div
-    class="content bg-[#52301338] py-2 px-5 mt-2 mb-4 rounded-[20px] pr-2 max-h-[70vh] flex flex-col overflow-hidden">
+  <div class="content bg-[#52301338] py-2 px-5 mt-2 mb-4 rounded-[20px] pr-2 max-h-[70vh] flex flex-col overflow-hidden">
     <div class="flex items-center w-full pr-2">
-      <div
-        class="flex items-center w-11/12 h-14 my-2 mr-2 bg-[#52301300] text-[#523013] text-2xl font-extrabold shrink-0">
+      <div class="flex items-center w-11/12 h-14 my-2 mr-2 bg-[#52301300] text-[#523013] text-2xl font-extrabold shrink-0">
         <div class="flex justify-center items-center h-full w-16">
           <span class="text-2xl text-center">#</span>
         </div>
@@ -187,10 +202,18 @@ watch(clientesList, (clientes) => {
       <div class="w-1/12"></div>
     </div>
     <div class="flex flex-col gap-2 overflow-y-auto flex-1 pr-2 pb-2">
-      <CatalogosCard v-for="(mascota, index) in mascotas" :key="mascota.id" :item="mascota" :numero="Number(index) + 1"
-        :columnas="MascotaColumns" :isVisible="mascota.visibilidad === 'visible'"
-        :is-fetching="isLoading(Number(mascota.id))" @cambiarEstado="handleCambiarEstado" @eliminar="handleEliminar"
-        @editar="abrirModal(mascota)" />
+      <CatalogosCard 
+        v-for="(mascota, index) in mascotas" 
+        :key="mascota.id"
+        :item="mascota"
+        :numero="index as number + 1"
+        :columnas="MascotaColumns" 
+        :isVisible="mascota.visibilidad === 'visible'" 
+        :is-fetching="isLoading(Number(mascota.id))"
+        @cambiarEstado="handleCambiarEstado"
+        @eliminar="handleEliminar"
+        @editar="abrirModal(mascota)" 
+      />
     </div>
   </div>
 </template>
