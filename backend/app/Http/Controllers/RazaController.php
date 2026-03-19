@@ -32,13 +32,13 @@ class RazaController extends Controller
                 $e->getMessage()
             );  
         }
-    }
+    }   
 
     public function index(Request $request)
     {
         try {
 
-            $this->authorize('viewAny', Raza::class);
+            // $this->authorize('viewAny', [Raza::class]);
             $query = Raza::with('animal')
                 ->whereIn('visibilidad', ['visible', 'invisible']);
 
@@ -88,7 +88,7 @@ class RazaController extends Controller
     public function store(RazaRequest $request)
     {
         try {
-            $this->authorize('create', Raza::class);
+            // $this->authorize('create', Raza::class);
 
             $raza = Raza::create($request->validated());
             return $this->respuesta(
@@ -128,7 +128,7 @@ class RazaController extends Controller
     {
         try {
             $raza = Raza::findOrFail($id);
-            $this->authorize('view', $raza);
+            // $this->authorize('view', $raza);
             return $this->Respuesta(
                 new RazaResource($raza),
                 'Raza obtenida correctamente',
@@ -150,7 +150,7 @@ class RazaController extends Controller
         try {
 
             $raza = Raza::findOrFail($id);
-            $this->authorize('update', $raza);
+            // $this->authorize('update', $raza);
             $raza->update($request->validated());
 
             return $this->Respuesta(
@@ -189,7 +189,7 @@ class RazaController extends Controller
     {
         try {
             $raza = Raza::findOrFail($id);
-            $this->authorize('delete', $raza);
+            // $this->authorize('delete', $raza);
             $raza->delete();
 
             return $this->Respuesta(
@@ -212,7 +212,7 @@ class RazaController extends Controller
     {
         try {
             $raza = Raza::findOrFail($id);
-            $this->authorize('state', $raza);
+            // $this->authorize('state', $raza);
             $raza->visibilidad = $raza->visibilidad === 'visible' ? 'invisible' : 'visible';
             $raza->save();
             return $this->Respuesta(
