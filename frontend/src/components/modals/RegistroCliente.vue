@@ -40,17 +40,19 @@
 
 
 <template>
-    <form @submit.prevent="submit" >
-        <div v-for="field in fields">
-            <div>
-                <label :for="field.modelKey">{{field.label}}</label>
-                <p style="color:red;">{{errors[field.modelKey]}}{{response?.data?.errors?.[field.modelKey]?.[0]}}</p>
-                <input :type="field.type" :name="field.modelKey" :placeholder="field.placeholder" v-model="formData[field.modelKey]">
+    <div class="px-10 py-8 pb-5 bg-[#eddcce]">
+        <form @submit.prevent="submit" >
+            <div v-for="field in fields">
+                <div>
+                    <label :for="field.modelKey" class="">{{field.label}}</label>
+                    <p style="color:red;">{{errors[field.modelKey]}}{{response?.data?.errors?.[field.modelKey]?.[0]}}</p>
+                    <input :type="field.type" :name="field.modelKey" :placeholder="field.placeholder" v-model="formData[field.modelKey]">
+                </div>
             </div>
-        </div>
-            
-        <button type="submit" >Registrar</button>
-    </form>
+                
+            <button type="submit" >Registrar</button>
+        </form>
+    </div>    
 </template>
 
 <style scoped>
