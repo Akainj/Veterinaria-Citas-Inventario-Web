@@ -68,7 +68,9 @@ export function useRaza() {
             loading.value = true;
             const { response } = await razaService.update(id, data);
             showToastFromCode(response.value?.status ?? 500, 'raza');
-            await obtenerRazas();
+            if(response.value?.ok) {
+                await obtenerRazas();
+            }
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,

@@ -30,7 +30,7 @@ class RazaController extends Controller
                 'Ocurrio un problema obteniendo las razas',
                 403,
                 $e->getMessage()
-            );
+            );  
         }
     }
 
@@ -88,7 +88,7 @@ class RazaController extends Controller
     public function store(RazaRequest $request)
     {
         try {
-            // $this->authorize('create', Raza::class);
+            $this->authorize('create', Raza::class);
 
             $raza = Raza::create($request->validated());
             return $this->respuesta(
@@ -150,7 +150,7 @@ class RazaController extends Controller
         try {
 
             $raza = Raza::findOrFail($id);
-            // $this->authorize('update', $raza);
+            $this->authorize('update', $raza);
             $raza->update($request->validated());
 
             return $this->Respuesta(
@@ -189,7 +189,7 @@ class RazaController extends Controller
     {
         try {
             $raza = Raza::findOrFail($id);
-            // $this->authorize('delete', $raza);
+            $this->authorize('delete', $raza);
             $raza->delete();
 
             return $this->Respuesta(
@@ -211,7 +211,7 @@ class RazaController extends Controller
     public function cambiarEstado($id)
     {
         try {
-            // $this->authorize('state');
+            $this->authorize('state');
 
             $raza = Raza::findOrFail($id);
             $raza->visibilidad = $raza->visibilidad === 'visible' ? 'invisible' : 'visible';

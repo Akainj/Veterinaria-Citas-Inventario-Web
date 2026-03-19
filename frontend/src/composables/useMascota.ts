@@ -1,7 +1,7 @@
 import { mascotaService } from "@/services/MascotaService";
 import { useToast } from './useToast';
 import { useRaza } from './useRaza';
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 
 export function useMascota() {
     const mascotas = ref<any>([]);
@@ -16,11 +16,6 @@ export function useMascota() {
             (r: any) => Number(r.animal_id) === Number(animalId)
         );
     };
-
-    onMounted(async () => {
-        await getFullList();
-        await getFullListRazas();
-    });
 
     const obtenerMascotas = async (page: number = 1) => {
         try {

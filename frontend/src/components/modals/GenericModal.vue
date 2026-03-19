@@ -20,19 +20,29 @@ const isActive = ref<boolean>(false);
 const formData = reactive<Record<string, any>>({});
 const isEdit = ref<boolean>(false);
 
-watch(formData, (nuevoFormulario) => {
-    emit('update:modelValue', { ...nuevoFormulario });
-}, { deep: true });
+watch(formData, (newForm) => {
 
-watch(() => props.campos, (newCampos) => {
-    newCampos.forEach(c => {
-        if (c.type === 'select' && c.options?.length) {
-            formData[c.modelKey] = formData[c.modelKey] 
-                || props.modelValue?.[c.modelKey] 
-                || c.options[0].value;
+    emit('update:modelValue', { ...newForm });
+
+    props.campos.forEach(campo => {
+
+        if (campo.dependsOn && campo.filterFn) {
+
+            const parentValue = newForm[campo.dependsOn];
+
+            campo.options = campo.filterFn(parentValue, newForm);
+
+            const existe = campo.options?.some(
+                opt => opt.value === newForm[campo.modelKey]
+            );
+
+            if (!existe && campo.options?.length) {
+                formData[campo.modelKey] = campo.options[0].value;
+            }
         }
+
     });
-}, { deep: true, immediate: true });
+}, { deep: true });
 
 watch(() => props.show, (val) => {
     isActive.value = val;
