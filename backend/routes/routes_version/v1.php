@@ -50,7 +50,7 @@ Route::put('animales/cambiar-estado/{id}', [AnimalController::class, 'switchStat
 // -----------------------------------------------------------
 
 // manejo de animales
-Route::/*middleware('auth:sanctum')->*/prefix('animal')->group(function () {
+Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
     Route::get('/index', [AnimalController::class, 'index']);
     Route::Post('store', [AnimalController::class, 'store']);
     Route::Patch('/update/{id}', [AnimalController::class, 'update']);
@@ -65,7 +65,7 @@ Route::prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
 Route::patch('cambiar-estado/{id}',[RazaController::class,'cambiarEstado']); 
 Route::get('full', [RazaController::class, 'fullList']);
-});
+})->middleware('auth:sanctum');
 
 
 Route::middleware('auth:sanctum')->prefix('cita')->group(function(){
@@ -95,8 +95,8 @@ Route::prefix('mascotas-pruebas')
 
 // manejo de mascotas
 Route::prefix('mascotas')
-->/*middleware('auth:sanctum')
-->*/group(function() {
+->middleware('auth:sanctum')
+->group(function() {
     Route::get('/', [MascotaController::class, 'index']);
     Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
     Route::post('/', [MascotaController::class, 'store']);
