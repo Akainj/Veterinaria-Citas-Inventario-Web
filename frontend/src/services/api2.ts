@@ -1,8 +1,8 @@
 import { createFetch } from '@vueuse/core';
 import {token} from '@/stores/auth';
-import {useRouter} from 'vue-router';
+
 import router from '@/router';
-import { abort } from 'node:process';
+
 const baseUrl = 'http://127.0.0.1:8000/api/v1';
 
 export const fetchWithoutVerifying  = createFetch({

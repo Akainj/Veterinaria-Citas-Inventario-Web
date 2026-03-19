@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import {ref,reactive,watch} from 'vue';
+import {ref,reactive} from 'vue';
 import {registerValidator} from '@/validations/AuthValidation';
 import {useRoute} from 'vue-router';
 import useAuth from '@/composables/useAuth';
-
-
 
 const emit = defineEmits<{
     (e:'success'):void,
@@ -34,7 +32,7 @@ async function sendPassword(){
             emit('success');
         }else{
             console.log('no llego');
-            emit('error',data.value.data.message);
+            emit('error'/*,data.value.data.message*/);
         }
     }
 }

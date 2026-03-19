@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useRoute} from "vue-router";
-import {onMounted,reactive,ref,watch} from 'vue';
+import {onMounted,ref} from 'vue';
 const route = useRoute();
 import useAuth from '@/composables/useAuth';
 const data = ref<any>(null)
@@ -8,9 +8,9 @@ console.log(fetch);
 onMounted(async () => {
     data.value = await useAuth().verificarCuenta(route.query.token as string);
 });
-watch(data,(nuevoValor)=>{
-    console.log(data.value.statusCode);
-})
+// watch(data,(nuevoValor:any)=>{
+//     console.log(data.value.statusCode);
+// })
 </script>
 
 <template>
