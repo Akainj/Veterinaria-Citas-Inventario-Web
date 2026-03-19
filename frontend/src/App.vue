@@ -1,25 +1,18 @@
-<script setup>
-import { RouterLink, RouterView } from 'vue-router'
+<script setup lang="ts">
+import { RouterView, useRoute } from 'vue-router'
 import Toast from './components/Toast.vue'
+import { useToast } from './composables/useToast';
+import {watch} from 'vue';
+
+const route = useRoute();
+const {hideToast} = useToast();
+watch(() => route.fullPath, () => {
+  hideToast();
+});
+
 </script>
 
 <template>
-<!-- 
-  <nav>
-    <RouterLink to="/">Home</RouterLink>
-    <RouterLink to="/login">login</RouterLink>
-    <RouterLink to="/registro">registro</RouterLink>
-    <RouterLink to="/reclamo-cuenta">reclamo</RouterLink>
-    <RouterLink to="/perfil">perfil</RouterLink>
-    <RouterLink to="/perfil/mascotas">perfil-mascotas</RouterLink>
-    <RouterLink to="/perfil/citas">citas</RouterLink>
-    <RouterLink to="/productos">prodictos</RouterLink>
-    <RouterLink to="/servicios">servicios</RouterLink>
-    <RouterLink to="/razas">razas</RouterLink>
-    <RouterLink to="/admin/reportes">reporetes</RouterLink>
-    <RouterLink to="/admin/usuarios">usuarios</RouterLink>
-  </nav>
-  -->
   <RouterView />
   <Toast />
 </template>

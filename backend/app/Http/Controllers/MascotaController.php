@@ -14,7 +14,7 @@ use App\Models\Cliente;
 
 class MascotaController extends Controller
 {
-    use ApiResponse;
+    use \App\Traits\ApiResponse;
     /**
      * Display a listing of the resource.
      */
@@ -36,7 +36,8 @@ class MascotaController extends Controller
         return $this->respuesta($mascotas, 'Todas las mascotas', 200);
     }
 
-    public function indexVisibles() {
+    public function indexVisibles()
+    {
         /*
         $user = auth()->user();
         $this->authorize('viewVisibles', Mascota::class);
@@ -54,8 +55,8 @@ class MascotaController extends Controller
         return response()->json($mascotas, 200);
         */
 
-        $mascotas = Mascota::where('visibilidad', 'visible')->get();
-        return $this->respuesta($mascotas, 'Todas las mascotas visibles', 200);
+        $mascotas = Mascota::where('visibilidad', 'visible')->with(['raza.animal', 'cliente.user'])->get();
+        return $this->Respuesta($mascotas);
     }
 
     /**
@@ -76,7 +77,7 @@ class MascotaController extends Controller
         */
 
         $mascota = Mascota::create($request->validated());
-        return $this->respuesta($mascota, 'Mascota creada correctamente', 201);
+        return $this->Respuesta($mascota->load(['raza.animal', 'cliente.user']), null, 201);
     }
 
     /**
@@ -90,8 +91,8 @@ class MascotaController extends Controller
         return response()->json($mascota, 200);
         */
 
-        $mascota = Mascota::findOrFail($id);
-        return $this->respuesta($mascota, 'Mascota encontrada', 200);
+        $mascota = Mascota::with(['raza.animal', 'cliente.user'])->findOrFail($id);
+        return $this->Respuesta($mascota);
     }
 
     /**
@@ -109,10 +110,11 @@ class MascotaController extends Controller
 
         $mascota = Mascota::findOrFail($id);
         $mascota->update($request->validated());
-        return $this->respuesta($mascota, 'Mascota actualizada corectamente', 200);
+        return $this->Respuesta($mascota->load(['raza.animal', 'cliente.user']));
     }
 
-    public function cambiarEstado(string $id) {
+    public function cambiarEstado(string $id)
+    {
         /*
         $mascota = Mascota::findOrFail($id);
         $this->authorize('switchState', [Mascota::class, $mascota]);
@@ -124,7 +126,7 @@ class MascotaController extends Controller
         $mascota = Mascota::findOrFail($id);
         $mascota->visibilidad = $mascota->visibilidad === 'visible' ? 'invisible' : 'visible';
         $mascota->save();
-        return $this->respuesta($mascota, 'Estado actualizado correctamente', 200);
+        return $this->Respuesta($mascota->load(['raza.animal', 'cliente.user']));
     }
 
     /**
@@ -144,3 +146,4 @@ class MascotaController extends Controller
         return $this->respuesta($mascota, 'Mascota eliminada corectamente', 204);
     }
 }
+

@@ -17,6 +17,7 @@ class RazaResource extends JsonResource
         return [
             'id' => $this->id,
             'nombre' => $this->nombre,
+            'animal_id' => $this->animal_id,
             'animal' => $this->animal?->nombre,
             'visibilidad' => $this->visibilidad
         ];

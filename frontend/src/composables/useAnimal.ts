@@ -4,9 +4,21 @@ import { ref } from "vue";
 
 export function useAnimal() {
     const animales = ref<any>([]);
+    const animalList = ref<any[]>([]);
     const loading = ref<boolean>(false);
     const { showToast, ToastStatus, showToastFromCode } = useToast();
 
+    const getFullList = async () => {
+        try {
+            const { data } = await animalService.fullAnimales();
+            animalList.value = data.value?.data ?? [];
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Error cargando los animales'
+            });
+        }
+    }
 
     const obtenerAnimales = async (page: number = 1) => {
         try {
@@ -66,7 +78,6 @@ export function useAnimal() {
         try {
             const { response } = await animalService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'animal');
-
             if (response.value?.ok) {
                 await obtenerAnimales();
             }
@@ -98,10 +109,12 @@ export function useAnimal() {
     return {
         animales,
         loading,
+        animalList,
         obtenerAnimales,
         eliminarAnimal,
         cambiarEstadoAnimal,
         storeAnimal,
-        editarAnimal
+        editarAnimal,
+        getFullList
     }
 }

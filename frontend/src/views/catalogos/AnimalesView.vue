@@ -36,6 +36,15 @@ const abrirModal = (animal?: Record<string, any>) => {
   showModal.value = true;
 };
 
+const handleToggle = async (id: number) => {
+    setLoading(id, true);
+    try {
+        await cambiarEstadoAnimal(id);
+    } finally {
+        clearLoading(id);
+    }
+};
+
 const handleSave = async (data: Record<string, any>) => {
   const id = animalSeleccionado.value?.id;
   if(id) setLoading(id, true);
@@ -79,7 +88,7 @@ const handleSave = async (data: Record<string, any>) => {
     <div class="flex flex-col gap-2 overflow-y-auto flex-1 pr-2 pb-2">
       <CatalogosCard v-for="(animal, index) in animales" :key="animal.id" :item="animal" :numero="Number(index) + 1"
         :columnas="AnimalColumns" :isVisible="animal.visibilidad === 'visible'" :is-fetching="isLoading(animal.id)"
-        @cambiarEstado="cambiarEstadoAnimal" @eliminar="eliminarAnimal" @editar="abrirModal(animal)" />
+        @cambiarEstado="handleToggle" @eliminar="eliminarAnimal" @editar="abrirModal(animal)" />
     </div>
   </div>
 </template>
