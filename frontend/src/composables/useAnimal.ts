@@ -24,6 +24,12 @@ export function useAnimal() {
         try {
             loading.value = true;
             const { data } = await animalService.getAnimales(page);
+            if(data.value?.status === 403){
+                showToast({
+                    status: ToastStatus.ERROR,
+                    customMessage: 'No tienes permiso para ver los animales'
+                });
+            }
             animales.value = data.value?.data ?? [];
         } catch (e) {
             showToast({

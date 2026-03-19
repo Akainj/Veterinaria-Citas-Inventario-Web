@@ -38,7 +38,7 @@ class RazaController extends Controller
     {
         try {
 
-            // $this->authorize('viewAny', Raza::class);
+            $this->authorize('viewAny', Raza::class);
             $query = Raza::with('animal')
                 ->whereIn('visibilidad', ['visible', 'invisible']);
 
@@ -211,9 +211,8 @@ class RazaController extends Controller
     public function cambiarEstado($id)
     {
         try {
-            $this->authorize('state');
-
             $raza = Raza::findOrFail($id);
+            $this->authorize('state', $raza);
             $raza->visibilidad = $raza->visibilidad === 'visible' ? 'invisible' : 'visible';
             $raza->save();
             return $this->Respuesta(

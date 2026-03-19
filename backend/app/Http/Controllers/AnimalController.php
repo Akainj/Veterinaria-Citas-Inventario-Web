@@ -61,7 +61,7 @@ class AnimalController extends Controller
     public function store(AnimalRequest $request)
     {
         try {
-            // $this->authorize('create', [Animales::class]);
+            $this->authorize('create', [Animales::class]);
             $animal = Animales::create($request->validated());
 
             return $this->Respuesta(
@@ -97,7 +97,7 @@ class AnimalController extends Controller
     {
 
 
-        $this->authorize('update', [Animales::class]);
+        
         $request->validate([
             'visibilidad' => ['required', 'in:visible,invisible']
         ], [
@@ -105,6 +105,7 @@ class AnimalController extends Controller
             'visibilidad.in' => 'La visibilidad debe ser visible o invisible'
         ]);
         $animal = Animales::where('deleted_at', '=', null)->findOrFail($id);
+        $this->authorize('update', $animal);
         if (!$animal) {
             return $this->Respuesta(null, 'Animal no encontrado', 404, 'not found');
         }
@@ -125,8 +126,9 @@ class AnimalController extends Controller
 
     public function switchState($id)
     {
-        $this->authorize('update', [Animales::class]);
+        
         $animal = Animales::findOrFail($id);
+        $this->authorize('update', $animal);
         $animal->visibilidad = $animal->visibilidad === 'visible' ? 'invisible' : 'visible';
         $animal->save();
         return response()->json($animal, 200);
