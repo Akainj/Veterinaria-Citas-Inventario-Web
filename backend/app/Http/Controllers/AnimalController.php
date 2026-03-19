@@ -118,8 +118,9 @@ class AnimalController extends Controller
 
     public function delete($id)
     {
-        $this->authorize('delete', [Animales::class]);
+        
         $animal = Animales::findOrFail($id);
+        $this->authorize('delete', $animal);
         $animal->delete();
         return response()->json(['message' => 'Animal eliminado correctamente'], 200);
     }
