@@ -16,7 +16,7 @@ function GoLogin(){
 </script>
 
 <template>
-   <div class="flex items-center justify-center h-screen bg-[#eddcce]">
+   <div class="flex items-center justify-center h-screen w-full bg-[#eddcce]">
 <!--  <MessageModal :message="'Se te ha enviado un correo a'+{{correo}} 'para verificar tu cuenta, revisa la bandeja de spam' ":Header="'Usuario registrado exitosamente'" @cerrarModal="GoLogin"/>-->
     <RegistroCliente :required="true" @success="showmodal=true"/>
     <RegisterModal v-if="showmodal" :onAcceptedMessage="'Usuario registrado correctamente'" TextMessage="'Se te ha enviado un correo a tu correo para verificar tu cuenta, revisa la bandeja de spam'"/>

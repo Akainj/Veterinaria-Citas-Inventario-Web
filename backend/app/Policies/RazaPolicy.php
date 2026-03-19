@@ -14,7 +14,7 @@ class RazaPolicy
      */
     public function viewAny(User $user): bool
     {
-        logger('Roles usuario:', [$user->rol]);
+        //logger('Roles usuario:', [$user->rol]);
         if($user->hasRol('administrador') || $user->hasRol('trabajador')){
             return true;
         }
