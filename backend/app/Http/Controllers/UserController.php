@@ -6,9 +6,10 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Cliente;
 use App\Http\Requests\UserUpdateRequest;
-
+use App\Traits\ApiResponse;
 class UserController extends Controller
 {
+    use ApiResponse;
     //editar persona
     public function update(UserUpdateRequest $request, $id)
     {
@@ -39,6 +40,6 @@ class UserController extends Controller
             $query->where('rol_id', 1);
         })->with('user')->get();
         
-        return response()->json($clientes, 200);
+        return $this->Respuesta($clientes, 'Clientes obtenidos', 200);
     }
 }

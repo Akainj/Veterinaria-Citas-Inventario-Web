@@ -16,9 +16,22 @@ class RazaController extends Controller
 {
     use ApiResponse;
 
-    public function indexPrueba() {
-        $razas = Raza::all();
-        return response()->json($razas, 200);
+    public function fullList(){
+        try {
+            $razas = Raza::with('animal')->where('visibilidad', 'visible')->get();
+            return $this->respuesta(
+                RazaResource::collection($razas),
+                'Razas obtenidas correctamente',
+                200
+            );
+        } catch (Exception $e) {
+            return $this->Respuesta(
+                null,
+                'Ocurrio un problema obteniendo las razas',
+                403,
+                $e->getMessage()
+            );  
+        }
     }
 
     public function index(Request $request)
@@ -137,7 +150,7 @@ class RazaController extends Controller
         try {
 
             $raza = Raza::findOrFail($id);
-            // $this->authorize('update', $raza);
+            $this->authorize('update', $raza);
             $raza->update($request->validated());
 
             return $this->Respuesta(
@@ -176,7 +189,7 @@ class RazaController extends Controller
     {
         try {
             $raza = Raza::findOrFail($id);
-            // $this->authorize('delete', $raza);
+            $this->authorize('delete', $raza);
             $raza->delete();
 
             return $this->Respuesta(
@@ -198,7 +211,7 @@ class RazaController extends Controller
     public function cambiarEstado($id)
     {
         try {
-            // $this->authorize('state');
+            $this->authorize('state');
 
             $raza = Raza::findOrFail($id);
             $raza->visibilidad = $raza->visibilidad === 'visible' ? 'invisible' : 'visible';
