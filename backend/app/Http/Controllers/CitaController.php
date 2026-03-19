@@ -70,5 +70,11 @@ class CitaController extends Controller
         return $this->Respuesta($citaService->search($request,$history),'citas encontradas',200,null);
 
     }
-
+    public function CitaFetchingCreate(Request $request){
+        //return response()->json($request->user());
+        $citaservice = new CitaService();
+        //return response()->json($request->user()); 
+        $this->authorize('viewAny',Cita::class);
+        return $this->Respuesta($citaservice->CitaFetchingCreate($request),'datos enviaddos',200,null);
+    }
 }

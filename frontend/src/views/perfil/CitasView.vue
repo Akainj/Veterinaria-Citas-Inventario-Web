@@ -1,7 +1,110 @@
 <script setup lang="ts">
 // import TODO from '@/components/TODO.vue';
+import GenericModal from '@/components/modals/GenericModal.vue';
+import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
+import ToggleType from '@/components/ToggleType.vue';
+import ButtonAdd from '@/components/ButtonAdd.vue';
+import FilterButtonCita from '@/components/FilterButtonCita.vue';
+import CitaCard from '@/components/CitaCard.vue';
+import { ref,watch,computed,onMounted } from 'vue';
+import  {useCita} from '@/composables/useCita';
+import {useUserStore} from '@/stores/user';
+import {CitaInterface} from '@/interfaces/CitaForm';
+import AppointMentModalAdd from '@/components/modals/AppointMentModalAdd.vue';
+const state = ref<string>('Agendadas');
+const estado = ref<string>('agendada');
+const response = ref<any>(null);
+const showmodal = ref<boolean>(false);
+const user = useUserStore();
+const filtros = ref<CitaInterface>({});
+const payload = computed<CitaInterface>(()=>({
+    ...filtros.value,
+  estado:estado.value.toLowerCase().replace(' ', '_')
+}));
+onMounted(()=>{
+    response.value = useCita().ObtenerCita(payload);
+});
+const search = (payload2:CitaInterface)=>{
+    filtros.value = payload2;
+};
+
+watch(state,()=>{
+    switch (state.value) {
+        case 'Agendadas':
+            estado.value = 'agendada';
+            break;
+        case 'En proceso':
+            estado.value = 'en_proceso';
+            break;
+        case 'Completadas':
+            estado.value = 'realizada';
+            break;
+        case 'Canceladas':
+            estado.value = 'cancelada';
+            break;
+        default:
+            break;
+    }
+})
+
+watch(payload,()=>{
+    response.value.abort();
+    
+    response.value =  useCita().ObtenerCita(payload)
+});
+
+
+
 </script>
 
 <template>
+<div class="flex flex-col h-full">
+    <div class="sticky top-0 z-40 bg-[#eddcce] pt-3.5">
+        <h1 class="w-full z-50 bg-[#523013] rounded-md px-5 py-3.5 flex justify-start items-center text-[#fcf7f2] text-3xl font-extrabold border-2 border-[#523013]">
+               Citas
+        </h1>
+    </div>
     
+    <div class="options-banner option-bar flex items-center justify-between py-2 w-full">
+        <div>
+        <FilterButtonCita :user="user" @search="search"/>
+        </div>
+        <ButtonAdd @abrirModal="showmodal = true"/>
+    </div>
+    <div class="wrapper-toggle">
+        <ToggleType :type="'Agendadas'" :selected="state" @selected="(val) => state=val" />
+        <ToggleType :type="'En proceso'" :selected="state" @selected="(val) => state=val" />
+        <ToggleType :type="'Completadas'" :selected="state" @selected="(val) => state=val"/>
+        <ToggleType :type="'Canceladas'" :selected="state" @selected="(val) => state=val"/>
+    </div>
+    <div class="cita-card-wrapper">
+       <!-- <MiComponeteCita v-if="response.isLoading"/>-->
+        <CitaCard v-for="cita in response?.data?.data?.data" :key="cita.id" :cita="cita"/>
+    </div>
+</div>
+    <AppointMentModalAdd v-if="showmodal" @cerrarModal="showmodal=false"/>
 </template>
+
+<style scoped>
+    .wrapper-toggle{
+    display: flex;
+    gap:5px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+    }
+    .options-banner{
+        width: 100%;
+        height: fit-content;
+        margin-top: 10px;
+        display: flex;
+    }
+    .cita-card-wrapper{
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        flex:1;
+        gap: 10px;
+    }
+</style>

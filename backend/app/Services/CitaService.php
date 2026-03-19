@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Models\TrabajadorHorario;
 use App\Exceptions\CitaException;
-
+use App\Models\User;
 class CitaService{
     public function __construct()
     {
@@ -138,6 +138,7 @@ class CitaService{
                 'mascota.raza',
                 'mascota.raza.animal',
                 'horarioTrabajador.trabajador.user',
+                'horarioTrabajador.horario',
                 'consulta'
         ]);
     if($request->exclude_deleted){
@@ -231,4 +232,21 @@ class CitaService{
           //  ->paginate(15);
     return $queryBuilder->paginate(15);
 }
+
+    public function CitaFetchingCreate(Request $request){
+        $user = $request->user();
+        //return $user->with('cliente')->get();
+        if($user->hasRol('cliente')){
+            return $user->mascotas->get();
+        }
+        //return User::with('rol')->get();
+        if($user->hasRol('trabajador') || $user->hasRol('administrador')){
+            return User::WhereHas('rol',function($query){
+                $query->where('nombre','cliente');
+            })->whereHas('cliente',function($query){
+                $query->WhereHas('mascotas');
+            })->get();
+        }
+        throw new CitaException('El usuario no tiene permisos para crear citas');
+    }
 }

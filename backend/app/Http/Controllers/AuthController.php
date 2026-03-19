@@ -21,6 +21,10 @@ class AuthController extends Controller
 {
     use ApiResponse;
 
+    public function user(Request $request){
+        $user = $request->user();
+        return $this->Respuesta($user->load('rol'),'login correcto',200,null);
+    }
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
@@ -29,7 +33,7 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request)
     {
-        $user = User::where('email','=',$request->email)->orwhere('telefono','=',$request->telefono)->first();
+        $user = User::with('rol')->where('email','=',$request->email)->orwhere('telefono','=',$request->telefono)->first();
         if(!$user || !Hash::check($request->password, $user->password)){
             return $this->Respuesta(null,'el usuario o la contraseña son incorrectos',404,'not user found');
         }
@@ -39,6 +43,7 @@ class AuthController extends Controller
         $token = $user->createToken('token')->plainTextToken;
         return $this->Respuesta([
             'token'=>$token,
+            'user'=>$user
         ],'el usuario fue encontrado',200,null);
     }
 

@@ -17,11 +17,12 @@ use App\Http\Controllers\UserController;
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
+Route::get('/user',[AuthController::class,'user'])->middleware('auth:sanctum');
 Route::post('/createUserdigital',[AuthController::class,'CreateUserDigital']);
 Route::post('/createUserirl',[AuthController::class,'CreateUserIRL']);
 Route::post('/createTrabajador',[AuthController::class,'CreateTrabajador']);
 Route::post('/login',[AuthController::class,'login']);
-Route::post('/logout',[AuthController::class,'logout']);
+Route::post('/logout',[AuthController::class,'logout'])->middleware('auth:sanctum');
 Route::patch('/verificarcuenta',[AuthController::class,'VerificarCuenta']);
 Route::post('/generatetoken',[AuthController::class,'GenerateToken']);
 Route::post('/reclamarcuenta',[AuthController::class,'ReclamarCuenta']);
@@ -74,6 +75,7 @@ Route::patch('/update/{id}',[CitaController::class,'update']);
 Route::patch('/cancel/{id}',[CitaController::class,'cancel']);
 Route::patch('/changeStatus/{id}',[CitaController::class,'changeStatus']);
 Route::post('/search/{history?}',[CitaController::class,'search']);
+Route::get('/cita-fetching-create',[CitaController::class,'CitaFetchingCreate']);
 });
 
 //-------------------------------------------------------
@@ -137,7 +139,10 @@ Route::prefix('trabajador')->group(function () {
     Route::put('/trabajadores/{id}/activar', [TrabajadorController::class, 'activarTrabajador']);
 });
 
-//ruta de prueba
+//ruta de 
+
+/*
 Route::get('/auth/user',function(Request $request){
     return response()->json(['data'=>$request->user()],200);
 })->middleware('auth:sanctum');
+*/
