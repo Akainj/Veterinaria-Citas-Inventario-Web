@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Mascota;
 use App\Models\Raza;
+use App\Traits\ApiResponse;
 use App\Http\Requests\MascotaRequest;
 use App\Http\Requests\CreateClienteRequest;
 use Illuminate\Facades\DB;
@@ -32,7 +33,7 @@ class MascotaController extends Controller
         */
 
         $mascotas = Mascota::with(['raza.animal', 'cliente.user'])->get();
-        return $this->Respuesta($mascotas);
+        return $this->respuesta($mascotas, 'Todas las mascotas', 200);
     }
 
     public function indexVisibles()
@@ -140,8 +141,9 @@ class MascotaController extends Controller
         return response()->json(null, 204);
         */
 
-        Mascota::findOrFail($id)->delete();
-        return $this->Respuesta(null, null, 204);
+        $mascota = Mascota::findOrFail($id);
+        $mascota->delete();
+        return $this->respuesta($mascota, 'Mascota eliminada corectamente', 204);
     }
 }
 
