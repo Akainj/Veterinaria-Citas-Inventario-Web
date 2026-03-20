@@ -25,8 +25,8 @@ class MascotaFactory extends Factory
             'descripcion' => 'descripción de mascota',
             'fecha_nacimiento' => fake()->date(),
             'visibilidad' => 'visible',
-            'cliente_id' => Cliente::factory(),
-            'raza_id' => Raza::factory()
+            'cliente_id' => fake()->numberBetween(1, 104),
+            'raza_id' => fake()->numberBetween(1, 27)
         ];
     }
 }

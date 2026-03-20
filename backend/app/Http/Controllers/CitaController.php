@@ -6,6 +6,7 @@ use App\Http\Requests\CitaRequest;
 use App\Http\Resources\CitaResource;
 use Illuminate\Http\Request;
 use App\Models\Cita;
+use App\Models\Cliente;
 use App\Models\Mascota;
 use App\Models\TrabajadorHorario;
 use App\Services\CitaService;
@@ -71,10 +72,21 @@ class CitaController extends Controller
 
     }
     public function CitaFetchingCreate(Request $request){
-        //return response()->json($request->user());
         $citaservice = new CitaService();
-        //return response()->json($request->user()); 
         $this->authorize('viewAny',Cita::class);
-        return $this->Respuesta($citaservice->CitaFetchingCreate($request),'datos enviaddos',200,null);
+        $value = $citaservice->CitaFetchingCreate($request);
+        return $this->Respuesta($value,'datos enviaddos',200,null);
+    }
+
+    public function getMascotasCitas($id){
+        $citaservice = new CitaService();
+        $value = $citaservice->getMascotasCitas($$id);
+        return $this->Respuesta($value,'datos enviaddos',200,null);
+    }
+
+    public function getClientes(Request $request){
+        $citaservice = new CitaService();
+        $value = $citaservice->getClientes($request->nombre);
+        return $this->Respuesta($value,'datos enviaddos',200,null);
     }
 }

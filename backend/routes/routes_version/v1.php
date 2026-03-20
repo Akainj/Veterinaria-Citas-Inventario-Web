@@ -75,7 +75,10 @@ Route::patch('/update/{id}',[CitaController::class,'update']);
 Route::patch('/cancel/{id}',[CitaController::class,'cancel']);
 Route::patch('/changeStatus/{id}',[CitaController::class,'changeStatus']);
 Route::post('/search/{history?}',[CitaController::class,'search']);
-Route::get('/cita-fetching-create',[CitaController::class,'CitaFetchingCreate']);
+//endpoints para generar citas --> buscadores
+Route::get('/prefetching-cita',[CitaController::class,'CitaFetchingCreate']);
+Route::post('/clientes',[CitaController::class,'getClientes']);
+Route::get('/mascotas/{id}',[CitaController::class,'getMascotasCitas']);
 });
 
 //-------------------------------------------------------

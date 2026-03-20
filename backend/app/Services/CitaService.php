@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Models\TrabajadorHorario;
 use App\Exceptions\CitaException;
+use App\Models\Cliente;
 use App\Models\User;
 class CitaService{
     public function __construct()
@@ -237,16 +238,36 @@ class CitaService{
         $user = $request->user();
         //return $user->with('cliente')->get();
         if($user->hasRol('cliente')){
-            return $user->mascotas->get();
+            $mascotas = Mascota::where('cliente_id','=',$user->cliente->id)->paginate(50);
+            return [
+                'mascotas'=>$mascotas->items()
+            ];
         }
         //return User::with('rol')->get();
         if($user->hasRol('trabajador') || $user->hasRol('administrador')){
-            return User::WhereHas('rol',function($query){
+            $user =User::With('cliente')->WhereHas('rol',function($query){
                 $query->where('nombre','cliente');
             })->whereHas('cliente',function($query){
                 $query->WhereHas('mascotas');
-            })->get();
+            })->paginate(50);
+            return [
+                'clientes'=>$user->items()
+            ];
         }
         throw new CitaException('El usuario no tiene permisos para crear citas');
+    }
+
+    public function getMascotasCitas($id){
+        return [
+            'mascotas'=>Mascota::where('cliente_id','=',$id)->get()
+        ];
+    }
+
+    public function getClientes(string $payload ){
+        return [
+            'clientes'=>User::WhereHas('rol',function($query){
+                $query->where('nombre','cliente');
+            })->where('nombre','like','%'.$payload.'%')->get()
+        ];
     }
 }
