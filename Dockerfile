@@ -1,8 +1,8 @@
 FROM php:8.2-cli
 
 RUN apt-get update && apt-get install -y \
-    git unzip curl libzip-dev zip \
-    && docker-php-ext-install pdo pdo_mysql
+    git unzip curl libzip-dev zip libonig-dev \
+    && docker-php-ext-install pdo pdo_mysql mbstring zip
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
@@ -11,8 +11,6 @@ WORKDIR /app
 COPY backend/ .
 
 RUN composer install --no-dev --optimize-autoloader
-
-RUN php artisan key:generate
 
 EXPOSE 10000
 
