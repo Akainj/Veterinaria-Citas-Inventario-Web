@@ -17,21 +17,33 @@ class ServiciosController extends Controller
 
     public function index(Request $request)
     {
+        /*
        $this->authorize('viewAny',Servicios::class);
        $servicios = Servicios::where('deleted_at','=',null) ->paginate(15);
          if($servicios->isEmpty()){
             return $this->Respuesta(null,'No se encontraron servicios',404,null);
         }
         return $this->Respuesta(ServicioResource::collection($servicios),'15 servicios',200,null);
+        */
+
+        $servicios = Servicios::all();
+        return response()->json($servicios, 200);
     }
 
     //Crea un nuevo servicio en la base de datos
     public function store(ServicioRequest $request)
     {
-          $this->authorize('create',Servicios::class);
+        
+          /*$this->authorize('create',Servicios::class);
           $servicio = Servicios::create($request->validated());
-          return $this->Respuesta(new ServicioResource($servicio),'Servicio creado correctamente',201,null);
+          return $this->Respuesta(new ServicioResource($servicio),'Servicio creado correctamente',201,null);    
+          */
+
+          $servicio = Servicios::create($request->validated());
+          return response()->json($servicio, 201);
     }
+          
+
     
     public function search(ServicioFilterRequest $request){
         $this->authorize('viewAny',[Servicio::class]);

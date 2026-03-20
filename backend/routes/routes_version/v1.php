@@ -29,7 +29,7 @@ Route::patch('/setpassword',[AuthController::class,'SetContraseña']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
-   // Route::get('/index',[ProductoController::class,'index']);
+    Route::get('/index',[ProductoController::class,'index']);
     Route::post('/store',[ProductoController::class,'store']);
     Route::patch('/update/{id}',[ProductoController::class,'update']);
     Route::post('/search',[ProductoController::class,'search']);
@@ -37,27 +37,28 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
 });
 
 //Rutas para pruebas
-Route::get('animales/index',[AnimalController::class,'index']);
+// -----------------------------------------------------------
+Route::get('animales/index', [AnimalController::class, 'index']);
 Route::post('animales/store', [AnimalController::class, 'store']);
-Route::patch('animales/update/{id}', [Animalontroller::class, 'update']);
-Route::delete('animales/delete/{id}', [Animalontroller::class, 'delete']);
+Route::patch('animales/update/{id}', [AnimalController::class, 'update']);
+Route::delete('animales/delete/{id}', [AnimalController::class, 'delete']);
+Route::put('animales/cambiar-estado/{id}', [AnimalController::class, 'switchState']);
+// -----------------------------------------------------------
 
 // manejo de animales
-Route::get('/animal/index2',function(){
-    return response()->json(['data'=>'enviado'],200);
-});
-Route::middleware('auth:sanctum')->prefix('animal')->group(function(){
-Route::get('/index',[AnimalController::class,'index']);
-Route::Post('store',[AnimalController::class,'store']);
-Route::Patch('/update/{id}',[AnimalController::class,'update']);
-Route::post('/search',[AnimalController::class,'search']);
-Route::delete('/delete/{id}',[AnimalController::class,'delete']);
+Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
+    Route::get('/index', [AnimalController::class, 'index']);
+    Route::Post('store', [AnimalController::class, 'store']);
+    Route::Patch('/update/{id}', [AnimalController::class, 'update']);
+    Route::post('/search', [AnimalController::class, 'search']);
+    Route::delete('/delete/{id}', [AnimalController::class, 'delete']);
+    Route::put('/cambiar-estado/{id}', [AnimalController::class, 'cambiarEstado']);
 });
 
 // manejo de razas
-Route::prefix('raza')->group(function(){
-Route::apiResource('raza',RazaController::class); 
-Route::post('cambiarEstado/{id}',[RazaController::class,'cambiarEstado']);  
+Route::prefix('raza')->group(function () {
+    Route::apiResource('raza', RazaController::class);
+    Route::patch('cambiar-estado/{id}', [RazaController::class, 'cambiarEstado']);
 });
 
 
@@ -73,36 +74,39 @@ Route::post('/search/{history?}',[CitaController::class,'search']);
 
 // manejo de mascotas
 Route::prefix('mascotas')
-->middleware('auth:sanctum')
-->group(function() {
-    Route::get('/', [MascotaController::class, 'index']);
-    Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
-    Route::post('/', [MascotaController::class, 'store']);
-    Route::get('/{id}', [MascotaController::class, 'show']);
-    Route::put('/{id}', [MascotaController::class, 'update']);
-    Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
-    Route::delete('/{id}', [MascotaController::class, 'destroy']);
-});
+    ->middleware('auth:sanctum')
+    ->group(function () {
+        Route::get('/', [MascotaController::class, 'index']);
+        Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
+        Route::post('/', [MascotaController::class, 'store']);
+        Route::get('/{id}', [MascotaController::class, 'show']);
+        Route::put('/{id}', [MascotaController::class, 'update']);
+        Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
+        Route::delete('/{id}', [MascotaController::class, 'destroy']);
+    });
 
 // manejo de consultas
-Route::prefix('consulta')->group(function() {
-    Route::apiResource('consulta',ConsultaController::class)->except('destroy');
-    Route::get('/obtenerPorCita/{citaId}',[ConsultaController::class,'obtenerPorCita']);
-     Route::get('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'index']);
-    Route::post('/{citaId}/productos/{consultaId}', [ConsultaProductoController::class, 'store']);
-    Route::put('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'update']);
-    Route::delete('/{citaId}/productos/{consultaId}/{productoId}', [ConsultaProductoController::class, 'destroy']);
-});    
+Route::prefix('consulta')->group(function () {
+    Route::post('/store', [ConsultaController::class, 'store']);
+    Route::patch('/update/{id}', [ConsultaController::class, 'update']);
+    Route::get('/show/{id}', [ConsultaController::class, 'show']);
+});
 
 //Servicio
-Route::middleware('auth:sanctum')->prefix('servicio')->group(function(){
-    Route::get('/index',[ServiciosController::class,'index']);
-    Route::post('/store',[ServiciosController::class,'store']);
-    Route::patch('/update/{id}',[ServiciosController::class,'update']);
-    Route::post('/search',[ServiciosController::class,'search']);
+Route::middleware('auth:sanctum')->prefix('servicio')->group(function () {
+    Route::get('/index', [ServiciosController::class, 'index']);
+    Route::post('/store', [ServiciosController::class, 'store']);
+    Route::patch('/update/{id}', [ServiciosController::class, 'update']);
+    Route::post('/search', [ServiciosController::class, 'search']);
     Route::put('/cambiar-estado/{id}', [ServiciosController::class, 'cambiarEstado']);
-    Route::delete('/delete/{id}',[ServiciosController::class,'destroy']);
+    Route::delete('/delete/{id}', [ServiciosController::class, 'destroy']);
 });
+
+//Rutas prueba
+//-------------------------------------------------------------
+Route::get('servicio/index-prueba', [ServiciosController::class, 'index']);
+Route::post('servicio/store-prueba', [ServiciosController::class, 'store']);
+//-------------------------------------------------------------
 
 
 Route::prefix('trabajador')->group(function () {

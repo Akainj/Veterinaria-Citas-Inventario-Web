@@ -29,7 +29,7 @@ watch(() => props.show, (val) => {
     isActive.value = val;
     if (!val) return;
 
-    if(props.modelValue){
+    if(props.modelValue?.id){
         isEdit.value = true;
         resetModal();
         Object.assign(formData, props.modelValue);
@@ -99,7 +99,7 @@ const resetModal = () => {
 
                 <!-- Contenedor scrolleable de campos por si se extiende mucho-->
                 <div class="flex-1 overflow-y-auto pr-2 -mr-2">
-                    <form class="flex flex-col gap-3">
+                    <form  class="flex flex-col gap-3">
                         <div v-for="campo in campos" :key="campo.modelKey" class="campos-form">
                             <label class="block text-[#523013] mb-[6px] font-bold">
                                 {{ campo.label }}

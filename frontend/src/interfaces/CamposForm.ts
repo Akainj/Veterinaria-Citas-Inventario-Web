@@ -15,4 +15,3 @@ export interface CampoForm {
     pattern?: string;
     rows?: number;
 }
-

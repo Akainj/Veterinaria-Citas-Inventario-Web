@@ -4,7 +4,6 @@ import { useFetch } from '@vueuse/core';
 import GenericModal from '@/components/modals/GenericModal.vue';
 import { camposProducto } from '@/data/CamposProducto';
 import { useToast } from '../../composables/useToast';
-import Header from '@/components/Header.vue';
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 
 const { showToast, ToastStatus, showToastFromCode } = useToast();
@@ -44,8 +43,8 @@ const guardarProducto = async (data: Record<string, any>) => {
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Productos" texto="Producto" @abrirModal="showModal = true"></CatalogosOptionbar>
-
+    <CatalogosOptionbar titulo="Productos" texto="Producto" @abrirModal="showModal = true" />
+    
     <GenericModal :header="'Agregar producto'" :campos="camposProducto" :show="showModal" @close="showModal = false"
         @accept="guardarProducto" @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })" />
 </template>
