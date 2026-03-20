@@ -12,22 +12,36 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            
             RolSeeder::class,
             AdminSeeder::class,
+            UserSeeder::class,
+            UsuariosSeeder::class,
+            
+            
             HorarioSeeder::class,
             HorariosSeeder::class,
+            
+            
             ServiciosSeeder::class,
             ProductosSeeder::class,
             AnimalSeeder::class,
-            RazaSeeder::class,
-            ClienteSeeder::class,
+            
+            
             TrabajadorSeeder::class,
-            UserSeeder::class,
-            UsuariosSeeder::class,
+            ClienteSeeder::class,
+            
+            
+            RazaSeeder::class,
             MascotaSeeder::class,
+            
+            
+            HorarioTrabajadorSeeder::class,
+            
+            
             CitaSeeder::class,
             ConsultaSeeder::class,
-            HorarioTrabajadorSeeder::class,
         ]);
     }
 }
+
