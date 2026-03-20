@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -24,14 +25,22 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/login/RegistroView.vue'),
   },
   {
-    path: '/reclamo-cuenta',
-    name: 'reclamo-cuenta',
-    component: () => import('../views/login/ReclamoCuentaView.vue'),
+    path:'/verification',
+    name: 'verification',
+    component: () => import('../views/login/VerificationView.vue'),
+  },
+  {
+    path:'/reclamacion',
+    name: 'reclamacion',
+    component: () => import('../views/login/ReclamacionView.vue'),
   },
   {
     path: '/dashboard',
     name: 'dashboard',
-    component: () => import('../views/DashboardView.vue'), 
+    component: () => import('../views/DashboardView.vue'),
+    meta: {
+      requiresAuth: true
+    }, 
     children: [
       // Perfil
       {
@@ -104,5 +113,15 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 })
+
+router.beforeEach((to, from, next) => {
+  const isAuthenticated = localStorage.getItem('token');
+  const requiresAuth = to.matched.some(record => record.meta.requiresAuth);
+  if (requiresAuth && !isAuthenticated) {
+    next('/login');
+  } else {
+    next();
+  }
+});
 
 export default router

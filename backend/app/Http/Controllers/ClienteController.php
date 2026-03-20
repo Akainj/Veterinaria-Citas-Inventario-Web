@@ -18,5 +18,6 @@ class ClienteController extends Controller
         $Cliente->update($request->validated());
         return $this->Respuesta($user,'Cliente actualizado correctamente',200,null);
      }
+
 }
  

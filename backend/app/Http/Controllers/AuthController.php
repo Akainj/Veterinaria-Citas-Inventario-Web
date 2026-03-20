@@ -31,11 +31,11 @@ class AuthController extends Controller
     {
         $user = User::where('email','=',$request->email)->orwhere('telefono','=',$request->telefono)->first();
         if(!$user || !Hash::check($request->password, $user->password)){
-            return $this->Respuesta(null,'el usuario o la contraseña son incorrectos',400,'not user found');
+            return $this->Respuesta(null,'el usuario o la contraseña son incorrectos',404,'not user found');
         }
-        /*if(!$user->email_verified_at){
+        if(!$user->email_verified_at){
             return $this->Respuesta(null,'El correo no ha sido verificado',400,'user not verified');
-        }*/
+        }
         $token = $user->createToken('token')->plainTextToken;
         return $this->Respuesta([
             'token'=>$token,
@@ -100,7 +100,6 @@ class AuthController extends Controller
             event(new UserRegister($data['usuario']));
             return $this->Respuesta([
                 'usuario'=>$data['usuario'],
-                'cliente'=>$data['cliente']
             ],'usuario creado',200,null);
         }catch(\Throwable $th){
             return $this->Respuesta(null,'Ocurrio un error',400,$th->getMessage());
@@ -144,13 +143,21 @@ class AuthController extends Controller
         if(!$user || $user->email_verified_at){
             return $this->Respuesta(null,'error al generar el token',400,'user exists or email verified');
         }
-        event(new UserRegister($user));
-        return $this->Respuesta(null,'el correo fue enviado',200,null);
+        if($user->password){
+            event(new UserRegister($user));
+            return $this->Respuesta(null,'se te ha enviado un correo de verificacion, revisa la bandeja de spam',200,null);
+        }else{
+            event(new ReclamarCuenta($user));
+            return $this->Respuesta(null,'se te ha enviado un correo para reclamar tu cuenta, revisa la bandeja de spam',200,null);
+        }
+        
+       
     }
     
-    public function globalTokenHandler(Token $token){
-         if(!$token  || $token->state != 'process'){
-            
+    public function globalTokenHandler($token, $bypass = false){
+
+
+        if(!$token || $token->state != 'process'){
          throw new TokenException('El token no es valido');
         }
         if($token->expired_at < now()){
@@ -158,8 +165,20 @@ class AuthController extends Controller
             throw new TokenException('el token ha expirado');
 
         }
-        if($token->user->email_verified_at && $token->type == 'reclamar'){
+        if($token->type == 'reclamar'){
+            $bypass = false;
+        }
+        if($token->type == 'recuperar'){
+            $bypass = true;
+        }
+
+        if($token->user->email_verified_at && !$bypass ){
+            $token->update(['state'=>'used']);
              throw new TokenException('El correo ya ha sido verificado');
+        }
+
+        if($bypass && !$token->user->email_verified_at){
+            throw new TokenException('El correo no ha sido verificado');
         }
     }
 
@@ -195,7 +214,7 @@ class AuthController extends Controller
             'password'=>['required','min:8']
         ],['password.required'=>'la contraseña es obligatoria','password.min'=>'la contraseña debe de tener minimo 8 caracteres']);
         $token = Token::with('user')->where('token','=',hash('sha256',$request->header('token')))->first();
-        $this->globalTokenHandler($token);
+        $this->globalTokenHandler($token,$bypass=true);
         $token->update(['state'=>'used']);
         if($token->type == 'reclamar'){
             $token->user->email_verified_at = now();

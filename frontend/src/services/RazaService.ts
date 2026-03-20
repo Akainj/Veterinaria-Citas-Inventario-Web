@@ -19,5 +19,8 @@ export const razaService = {
     },
     cambiarEstado(id:number){
         return api('/v1/raza/cambiar-estado/' + id).patch().json();
+    },
+    fullRazas(){
+        return api('/v1/raza/full').get().json();
     }
 }

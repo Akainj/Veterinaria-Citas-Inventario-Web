@@ -14,4 +14,6 @@ export interface CampoForm {
     max?: number;
     pattern?: string;
     rows?: number;
+    dependsOn?: string;
+    filterFn?: (value: any, formData: any) => any[];
 }

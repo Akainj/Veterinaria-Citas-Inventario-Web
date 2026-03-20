@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Cliente;
 use App\Http\Requests\UserUpdateRequest;
-
+use App\Traits\ApiResponse;
 class UserController extends Controller
 {
+    use ApiResponse;
     //editar persona
     public function update(UserUpdateRequest $request, $id)
     {
@@ -29,4 +31,15 @@ class UserController extends Controller
         return $this->Respuesta($user,'User eliminado correctamente',200,null);
     }
 
+    public function indexClientes() {
+        /*
+        $users = User::all();
+        return response()->json($users);
+        */
+        $clientes = Cliente::whereHas('user', function($query) {
+            $query->where('rol_id', 1);
+        })->with('user')->get();
+        
+        return $this->Respuesta($clientes, 'Clientes obtenidos', 200);
+    }
 }

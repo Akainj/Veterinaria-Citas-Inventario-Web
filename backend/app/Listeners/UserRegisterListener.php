@@ -33,7 +33,7 @@ class UserRegisterListener
             'type'=>'confirmar',
             'expired_at'=>Carbon::now()->addDay(2),
         ]);
-        $baseURl = env('APP_URL').'/verification?token='.$randomToken;
+        $baseURl = config('app.baseUrl').'/verification?token='.$randomToken;
         $this->mailjet->from()->to(['Email'=>$event->user->email,'Name'=>$event->user->name])->subject('Confirmar cuenta')->htmlContent(MailTemplate::EmailVerification($baseURl,$event->user))->send();
     }
 }

@@ -7,11 +7,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\MascotaController;
 use App\Http\Controllers\CitaController;
-use Illuminate\Http\Request;
 use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\ServiciosController;
-use App\Http\Controllers\ConsultaProductoController;
 use App\Http\Controllers\TrabajadorController;
+use App\Http\Controllers\UserController;
+use Illuminate\Http\Request;
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
@@ -36,6 +36,11 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
     Route::delete('/delete/{id}',[ProductoController::class,'delete']);
 });
 
+// clientes
+Route::/*middleware('auth:sanctum')->*/prefix('user')->group(function(){
+    Route::get('/index', [UserController::class, 'indexClientes']);
+});
+
 //Rutas para pruebas
 // -----------------------------------------------------------
 Route::get('animales/index', [AnimalController::class, 'index']);
@@ -50,16 +55,18 @@ Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
     Route::get('/index', [AnimalController::class, 'index']);
     Route::Post('store', [AnimalController::class, 'store']);
     Route::Patch('/update/{id}', [AnimalController::class, 'update']);
+    Route::get('full', [AnimalController::class, 'fullList']);
     Route::post('/search', [AnimalController::class, 'search']);
     Route::delete('/delete/{id}', [AnimalController::class, 'delete']);
-    Route::put('/cambiar-estado/{id}', [AnimalController::class, 'cambiarEstado']);
+    Route::put('/cambiar-estado/{id}', [AnimalController::class, 'switchState']);
 });
 
 // manejo de razas
-Route::prefix('raza')->group(function () {
-    Route::apiResource('raza', RazaController::class);
-    Route::patch('cambiar-estado/{id}', [RazaController::class, 'cambiarEstado']);
-});
+Route::prefix('raza')->group(function(){
+Route::apiResource('raza',RazaController::class); 
+Route::patch('cambiar-estado/{id}',[RazaController::class,'cambiarEstado']); 
+Route::get('full', [RazaController::class, 'fullList']);
+})->middleware('auth:sanctum');
 
 
 Route::middleware('auth:sanctum')->prefix('cita')->group(function(){
@@ -72,18 +79,33 @@ Route::patch('/changeStatus/{id}',[CitaController::class,'changeStatus']);
 Route::post('/search/{history?}',[CitaController::class,'search']);
 });
 
+//-------------------------------------------------------
+//Rutas de prueba
+Route::prefix('mascotas-pruebas')
+->group(function() {
+    Route::get('/', [MascotaController::class, 'index']);
+    Route::get('/visibles-prueba', [MascotaController::class, 'indexVisibles']);
+    Route::get('users-clientes', [UserController::class, 'indexClientes']);
+    Route::post('/', [MascotaController::class, 'store']);
+    Route::put('/{id}', [MascotaController::class, 'update']);
+    Route::get('/{id}', [MascotaController::class, 'show']);
+    Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
+    Route::delete('/{id}', [MascotaController::class, 'destroy']);
+});
+//-------------------------------------------------------
+
 // manejo de mascotas
 Route::prefix('mascotas')
-    ->middleware('auth:sanctum')
-    ->group(function () {
-        Route::get('/', [MascotaController::class, 'index']);
-        Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
-        Route::post('/', [MascotaController::class, 'store']);
-        Route::get('/{id}', [MascotaController::class, 'show']);
-        Route::put('/{id}', [MascotaController::class, 'update']);
-        Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
-        Route::delete('/{id}', [MascotaController::class, 'destroy']);
-    });
+->middleware('auth:sanctum')
+->group(function() {
+    Route::get('/', [MascotaController::class, 'index']);
+    Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
+    Route::post('/', [MascotaController::class, 'store']);
+    Route::get('/{id}', [MascotaController::class, 'show']);
+    Route::put('/{id}', [MascotaController::class, 'update']);
+    Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
+    Route::delete('/{id}', [MascotaController::class, 'destroy']);
+});
 
 // manejo de consultas
 Route::prefix('consulta')->group(function () {
@@ -117,3 +139,8 @@ Route::prefix('trabajador')->group(function () {
     Route::delete('/trabajadores/{id}/desactivar', [TrabajadorController::class, 'desactivarTrabajador']);
     Route::put('/trabajadores/{id}/activar', [TrabajadorController::class, 'activarTrabajador']);
 });
+
+//ruta de prueba
+Route::get('/auth/user',function(Request $request){
+    return response()->json(['data'=>$request->user()],200);
+})->middleware('auth:sanctum');

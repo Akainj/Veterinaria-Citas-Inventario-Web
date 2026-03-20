@@ -83,7 +83,7 @@ class RazaPolicy
         return false;
     }
 
-    public function state(User $user): bool
+    public function state(User $user, Raza $raza): bool
     {
         if($user->hasRol('administrador')){
             return true;
