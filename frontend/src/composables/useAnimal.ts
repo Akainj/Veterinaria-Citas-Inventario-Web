@@ -30,6 +30,8 @@ export function useAnimal() {
     const obtenerAnimales = async (page: number = 1) => {
         try {
             loading.value = true;
+            let token = localStorage.getItem('token');
+            console.log(token);
             const { data } = await animalService.getAnimales(page);
             if(data.value?.status === 403){
                 showToast({

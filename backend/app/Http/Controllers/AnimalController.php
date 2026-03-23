@@ -35,11 +35,11 @@ class AnimalController extends Controller
 
     public function index()
     {
-        // $this->authorize('viewAny', [Animales::class]);
+        
         $animales = Animales::where('visibilidad', '!=', 'removido')->paginate(15);
-
+        
         $data = AnimalResource::collection($animales);
-
+        $this->authorize('view', $data);
         $paginacion = [
             'current_page' => $animales->currentPage(),
             'last_page' => $animales->lastPage(),
@@ -78,9 +78,9 @@ class AnimalController extends Controller
     public function store(AnimalRequest $request)
     {
         try {
-            // $this->authorize('create', [Animales::class]);
+            
             $animal = Animales::create($request->validated());
-
+            $this->authorize('create', [Animales::class]);
             return $this->Respuesta(
                 new AnimalResource($animal),
                 'Animal creado correctamente',
@@ -122,7 +122,7 @@ class AnimalController extends Controller
             'visibilidad.in' => 'La visibilidad debe ser visible o invisible'
         ]);
         $animal = Animales::where('deleted_at', '=', null)->findOrFail($id);
-        // $this->authorize('update', $animal);
+        $this->authorize('update', $animal);
         if (!$animal) {
             return $this->Respuesta(null, 'Animal no encontrado', 404, 'not found');
         }
@@ -137,7 +137,7 @@ class AnimalController extends Controller
     {
         
         $animal = Animales::findOrFail($id);
-        // $this->authorize('delete', $animal);
+        $this->authorize('delete', $animal);
         $animal->delete();
         return response()->json(['message' => 'Animal eliminado correctamente'], 204);
     }
@@ -146,7 +146,7 @@ class AnimalController extends Controller
     {
         
         $animal = Animales::findOrFail($id);
-        // $this->authorize('update', $animal);
+        $this->authorize('update', $animal);
         $animal->visibilidad = $animal->visibilidad === 'visible' ? 'invisible' : 'visible';
         $animal->save();
         return response()->json($animal, 200);
