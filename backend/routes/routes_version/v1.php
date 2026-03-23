@@ -37,7 +37,7 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
 });
 
 // clientes
-Route::/*middleware('auth:sanctum')->*/prefix('user')->group(function(){
+Route::middleware('auth:sanctum')->prefix('user')->group(function(){
     Route::get('/index', [UserController::class, 'indexClientes']);
 });
 
@@ -51,7 +51,7 @@ Route::put('animales/cambiar-estado/{id}', [AnimalController::class, 'switchStat
 // -----------------------------------------------------------
 
 // manejo de animales
-Route::/*middleware('auth:sanctum')->*/prefix('animal')->group(function () {
+Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
     Route::get('/index', [AnimalController::class, 'index']);
     Route::Post('store', [AnimalController::class, 'store']);
     Route::Patch('/update/{id}', [AnimalController::class, 'update']);
