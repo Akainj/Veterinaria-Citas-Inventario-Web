@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('nombre');
             $table->string('telefono', 10);
-            $table->enum('estado', ['registrado', 'pendiente'/*, 'removido'*/])->default('pendiente');
+            $table->enum('estado', ['registrado', 'pendiente', 'removido'])->default('pendiente');
             $table->string('email',100)->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password')->nullable();
