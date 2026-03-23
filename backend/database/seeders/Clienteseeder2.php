@@ -16,8 +16,8 @@ class Clienteseeder2 extends Seeder
      */
     public function run(): void
     {
-        /*User::factory()->count(100)->create();
-        Cliente::factory()->count(100)->create();*/
+        User::factory()->count(100)->create();
+        Cliente::factory()->count(100)->create();
         Mascota::factory()->count(300)->create();
     }
 }
