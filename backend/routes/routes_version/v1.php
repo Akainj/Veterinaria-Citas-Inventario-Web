@@ -29,7 +29,7 @@ Route::patch('/setpassword',[AuthController::class,'SetContraseña']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
-   // Route::get('/index',[ProductoController::class,'index']);
+    Route::get('/index',[ProductoController::class,'index']);
     Route::post('/store',[ProductoController::class,'store']);
     Route::patch('/update/{id}',[ProductoController::class,'update']);
     Route::post('/search',[ProductoController::class,'search']);

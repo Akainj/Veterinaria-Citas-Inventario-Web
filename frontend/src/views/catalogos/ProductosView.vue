@@ -53,6 +53,21 @@ const guardarProducto = async (data: Record<string, any>) => {
         <div class="grid grid-cols-3 grid-rows-5 items-center justify-center px-6 py-2 w-11/12 h-14 my-2 mr-2 overflow-hidden bg-[#52301300] border-[#fcf7f200] text-[#523013] text-2xl font-extrabold rounded-md shrink-0">
             
             
+        <div class="flex items-center justify-center px-6 py-2 w-11/12 h-14 my-2 mr-2 overflow-hidden bg-[#52301300] border-[#fcf7f200] text-[#523013] text-2xl font-extrabold rounded-md shrink-0">
+
+           <div class="flex flex-row w-full justify-between text-2xl text-center px-4">
+                <span>#</span> 
+                <span>Nombre</span>
+                <span>Marca</span> 
+                <span>Stock</span> 
+                <span>PrecioCompra</span>
+                <span>PrecioVenta</span>
+                <span>Cantidad</span>
+            </div>
+
+            <div class="flex flex-1 px-5 h-full items-center">
+                
+            </div>
         </div>
     </div>
 </template>
