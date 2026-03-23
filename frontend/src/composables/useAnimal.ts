@@ -6,6 +6,13 @@ export function useAnimal() {
     const animales = ref<any>([]);
     const animalList = ref<any[]>([]);
     const loading = ref<boolean>(false);
+    const paginacion = ref<any>({
+        current_page: 1,
+        last_page: 1,
+        per_page: 15,
+        total: 0
+    });
+
     const { showToast, ToastStatus, showToastFromCode } = useToast();
 
     const getFullList = async () => {
@@ -30,7 +37,14 @@ export function useAnimal() {
                     customMessage: 'No tienes permiso para ver los animales'
                 });
             }
-            animales.value = data.value?.data ?? [];
+
+            animales.value = data.value?.data?.data ?? [];
+
+            paginacion.value = data.value?.data?.paginacion ?? { current_page: 1, last_page: 1 };
+
+            if(animales.value.length === 0 && paginacion.value.current_page > 1){
+                await obtenerAnimales(paginacion.value.current_page - 1);
+            }
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
@@ -41,13 +55,13 @@ export function useAnimal() {
         }
     }
 
-    const eliminarAnimal = async (id: number) => {
+    const eliminarAnimal = async (id: number, page: number = 1) => {
         try {
             const { response } = await animalService.delete(id);
             showToastFromCode(response.value?.status ?? 500, 'animal');
 
             if (response.value?.ok) {
-                await obtenerAnimales();
+                await obtenerAnimales(page);
             }
         } catch (e) {
             showToast({
@@ -57,7 +71,7 @@ export function useAnimal() {
         }
     }
 
-    const cambiarEstadoAnimal = async (id: number) => {
+    const cambiarEstadoAnimal = async (id: number, page: number = 1) => {
         try {
             const { response } = await animalService.cambiarEstado(id);
             if (response.value?.ok) {
@@ -66,7 +80,7 @@ export function useAnimal() {
                     itemName: 'animal'
                 });
 
-                await obtenerAnimales();
+                await obtenerAnimales(page);
             }else{
                 showToastFromCode(response.value?.status ?? 500, 'animal');
             }
@@ -80,12 +94,12 @@ export function useAnimal() {
         }
     }
 
-    const storeAnimal = async (data: any) => {
+    const storeAnimal = async (data: any, page: number = 1) => {
         try {
             const { response } = await animalService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'animal');
             if (response.value?.ok) {
-                await obtenerAnimales();
+                await obtenerAnimales(page);
             }
         } catch (e) {
             showToast({
@@ -95,14 +109,14 @@ export function useAnimal() {
         }
     }
 
-    const editarAnimal = async (id: number, data: any) => {
+    const editarAnimal = async (id: number, data: any, page: number = 1) => {
         try {
             const { response } = await animalService.update(id, data);
 
             showToastFromCode(response.value?.status ?? 500, 'animal');
 
             if (response.value?.ok) {
-                await obtenerAnimales();
+                await obtenerAnimales(page);
             }
         } catch (e) {
             showToast({
@@ -116,6 +130,7 @@ export function useAnimal() {
         animales,
         loading,
         animalList,
+        paginacion,
         obtenerAnimales,
         eliminarAnimal,
         cambiarEstadoAnimal,

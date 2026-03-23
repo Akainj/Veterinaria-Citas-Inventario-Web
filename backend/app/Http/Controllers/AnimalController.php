@@ -35,9 +35,26 @@ class AnimalController extends Controller
 
     public function index()
     {
-        $this->authorize('viewAny', [Animales::class]);
+        // $this->authorize('viewAny', [Animales::class]);
         $animales = Animales::where('visibilidad', '!=', 'removido')->paginate(15);
-        return $this->Respuesta(AnimalResource::collection($animales), '15 animales', 200, null);
+
+        $data = AnimalResource::collection($animales);
+
+        $paginacion = [
+            'current_page' => $animales->currentPage(),
+            'last_page' => $animales->lastPage(),
+            'per_page' => $animales->perPage(),
+            'total' => $animales->total()
+        ];
+
+        return $this->Respuesta(
+            [
+                'data' => $data,
+                'paginacion' => $paginacion
+            ],
+             '15 animales',
+              200
+              );
     }
 
     public function search(AnimalFilterRequest $request)
@@ -61,7 +78,7 @@ class AnimalController extends Controller
     public function store(AnimalRequest $request)
     {
         try {
-            $this->authorize('create', [Animales::class]);
+            // $this->authorize('create', [Animales::class]);
             $animal = Animales::create($request->validated());
 
             return $this->Respuesta(
@@ -105,7 +122,7 @@ class AnimalController extends Controller
             'visibilidad.in' => 'La visibilidad debe ser visible o invisible'
         ]);
         $animal = Animales::where('deleted_at', '=', null)->findOrFail($id);
-        $this->authorize('update', $animal);
+        // $this->authorize('update', $animal);
         if (!$animal) {
             return $this->Respuesta(null, 'Animal no encontrado', 404, 'not found');
         }
@@ -120,16 +137,16 @@ class AnimalController extends Controller
     {
         
         $animal = Animales::findOrFail($id);
-        $this->authorize('delete', $animal);
+        // $this->authorize('delete', $animal);
         $animal->delete();
-        return response()->json(['message' => 'Animal eliminado correctamente'], 200);
+        return response()->json(['message' => 'Animal eliminado correctamente'], 204);
     }
 
     public function switchState($id)
     {
         
         $animal = Animales::findOrFail($id);
-        $this->authorize('update', $animal);
+        // $this->authorize('update', $animal);
         $animal->visibilidad = $animal->visibilidad === 'visible' ? 'invisible' : 'visible';
         $animal->save();
         return response()->json($animal, 200);

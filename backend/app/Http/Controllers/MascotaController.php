@@ -14,7 +14,7 @@ use App\Models\Cliente;
 
 class MascotaController extends Controller
 {
-    use \App\Traits\ApiResponse;
+    use ApiResponse;
     /**
      * Display a listing of the resource.
      */
@@ -32,8 +32,8 @@ class MascotaController extends Controller
         return response()->json($mascotas, 200);
         */
 
-        $mascotas = Mascota::with(['raza.animal', 'cliente.user'])->get();
-        return $this->respuesta($mascotas, 'Todas las mascotas', 200);
+        $mascotas = Mascota::with(['raza.animal', 'cliente.user'])->paginate(15);
+        return $this->respuesta($mascotas, '15 mascotas', 200);
     }
 
     public function indexVisibles()
@@ -110,7 +110,9 @@ class MascotaController extends Controller
 
         $mascota = Mascota::findOrFail($id);
         $mascota->update($request->validated());
-        return $this->Respuesta($mascota->load(['raza.animal', 'cliente.user']));
+        return $this->Respuesta($mascota->load(['raza.animal', 'cliente.user']),
+         'Mascota actualizada correctamente',
+          200);
     }
 
     public function cambiarEstado(string $id)
@@ -146,4 +148,3 @@ class MascotaController extends Controller
         return $this->respuesta($mascota, 'Mascota eliminada corectamente', 204);
     }
 }
-
