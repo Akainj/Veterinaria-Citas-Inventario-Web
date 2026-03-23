@@ -1,60 +1,78 @@
-import { ref } from 'vue';
-import { ProductoService } from '@/services/ProductoService';
-import { useToast} from '@/composables/useToast';
+import { ProductoService } from "@/services/ProductoService";
+import { useToast } from './useToast';
+import { ref } from "vue";
 
-export function useProducto(){}
-        const productos = ref<any[]>([]);
-        const { showToast, ToastStatus, showToastFromCode } = useToast();
+export function useProducto() {
+    const productos = ref<any>([]);
+    const loading = ref<boolean>(false);
+    const { showToast, ToastStatus, showToastFromCode } = useToast();
 
-        const obtenerProductos = async () => {}
-
-
-public function index(Request $request){
-
-        $this->authorize('viewAny',Productos::class);
-        $productos = Productos::where('deleted_at','=',null)->paginate(15);
-        if($productos->isEmpty()){
-            return $this->Respuesta(null,'No se encontraron productos',404,null);
+    const obtenerProductos = async (page: number = 1) => {
+        try {
+            loading.value = true;
+            const { data } = await ProductoService.getProductos(page);
+            productos.value = data.value?.data ?? [];
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Error cargando los productos'
+            });
+        } finally {
+            loading.value = false;
         }
-        return $this->Respuesta(ProductoResource::collection($productos),'15 productos',200,null);
     }
 
-    public function search(ProductFilterRequest $request){
-        $this->authorize('viewAny',[Productos::class]);
-        $productos = Productos::Filter($request)->paginate(15);
-        if($productos->isEmpty()){
-            return $this->Respuesta(null,'No se encontraron productos con los criterios de búsqueda',404,null);
+    const storeProducto = async (data: any) => {
+        try {
+            const { response } = await ProductoService.store(data);
+            showToastFromCode(response.value?.status ?? 500, 'producto');
+            if (response.value?.ok) {
+                await obtenerProductos();
+            }
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Error creando producto'
+            });
         }
-        return $this->Respuesta(ProductoResource::collection($productos),'Productos encontrados',200,null);
     }
 
-    public function store(ProductoRequest $request){
-        $producto = Productos::where('marca',$request->marca)->where('nombre',$request->nombre)->first();
-        if($producto){
-            return $this->Respuesta(null,'error al crear el producto',409,'el producto con ese nombre y marca ya existen');
+    const editarProducto = async (id: number, data: any) => {
+        try {
+            const { response } = await ProductoService.update(id, data);
+            showToastFromCode(response.value?.status ?? 500, 'producto');
+            if (response.value?.ok) {
+                await obtenerProductos();
+            }
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Error actualizando producto'
+            });
         }
-
-        $this->authorize('create',[Productos::class]);
-        $producto = Productos::create($request->validated());
-        return $this->Respuesta(new ProductoResource($producto),'Producto creado correctamente',201,null);
-    }
-    public function delete($id){
-        $this->authorize('delete',[Productos::class]);
-        $producto = Productos::where('deleted_at','=',null)->find($id);
-         if(!$producto){
-            return $this->Respuesta(null,'Producto no encontrado',404,null);
-        }
-        $producto->delete();
-        return $this->Respuesta($producto,'Producto eliminado correctamente',200,null);
     }
 
-    public function update(ProductoRequest $request,$id){
-        $this->authorize('update',[Productos::class]);
-        $producto = Productos::where('deleted_at','=',null)->find($id);
-        if(!$producto){
-            return $this->Respuesta(null,'Producto no encontrado',404,null);
+    const eliminarProducto = async (id: number) => {
+        try {
+            const { response } = await ProductoService.delete(id);
+            showToastFromCode(response.value?.status ?? 500, 'producto');
+            if (response.value?.ok) {
+                await obtenerProductos();
+            }
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Error eliminando producto'
+            });
         }
-        $producto->update($request->validated());
-        return $this->Respuesta(new ProductoResource($producto),'Producto actualizado correctamente',200,null);
+    }
+
+    return {
+        productos,
+        loading,
+        obtenerProductos,
+        storeProducto,
+        editarProducto,
+        eliminarProducto
     }
 }
