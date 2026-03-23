@@ -79,6 +79,7 @@ Route::post('/search/{history?}',[CitaController::class,'search']);
 Route::get('/prefetching-cita',[CitaController::class,'CitaFetchingCreate']);
 Route::post('/clientes',[CitaController::class,'getClientes']);
 Route::get('/mascotas/{id}',[CitaController::class,'getMascotasCitas']);
+Route::get('/disponibilidad/{trabajador}/{fecha}',[CitaController::class,'getDisponibilidadHora']);
 });
 
 //-------------------------------------------------------

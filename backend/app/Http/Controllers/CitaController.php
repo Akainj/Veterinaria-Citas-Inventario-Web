@@ -80,7 +80,7 @@ class CitaController extends Controller
 
     public function getMascotasCitas($id){
         $citaservice = new CitaService();
-        $value = $citaservice->getMascotasCitas($$id);
+        $value = $citaservice->getMascotasCitas($id);
         return $this->Respuesta($value,'datos enviaddos',200,null);
     }
 
@@ -88,5 +88,11 @@ class CitaController extends Controller
         $citaservice = new CitaService();
         $value = $citaservice->getClientes($request->nombre);
         return $this->Respuesta($value,'datos enviaddos',200,null);
+    }
+
+    public function getDisponibilidadHora($id,$fecha){
+        $citaservice = new CitaService();
+        $value = $citaservice->getDisponibilidadHora($id,$fecha);
+        return $this->Respuesta($value,'datos enviados',200,null);
     }
 }

@@ -82,7 +82,7 @@ watch(payload,()=>{
         <CitaCard v-for="cita in response?.data?.data?.data" :key="cita.id" :cita="cita"/>
     </div>
 </div>
-    <AppointMentModalAdd v-if="showmodal" @cerrarModal="showmodal=false"/>
+    <AppointMentModalAdd v-if="showmodal" @cerrar="showmodal=false"/>
 </template>
 
 <style scoped>

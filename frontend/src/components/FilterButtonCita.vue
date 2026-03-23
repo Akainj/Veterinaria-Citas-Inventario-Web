@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import { ref,reactive,computed,watch } from 'vue';
+import { ref,reactive,computed,watch,onMounted,onUnmounted } from 'vue';
 import CitaInterface from '../interfaces/CitaInterface';
 const isOpen = ref(false);
 const props = defineProps<{
   user:any
 }>();
-
+const ownerRef = ref<HTMLElement|null>(null)
+onMounted(() => document.addEventListener('click', handleClickOutside))
+onUnmounted(() => document.removeEventListener('click', handleClickOutside))
+const handleClickOutside = (event: MouseEvent) => {
+  if (ownerRef.value && !ownerRef.value.contains(event.target as Node)) {
+    isOpen.value = false
+  }else{
+    console.log('falso')
+  }
+}
 const emit = defineEmits<{
     (e:'search',search:CitaInterface):void
 }>();
@@ -19,7 +28,6 @@ const trabajador = ref<string>('');
 const cliente = ref<string>('');
 const exclude_deleted = ref<boolean>(false);
 const tipo = ref<string>('');
-
 const search = computed<CitaInterface>(()=>({
   raza: raza.value,
   fecha: fecha.value,
@@ -57,7 +65,7 @@ console.log(props.user.getUser.rol);
 </script>
 
 <template>
-    <div class="dropdown-wrapper">
+    <div class="dropdown-wrapper" ref="ownerRef">
         <button class="btn-search" :class="{ open: isOpen }" @click="toggleDropdown">
             <svg class="icon-search" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="7"/>

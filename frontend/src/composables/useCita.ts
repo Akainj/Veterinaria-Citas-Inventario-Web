@@ -15,5 +15,12 @@ export function useCita(){
         console.log(payload);
         return Service.CitaService.getClientesCitas(payload);
     }
-    return {ObtenerCita,ObtenerPrefetchingCita,getMascotasCitas,getClientesCitas}
+    const getDisponibilidadHora = (id:number,fecha:string)=>{
+        return Service.CitaService.getDisponibilidadHora(id,fecha)
+    }
+
+    const citastore = (payload:any)=>{
+        return Service.CitaService.citastore(payload)
+    }
+    return {ObtenerCita,ObtenerPrefetchingCita,getMascotasCitas,getClientesCitas, getDisponibilidadHora, citastore}
 }

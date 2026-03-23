@@ -8,6 +8,9 @@ use Carbon\Carbon;
 use App\Models\TrabajadorHorario;
 use App\Exceptions\CitaException;
 use App\Models\Cliente;
+use App\Models\Horario;
+use App\Models\HorarioTrabajador;
+use App\Models\Trabajador;
 use App\Models\User;
 class CitaService{
     public function __construct()
@@ -239,19 +242,33 @@ class CitaService{
         //return $user->with('cliente')->get();
         if($user->hasRol('cliente')){
             $mascotas = Mascota::where('cliente_id','=',$user->cliente->id)->paginate(50);
+            $veterinarios = Trabajador::with('user')->get();
             return [
-                'mascotas'=>$mascotas->items()
+                'mascotas'=>$mascotas->items(),
+                'trabajador'=>$veterinarios
             ];
         }
         //return User::with('rol')->get();
-        if($user->hasRol('trabajador') || $user->hasRol('administrador')){
-            $user =User::With('cliente')->WhereHas('rol',function($query){
-                $query->where('nombre','cliente');
-            })->whereHas('cliente',function($query){
-                $query->WhereHas('mascotas');
-            })->paginate(50);
+        if($user->hasRol('trabajador')){
+            $user =User::with('cliente.mascotas')->whereHas('cliente',function($query){
+                $query->whereHas('mascotas',function($query){
+                    $query->where('visibilidad','visible');
+                });
+            })->orderby('nombre')->paginate(50);
             return [
                 'clientes'=>$user->items()
+            ];
+        }
+        if($user->hasRol('administrador')){
+             $user =User::with('cliente.mascotas')->whereHas('cliente',function($query){
+                $query->whereHas('mascotas',function($query){
+                    $query->where('visibilidad','visible');
+                });
+            })->orderby('nombre')->paginate(50);
+            $veterinario = Trabajador::with('user')->get();
+            return [
+                'clientes'=>$user->items(),
+                'trabajador'=>$veterinario
             ];
         }
         throw new CitaException('El usuario no tiene permisos para crear citas');
@@ -259,7 +276,9 @@ class CitaService{
 
     public function getMascotasCitas($id){
         return [
-            'mascotas'=>Mascota::where('cliente_id','=',$id)->get()
+            'mascotas'=>Mascota::whereHas('cliente.user',function($query) use ($id){
+                $query->where('id',$id);
+            })->get()
         ];
     }
 
@@ -267,7 +286,25 @@ class CitaService{
         return [
             'clientes'=>User::WhereHas('rol',function($query){
                 $query->where('nombre','cliente');
-            })->where('nombre','like','%'.$payload.'%')->get()
+            })->whereHas('cliente', function($query) {
+             $query->whereHas('mascotas'); 
+            })->where(function($query) use ($payload){
+                $query->where('nombre','like','%'.$payload.'%')
+                ->orWhere('telefono','like','%'.$payload.'%');
+            })->get()
         ];
+    }
+    
+    public function getDisponibilidadHora($id,string $fecha){
+       $horario =  HorarioTrabajador::with('horario')->whereNotIn('id',function($query) use ($fecha){
+         $query->select('horario_trabajador_id')->from('citas')->where('fecha',$fecha)
+         ->where(function($query){
+            $query->where('estado','en_proceso')->orWhere('estado','agendada');
+         });})
+         ->where('trabajador_id',$id)->get();
+         
+         return [
+            'horas'=>$horario
+         ];
     }
 }

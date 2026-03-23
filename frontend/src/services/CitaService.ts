@@ -11,6 +11,12 @@ const CitaService = {
     },
     getClientesCitas(payload:any){
         return fetchWithVerifying('cita/clientes').post({nombre:payload}).json();
+    },
+    getDisponibilidadHora(id:number,fecha:string){
+        return fetchWithVerifying('cita/disponibilidad/'+id+'/'+fecha).get().json();
+    },
+    citastore(payload:any){
+        return fetchWithVerifying('cita/store').post(payload).json();
     }
 }
 export default {CitaService}

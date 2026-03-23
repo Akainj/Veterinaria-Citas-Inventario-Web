@@ -20,7 +20,7 @@ console.log(props.cita);
                 </div>
                 <p class="subtitle">Motivo:</p>
                 <div class="sub-wrapper">
-                    <p class="text-info-card">{{cita.descripcion}}</p>
+                    <p class="text-info-card">{{cita.descripcion ?? 'no se especifico un motivo'}}</p>
                     <ButtonAccept v-if="cita.estado==='en_proceso'" :message="'Iniciar consulta'" :state="'En proceso'"/>
                     <ButtonAccept v-else-if="cita.estado==='agendada'" :message="'Aceptar'" :state="'Agendada'"/>
                     <ButtonAccept v-else-if="cita.estado==='realizada'" :message="'ver consulta'" :state="'Completada'"/>
