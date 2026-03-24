@@ -2,25 +2,33 @@
 import {useUserStore} from "@/stores/user";
 import {ref,watch,onMounted,onUnmounted,computed} from "vue";
 import {useCita} from "@/composables/useCita";
+import CalendarComponent from "@/components/CalendarComponent.vue";
 import vSelect from "vue-select";
+import { createPopper } from '@popperjs/core'
 import 'vue-select/dist/vue-select.css'; 
+/*
 onMounted(() => document.addEventListener('click', handleClickOutside))
 onUnmounted(() => document.removeEventListener('click', handleClickOutside))
-const  clienteSeleccionado = ref<any>('');
+*/
 const emit = defineEmits<{
     (e:'cerrar'):void
 }>()
-watch(clienteSeleccionado,(nuevoValor)=>{
-    console.log(nuevoValor);
-    if(nuevoValor){}
-})
-
-const ownerRef = ref<HTMLElement|null>(null)
 const pinia = useUserStore();
-const awa = ref<string>('');
-const owner = ref<string>('');
+const  clienteSeleccionado = ref<any>('');
+
+function withPopper(dropdownList, component, { width }) {
+    dropdownList.style.width = width
+    const popper = createPopper(component.$refs.toggle, dropdownList, {
+        placement: 'top',  // o 'bottom', 'auto'
+        modifiers: [
+            { name: 'offset', options: { offset: [0, -1] } }
+        ]
+    })
+    return () => popper.destroy()
+}
+
 const showOwner = ref<boolean>(false);
-const {data}= useCita().ObtenerPrefetchingCita();
+const {data:prefetching}= useCita().ObtenerPrefetchingCita();
 const clientes = ref<any>(null);
 const mascota = ref<any>(null);
 const trabajador = ref<any>(null);
@@ -28,104 +36,107 @@ const trabajador = ref<any>(null);
 const trabajadorselected = ref<any>(null);
 const veterinario = ref<any>(null);
 const Hora = ref<any>(null);
+/*
 const handleClickOutside = (event: MouseEvent) => {
   if (ownerRef.value && !ownerRef.value.contains(event.target as Node)) {
     showOwner.value = false
   }
 }
+*/
 const mascotaselected = ref<any>(null);
-watch(mascotaselected,()=>{
-    console.log('selecionada la amscota');
-    console.log(mascotaselected.value)
-})
 /*disabled */
-
-
+/*search */
+const ClienteSearch = ref<string>('');
+const loadingClientes = ref<boolean>(true);
+const loadingMascotas = ref<boolean>(false);
+const loadingTrabajadores = ref<boolean>(true);
+const loadingHoras = ref<boolean>(false);
+const shouldBounce = ref<boolean>(false);
+/*permanentes*/
+const permanente = ref<any>(null);
+const timmmer = ref<number|null>(null);
+const horaselected = ref<any>(null);
 const mascotaDisabled = ref<boolean>(pinia.getUser.rol != 'cliente');
 const veterinarioDisabled = ref<boolean>(true);
 const horaDisabled = ref<boolean>(true);
 const mascotafetch = ref<any>(null);
 const tipocita = ref<string>('');
 const fechaCita = ref<string>('');
-watch(fechaCita,(nuevovalor)=>{
-    console.log(nuevovalor);
-})
-watch(tipocita,(nuevovalor)=>{
-    console.log(nuevovalor)
+const CitaInterface = computed<any>(()=>({
+    fecha:fechaCita.value,
+    tipo:tipocita.value,
+    horario_trabajador_id:horaselected.value?.id,
+    mascota_id:mascotaselected.value?.id
+}));
+
+if(pinia.getUser.rol=='cliente'){
+    loadingMascotas.value = true;
+}
+
+watch(prefetching, (nuevoValor) => {
+  if (nuevoValor.data.clientes) {
+    clientes.value = nuevoValor.data.clientes;
+    loadingClientes.value = false
+    console.log(nuevoValor.data.clientes)
+    permanente.value = nuevoValor.data.clientes;
+  }
+  if (nuevoValor.data.mascotas) {
+    mascota.value = nuevoValor
+    loadingMascotas.value = false
+  }
+  if(nuevoValor.data.trabajadores){
+    console.log('entro al trabajador')
+    trabajador.value = nuevoValor.data.trabajadores
+    console.log(trabajador.value)
+    loadingTrabajadores.value = false;
+  }
+  if(nuevoValor.data.trabajador){
+    trabajadorselected.value = nuevoValor.data.trabajador;
+    console.log(trabajadorselected.value)
+  }
 })
 
 watch([fechaCita,trabajadorselected],([fecha,trabajador])=>{
     Hora.value =null;
+    horaDisabled.value = true;
     if(fecha && trabajador){
-         console.log('trabajador:'+ trabajador.id)
-           const {data,loading} = useCita().getDisponibilidadHora(trabajador.id,fecha);
-           watch(data,(nuevadata)=>{
+            loadingHoras.value = true
+            const {data,loading} = useCita().getDisponibilidadHora(trabajador.id,fecha);
+            watch(data,(nuevadata)=>{
+                horaDisabled.value =false;
+                loadingHoras.value = false;
                 Hora.value = nuevadata.data.horas
            })
     }
 })
 
-/*search */
-const ClienteSearch = ref<string>('');
-/*permanentes*/
-const permanente = ref<any>(null);
+watch(clienteSeleccionado,(nuevoValor)=>{
+    console.log(nuevoValor);
+    if(nuevoValor){}
+})
 
 watch(clienteSeleccionado, (nuevoValor) => {
     mascotaselected.value = null;
+    loadingMascotas.value=true;
     if(nuevoValor){
         mascotaDisabled.value=false;
         const {data,loading } = useCita().getMascotasCitas(nuevoValor.id)
         mascota.value = data
         watch(data,(result)=>{
             mascota.value = result;
+            loadingMascotas.value=false;
             console.log(mascota.value.mascotas)
         })
     }else{
+        loadingMascotas.value=false;
         mascotaDisabled.value=true;
     }
 })
-/*
-watch(mascotafetch,(nuevovalor)=>{
-    console.log('entro');
-    console.log(nuevovalor.data)
-},{deep:true})
 
-watch(()=>mascotafetch.value?.data,(data)=>{
-    console.log(data);
-})
-*/
 /*loaders */
 
-const loadingClientes = ref<boolean>(false);
-watch(data, (nuevoValor) => {
-  if (nuevoValor.data.clientes) {
-    clientes.value = nuevoValor.data.clientes;
-    console.log('inicializaod de cliente')
-    console.log(nuevoValor.data.clientes)
-    permanente.value = nuevoValor.data.clientes;
-  }
-  if (nuevoValor.data.mascotas) {
-    mascota.value = nuevoValor
-  }
-  if(nuevoValor.data.trabajador){
-    console.log('entro al trabajador')
-    trabajador.value = nuevoValor.data.trabajador
-    console.log(trabajador.value)
-  }
-})
 
-const props = defineProps<{
-    message:string,
-    state?:string
-}>();
 
-const shouldBounce = ref<boolean>(false);
-watch(shouldBounce, () => {
-    if(shouldBounce.value){
-    }
-})
-watch()
-const timmmer = ref<number|null>(null);
 function timmer(){
     shouldBounce.value = false
     clearTimeout(timmer.value);
@@ -134,11 +145,6 @@ function timmer(){
     }, 2000);
 }
 
-
-const mostrarNombre = (cliente:any)=>{
-    console.log(cliente.cliente.id); showOwner.value=false
-    owner.value = cliente.nombre
-};
 function buscarClientes(value:string){
     console.log(permanente.value)
     shouldBounce.value = false
@@ -165,14 +171,6 @@ function filtros(option:any,label:string,search:string){
     label.toLowerCase().includes(query) || option.telefono?.toString().includes(query) 
     )
 }
-const horaselected = ref<any>(null);
-const CitaInterface = computed<any>(()=>({
-    fecha:fechaCita.value,
-    tipo:tipocita.value,
-    horario_trabajador_id:horaselected.value.id,
-    mascota_id:mascotaselected.value.id
-}));
-
 
 function enviarDatos(){
    const {data}= useCita().citastore(CitaInterface.value);
@@ -185,7 +183,7 @@ function enviarDatos(){
     <div class="modal">
         <div class="wrapper-modal">
             <form @submit.prevent>
-                <div v-if="pinia.getUser.rol != 'cliente'" ref="ownerRef"  >
+                <div v-if="pinia.getUser.rol != 'cliente'">
                     <p>Dueño</p>
                         <v-select
                             :options="clientes??[]"
@@ -196,8 +194,9 @@ function enviarDatos(){
                             :filterBy="filtros"
                             placeholder="seleccione un dueño..."
                             :clearSearchOnBlur="()=>false"
-                            :loading="loadingClientes"><template #no-options>0 resultados</template>
-                           <template #option="option">
+                            :loading="loadingClientes">
+                            <template #no-options>0 resultados</template>
+                            <template #option="option">
                                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                                     <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px;">
                                         {{ option.nombre }}
@@ -221,7 +220,11 @@ function enviarDatos(){
                             v-model="mascotaselected"
                             @search="buscarClientes"
                             placeholder="seleccione una mascota..."
-                            :disabled="mascotaDisabled"/>
+                            :searchable="false"
+                            :loading="loadingMascotas"
+                            :disabled="mascotaDisabled">
+                            <template #no-options>0 resultados</template>
+                    </v-select>
                 </div>
                 <div>
                     <p>Tipo de cita</p>
@@ -229,20 +232,24 @@ function enviarDatos(){
                             :options="[`medico`,`estetico`,'mixto']"
                             label="tipo"
                             v-model="tipocita"
-                            placeholder="seleccione una mascota..."
+                            :searchable="false"
+                            placeholder="seleccione un tipo de cita."
                             :disabled="mascotaDisabled"/>
                 </div>
                 <div>
                     <p>calendario</p>
+                    <CalendarComponent :allow-future="true" />
                     <input type="date" name="" value="" v-model="fechaCita">
                 </div>
                 <div v-if="pinia.getUser.rol != 'trabajador'">
                     <p>Trabajador</p>
                     <v-select
                             :options="trabajador??[]"
+                            :searchable="false"
+                            :loading="loadingTrabajadores"
                             :getOptionLabel="(option)=>option.user?.nombre"
                             v-model="trabajadorselected"
-                            placeholder="seleccione una mascota..."
+                            placeholder="seleccione un trabajador"
                         />
                 </div>
                 <div >
@@ -251,8 +258,16 @@ function enviarDatos(){
                         :options="Hora??[]"
                         :getOptionLabel="(option)=>option.horario?.inicio_hora"
                         v-model="horaselected"
-                        placeholder="seleccione una hora..."
-                    />
+                        :loading="loadingHoras"
+                        :searchable="false"
+                        :disabled="horaDisabled"
+                         :calculate-position=" withPopper"
+                         append-to-body
+                        placeholder="seleccione una hora...">
+                        <<template #no-options>
+                            0 resultados
+                        </template>
+                    </v-select>
                 </div>
                 <div>
                     <button type="submit" @click="enviarDatos">Enviar</button>

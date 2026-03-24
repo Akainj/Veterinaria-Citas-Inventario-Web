@@ -245,18 +245,19 @@ class CitaService{
             $veterinarios = Trabajador::with('user')->get();
             return [
                 'mascotas'=>$mascotas->items(),
-                'trabajador'=>$veterinarios
+                'trabajadores'=>$veterinarios
             ];
         }
         //return User::with('rol')->get();
         if($user->hasRol('trabajador')){
-            $user =User::with('cliente.mascotas')->whereHas('cliente',function($query){
+            $clientes =User::with('cliente.mascotas')->whereHas('cliente',function($query){
                 $query->whereHas('mascotas',function($query){
                     $query->where('visibilidad','visible');
                 });
             })->orderby('nombre')->paginate(50);
             return [
-                'clientes'=>$user->items()
+                'clientes'=>$clientes->items(),
+                'trabajador'=>Trabajador::where('user_id',$user->id)->first()
             ];
         }
         if($user->hasRol('administrador')){
@@ -268,7 +269,7 @@ class CitaService{
             $veterinario = Trabajador::with('user')->get();
             return [
                 'clientes'=>$user->items(),
-                'trabajador'=>$veterinario
+                'trabajadores'=>$veterinario
             ];
         }
         throw new CitaException('El usuario no tiene permisos para crear citas');
