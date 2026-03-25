@@ -13,7 +13,7 @@ class CitaSeeder extends Seeder
      */
     public function run(): void
     {
-        Cita::create([
+        Cita::firstOrCreate([
             'fecha'=>'2026-02-20',
             'mascota_id'=>1,
             'estado'=>'agendada',
@@ -22,7 +22,7 @@ class CitaSeeder extends Seeder
             'horario_trabajador_id'=>1
         ]);
 
-        Cita::create([
+        Cita::firstOrCreate([
             'fecha'=>'2026-02-21',
             'mascota_id'=>2,
             'estado'=>'en_proceso',
@@ -31,7 +31,7 @@ class CitaSeeder extends Seeder
             'horario_trabajador_id'=>5
         ]);
 
-        Cita::create([
+        Cita::firstOrCreate([
             'fecha'=>'2026-02-22',
             'mascota_id'=>1,
             'estado'=>'realizada',
@@ -40,7 +40,7 @@ class CitaSeeder extends Seeder
             'horario_trabajador_id'=>10
         ]);
 
-        Cita::create([
+        Cita::firstOrCreate([
             'fecha'=>'2026-02-23',
             'mascota_id'=>2,
             'estado'=>'cancelada',
@@ -49,7 +49,7 @@ class CitaSeeder extends Seeder
             'horario_trabajador_id'=>15
         ]);
 
-        Cita::create([
+        Cita::firstOrCreate([
             'fecha'=>'2026-02-24',
             'mascota_id'=>1,
             'estado'=>'agendada',

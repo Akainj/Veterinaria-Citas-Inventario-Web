@@ -67,7 +67,10 @@ class ProductosSeeder extends Seeder
         ];
 
         foreach ($productos as $producto) {
-            Productos::create($producto);
+            Productos::firstOrCreate(
+                ['nombre' => $producto['nombre']],
+                $producto
+            );
         }
     }
 }
