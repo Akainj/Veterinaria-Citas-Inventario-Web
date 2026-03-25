@@ -15,7 +15,8 @@ class AnimalController extends Controller
 {
     use ApiResponse, AuthorizesRequests;
 
-    public function fullList(){
+    public function fullList()
+    {
         try {
             $animales = Animales::where('visibilidad', 'visible')->get();
             return $this->respuesta(
@@ -23,7 +24,7 @@ class AnimalController extends Controller
                 'Animales obtenidos correctamente',
                 200
             );
-        }catch(Exception $e){
+        } catch (Exception $e) {
             return $this->respuesta(
                 null,
                 'Ocurrio un problema obteniendo los animales',
@@ -35,11 +36,11 @@ class AnimalController extends Controller
 
     public function index()
     {
-        
+
         $animales = Animales::where('visibilidad', '!=', 'removido')->paginate(15);
-        
-$data = AnimalResource::collection($animales);
-        // TEMP BYPASS: $this->authorize('viewAny', Animales::class);
+
+        $data = AnimalResource::collection($animales);
+        $this->authorize('viewAny', Animales::class);
         $paginacion = [
             'current_page' => $animales->currentPage(),
             'last_page' => $animales->lastPage(),
@@ -52,9 +53,9 @@ $data = AnimalResource::collection($animales);
                 'data' => $data,
                 'paginacion' => $paginacion
             ],
-             '15 animales',
-              200
-              );
+            '15 animales',
+            200
+        );
     }
 
     public function search(AnimalFilterRequest $request)
@@ -78,9 +79,9 @@ $data = AnimalResource::collection($animales);
     public function store(AnimalRequest $request)
     {
         try {
-            
-$animal = Animales::create($request->validated());
-            // TEMP BYPASS: $this->authorize('create', [Animales::class]);
+
+            $animal = Animales::create($request->validated());
+            $this->authorize('create', [Animales::class]);
             return $this->Respuesta(
                 new AnimalResource($animal),
                 'Animal creado correctamente',
@@ -114,15 +115,15 @@ $animal = Animales::create($request->validated());
     {
 
 
-        
+
         $request->validate([
             'visibilidad' => ['required', 'in:visible,invisible']
         ], [
             'visibilidad.required' => 'La visibilidad es requerida',
             'visibilidad.in' => 'La visibilidad debe ser visible o invisible'
         ]);
-$animal = Animales::where('deleted_at', '=', null)->findOrFail($id);
-        // TEMP BYPASS: $this->authorize('update', $animal);
+        $animal = Animales::where('deleted_at', '=', null)->findOrFail($id);
+        $this->authorize('update', $animal);
         if (!$animal) {
             return $this->Respuesta(null, 'Animal no encontrado', 404, 'not found');
         }
@@ -135,18 +136,18 @@ $animal = Animales::where('deleted_at', '=', null)->findOrFail($id);
 
     public function delete($id)
     {
-        
-$animal = Animales::findOrFail($id);
-        // TEMP BYPASS: $this->authorize('delete', $animal);
+
+        $animal = Animales::findOrFail($id);
+        $this->authorize('delete', $animal);
         $animal->delete();
         return response()->json(['message' => 'Animal eliminado correctamente'], 204);
     }
 
     public function switchState($id)
     {
-        
-$animal = Animales::findOrFail($id);
-        // TEMP BYPASS: $this->authorize('update', $animal);
+
+        $animal = Animales::findOrFail($id);
+        $this->authorize('update', $animal);
         $animal->visibilidad = $animal->visibilidad === 'visible' ? 'invisible' : 'visible';
         $animal->save();
         return response()->json($animal, 200);
