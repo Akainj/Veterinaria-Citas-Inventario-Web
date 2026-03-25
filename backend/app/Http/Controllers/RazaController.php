@@ -42,6 +42,11 @@ class RazaController extends Controller
     public function index(Request $request)
     {
         try {
+            return $this->respuesta(
+                'llego aqui',
+                'hola',
+                200
+            );
 
             $this->authorize('viewAny', Raza::class);
 
