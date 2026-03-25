@@ -16,9 +16,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 class RazaController extends Controller
 {
     use ApiResponse, AuthorizesRequests;
-    protected $policies = [
-        Raza::class => RazaPolicy::class,
-    ];
+
 
     public function fullList()
     {
