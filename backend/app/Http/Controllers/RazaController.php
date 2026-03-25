@@ -44,6 +44,13 @@ class RazaController extends Controller
         try {
 
             $this->authorize('viewAny', Raza::class);
+
+            return $this->respuesta(
+                'llego aqui',
+                'hola',
+                200
+            );
+
             $query = Raza::with('animal')
                 ->whereIn('visibilidad', ['visible', 'invisible']);
 
