@@ -43,7 +43,7 @@ class RazaController extends Controller
     {
         try {
             return $this->respuesta(
-                $request->user(),
+                $request->user()->toArray(),
                 'hola',
                 200
             );
