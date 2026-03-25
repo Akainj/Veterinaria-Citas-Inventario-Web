@@ -13,78 +13,66 @@ class RazaSeeder extends Seeder
     public function run(): void
     {
         // PERROS (animal_id: 1)
-        Raza::create([
-            'nombre' => 'Labrador Retriever',
-            'animal_id' => 1,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'Labrador Retriever', 'animal_id' => 1],
+            ['visibilidad' => 'visible']
+        );
         
-        Raza::create([
-            'nombre' => 'Bulldog',
-            'animal_id' => 1,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'Bulldog', 'animal_id' => 1],
+            ['visibilidad' => 'visible']
+        );
 
-        Raza::create([
-            'nombre' => 'Golden Retriever',
-            'animal_id' => 1,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'Golden Retriever', 'animal_id' => 1],
+            ['visibilidad' => 'visible']
+        );
 
-        Raza::create([
-            'nombre' => 'Pastor Alemán',
-            'animal_id' => 1,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'Pastor Alemán', 'animal_id' => 1],
+            ['visibilidad' => 'visible']
+        );
 
-        Raza::create([
-            'nombre' => 'Poodle',
-            'animal_id' => 1,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'Poodle', 'animal_id' => 1],
+            ['visibilidad' => 'visible']
+        );
 
-        Raza::create([
-            'nombre' => 'Beagle',
-            'animal_id' => 1,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'Beagle', 'animal_id' => 1],
+            ['visibilidad' => 'visible']
+        );
 
-        Raza::create([
-            'nombre' => 'Chihuahua',
-            'animal_id' => 1,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'Chihuahua', 'animal_id' => 1],
+            ['visibilidad' => 'visible']
+        );
         
         // GATOS (animal_id: 2)
-        Raza::create([
-            'nombre' => 'Persa',
-            'animal_id' => 2,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'Persa', 'animal_id' => 2],
+            ['visibilidad' => 'visible']
+        );
 
-        Raza::create([
-            'nombre' => 'Siamés',
-            'animal_id' => 2,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'Siamés', 'animal_id' => 2],
+            ['visibilidad' => 'visible']
+        );
 
-        Raza::create([
-            'nombre' => 'Maine Coon',
-            'animal_id' => 2,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'Maine Coon', 'animal_id' => 2],
+            ['visibilidad' => 'visible']
+        );
 
-        Raza::create([
-            'nombre' => 'British Shorthair',
-            'animal_id' => 2,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'British Shorthair', 'animal_id' => 2],
+            ['visibilidad' => 'visible']
+        );
 
-        Raza::create([
-            'nombre' => 'Ragdoll',
-            'animal_id' => 2,
-            'visibilidad' => 'visible'
-        ]);
+        Raza::firstOrCreate(
+            ['nombre' => 'Ragdoll', 'animal_id' => 2],
+            ['visibilidad' => 'visible']
+        );
 
         // CONEJOS (animal_id: 6)
         Raza::create([
