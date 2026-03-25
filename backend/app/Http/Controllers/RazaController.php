@@ -11,10 +11,11 @@ use App\Http\Resources\RazaResource;
 use Exception;
 use App\Policies\RazaPolicy;
 use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class RazaController extends Controller
 {
-    use ApiResponse;
+    use ApiResponse, AuthorizesRequests;
 
     public function fullList()
     {
