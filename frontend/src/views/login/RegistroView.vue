@@ -2,17 +2,16 @@
 
 
 import RegistroCliente from '@/components/modals/RegistroCliente.vue'; 
-import MessageModal from '@/components/modals/MessageModal.vue';
+
 import RegisterModal from '@/components/RegisterModal.vue';
-import router from '@/router';
+// import router from '@/router';
 import {ref} from 'vue';
 
 const showmodal = ref(false);
-
-function GoLogin(){
+/*
+const GoLogin = () => {
   router.push({name:'login'});
-  console.log('GoLogin');
-}
+}*/
 </script>
 
 <template>

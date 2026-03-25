@@ -8,6 +8,13 @@ export function useRaza() {
     const razas = ref<any[]>([]);
     const loading = ref<boolean>(false);
     const razaList = ref<any[]>([]);
+    const paginacion = ref<any>({
+        current_page: 1,
+        last_page: 1,
+        per_page: 15,
+        total: 0
+    });
+
     const {
         animalList,
         getFullList
@@ -36,7 +43,19 @@ export function useRaza() {
         try {
             loading.value = true;
             const { data } = await razaService.getRazas(page);
-            razas.value = data.value?.data ?? [];
+            if (data.value?.status === 403) {
+                showToast({
+                    status: ToastStatus.ERROR,
+                    customMessage: 'No tienes permiso para ver las razas'
+                });
+            }   
+            razas.value = data.value?.data?.data ?? [];
+
+            paginacion.value = data.value?.data?.paginacion ?? { current_page: 1, last_page: 1 };
+
+            if (razas.value.length === 0 && paginacion.value.current_page > 1) {
+                await obtenerRazas(paginacion.value.current_page - 1);
+            }
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
@@ -47,12 +66,12 @@ export function useRaza() {
         }
     }
 
-    const guardarRaza = async (data: Record<string, any>) => {
+    const guardarRaza = async (data: Record<string, any>, page: number = 1) => {
         try {
             loading.value = true;
             const { response } = await razaService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'raza');
-            await obtenerRazas();
+            await obtenerRazas(page);
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
@@ -63,13 +82,13 @@ export function useRaza() {
         }
     }
 
-    const editarRaza = async (id: number, data: Record<string, any>) => {
+    const editarRaza = async (id: number, data: Record<string, any>, page: number = 1) => {
         try {
             loading.value = true;
             const { response } = await razaService.update(id, data);
             showToastFromCode(response.value?.status ?? 500, 'raza');
-            if(response.value?.ok) {
-                await obtenerRazas();
+            if (response.value?.ok) {
+                await obtenerRazas(page);
             }
         } catch (e) {
             showToast({
@@ -81,7 +100,7 @@ export function useRaza() {
         }
     }
 
-    const alternarVisibilidad = async (id: number) => {
+    const alternarVisibilidad = async (id: number, page: number = 1) => {
         try {
             loading.value = true;
             const { response } = await razaService.cambiarEstado(id);
@@ -91,7 +110,7 @@ export function useRaza() {
                     itemName: 'raza'
                 });
 
-                await obtenerRazas();
+                await obtenerRazas(page);
             } else {
                 showToastFromCode(response.value?.status ?? 500, 'raza');
             }
@@ -105,12 +124,12 @@ export function useRaza() {
         }
     }
 
-    const eliminarRaza = async (id: number) => {
+    const eliminarRaza = async (id: number, page: number = 1) => {
         try {
             loading.value = true;
             const { response } = await razaService.delete(id);
             showToastFromCode(response.value?.status ?? 500, 'raza');
-            await obtenerRazas();
+            await obtenerRazas(page);
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
@@ -126,6 +145,7 @@ export function useRaza() {
         loading,
         animalList,
         razaList,
+        paginacion,
         obtenerRazas,
         guardarRaza,
         editarRaza,

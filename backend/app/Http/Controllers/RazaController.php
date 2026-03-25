@@ -67,8 +67,19 @@ class RazaController extends Controller
             }
 
             $razas = $query->paginate(15)->withQueryString();
+            
+            $data = RazaResource::collection($razas);
+            $paginacion = [
+                'current_page' => $razas->currentPage(),
+                'last_page' => $razas->lastPage(),
+                'per_page' => $razas->perPage(),
+                'total' => $razas->total()
+            ];
             return $this->respuesta(
-                RazaResource::collection($razas),
+                [
+                    'data' => $data,
+                    'paginacion' => $paginacion
+                ],
                 'Razas obtenidas correctamente',
                 200
             );
@@ -195,7 +206,7 @@ class RazaController extends Controller
             return $this->Respuesta(
                 new RazaResource($raza),
                 "Raza eliminada correctamente",
-                200
+                204
             );
         } catch (Exception $e) {
             return $this->Respuesta(

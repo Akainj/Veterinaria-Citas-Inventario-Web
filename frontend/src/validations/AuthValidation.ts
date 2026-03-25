@@ -1,7 +1,7 @@
 import rules, { validate } from '@/validations/rules';
-import {User} from '@/data/RegistroCliente';
-import { CampoForm } from '@/interfaces/CamposForm';
-import {reactive} from 'vue';
+
+
+
 export function loginValidator(){
 
 }
