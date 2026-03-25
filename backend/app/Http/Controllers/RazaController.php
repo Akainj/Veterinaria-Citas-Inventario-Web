@@ -69,7 +69,7 @@ class RazaController extends Controller
 
             $razas = $query->paginate(15)->withQueryString();
 
-            $data = RazaResource::collection($razas);
+            // $data = RazaResource::collection($razas);
             $paginacion = [
                 'current_page' => $razas->currentPage(),
                 'last_page' => $razas->lastPage(),
@@ -78,7 +78,7 @@ class RazaController extends Controller
             ];
             return $this->respuesta(
                 [
-                    'data' => $data,
+                    'data' => $razas,
                     'paginacion' => $paginacion
                 ],
                 'Razas obtenidas correctamente',
