@@ -16,6 +16,9 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 class RazaController extends Controller
 {
     use ApiResponse, AuthorizesRequests;
+    protected $policies = [
+        Raza::class => RazaPolicy::class,
+    ];
 
     public function fullList()
     {
@@ -172,7 +175,7 @@ class RazaController extends Controller
                 200
             );
         } catch (QueryException $e) {
-            
+
             if ($e->getCode() === '23000') {
                 return $this->Respuesta(
                     null,
