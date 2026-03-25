@@ -62,11 +62,15 @@ const horaDisabled = ref<boolean>(true);
 const mascotafetch = ref<any>(null);
 const tipocita = ref<string>('');
 const fechaCita = ref<string>('');
+const abortable = ref<()=>void>(null);
+
+const descripcion = ref<string>('');
 const CitaInterface = computed<any>(()=>({
     fecha:fechaCita.value,
     tipo:tipocita.value,
     horario_trabajador_id:horaselected.value?.id,
-    mascota_id:mascotaselected.value?.id
+    mascota_id:mascotaselected.value?.id,
+    descripcion:descripcion.value
 }));
 
 if(pinia.getUser.rol=='cliente'){
@@ -98,10 +102,13 @@ watch(prefetching, (nuevoValor) => {
 
 watch([fechaCita,trabajadorselected],([fecha,trabajador])=>{
     Hora.value =null;
+        abortable.value?.();
+    horaselected.value = null;
     horaDisabled.value = true;
     if(fecha && trabajador){
             loadingHoras.value = true
-            const {data,loading} = useCita().getDisponibilidadHora(trabajador.id,fecha);
+            const {data,loading,abort} = useCita().getDisponibilidadHora(trabajador.id,fecha);
+            abortable.value = abort
             watch(data,(nuevadata)=>{
                 horaDisabled.value =false;
                 loadingHoras.value = false;
@@ -121,6 +128,7 @@ watch(clienteSeleccionado, (nuevoValor) => {
     if(nuevoValor){
         mascotaDisabled.value=false;
         const {data,loading } = useCita().getMascotasCitas(nuevoValor.id)
+       // abort.value = abort;
         mascota.value = data
         watch(data,(result)=>{
             mascota.value = result;
@@ -238,8 +246,8 @@ function enviarDatos(){
                 </div>
                 <div>
                     <p>calendario</p>
-                    <CalendarComponent :allow-future="true" />
-                    <input type="date" name="" value="" v-model="fechaCita">
+                    <CalendarComponent :allow-future="true" :isForAppointment="true" v-model:modelValue="fechaCita"   />
+                   <!-- <input type="date" name="" value="" v-model="fechaCita">-->
                 </div>
                 <div v-if="pinia.getUser.rol != 'trabajador'">
                     <p>Trabajador</p>
@@ -268,6 +276,10 @@ function enviarDatos(){
                             0 resultados
                         </template>
                     </v-select>
+                </div>
+                <div>
+                    <p>descripcion</p>
+                    <textarea rows="2" cols="60" v-model="descripcion"></textarea>
                 </div>
                 <div>
                     <button type="submit" @click="enviarDatos">Enviar</button>
@@ -354,6 +366,7 @@ margin-top:4px;
         backdrop-filter: blur(1px);
     }
     .wrapper-modal{
+        overflow-y:auto;
         position: absolute;
         top: 50%;
         left: 50%;

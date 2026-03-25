@@ -11,6 +11,9 @@ import  {useCita} from '@/composables/useCita';
 import {useUserStore} from '@/stores/user';
 import {CitaInterface} from '@/interfaces/CitaForm';
 import AppointMentModalAdd from '@/components/modals/AppointMentModalAdd.vue';
+import EditModalAppointment from '@/components/modals/EditModalAppointment.vue';
+
+const showModalEdit = ref<boolean>(false);
 const state = ref<string>('Agendadas');
 const estado = ref<string>('agendada');
 const response = ref<any>(null);
@@ -53,11 +56,17 @@ watch(payload,()=>{
     response.value =  useCita().ObtenerCita(payload)
 });
 
+function editModal(cita){
+    console.log(cita);
+    selectedCita.value = cita;
+    showModalEdit.value =true;
+}
 
-
+const selectedCita = ref<any>(null);
 </script>
 
 <template>
+<EditModalAppointment v-if="showModalEdit" :cita="selectedCita" @cerrar="showModalEdit=false"/>
 <div class="flex flex-col h-full">
     <div class="sticky top-0 z-40 bg-[#eddcce] pt-3.5">
         <h1 class="w-full z-50 bg-[#523013] rounded-md px-5 py-3.5 flex justify-start items-center text-[#fcf7f2] text-3xl font-extrabold border-2 border-[#523013]">
@@ -79,7 +88,7 @@ watch(payload,()=>{
     </div>
     <div class="cita-card-wrapper">
        <!-- <MiComponeteCita v-if="response.isLoading"/>-->
-        <CitaCard v-for="cita in response?.data?.data?.data" :key="cita.id" :cita="cita"/>
+        <CitaCard v-for="cita in response?.data?.data?.data" :key="cita.id" :cita="cita" @editModal="editModal($event)"/>
     </div>
 </div>
     <AppointMentModalAdd v-if="showmodal" @cerrar="showmodal=false"/>

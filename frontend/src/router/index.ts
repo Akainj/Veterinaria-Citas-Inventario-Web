@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import DashboardView from '@/views/DashboardView.vue'
+import MainView from '@/views/perfil/MainView.vue'
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -36,13 +38,13 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/dashboard',
     name: 'dashboard',
-    component: () => import('../views/DashboardView.vue'), 
+    component:DashboardView, 
     children: [
       // Perfil
       {
       path: '/main',
       name: 'main',
-      component: () => import('../views/perfil/MainView.vue'),
+      component: MainView,
       },
       {
       path: '/perfil',

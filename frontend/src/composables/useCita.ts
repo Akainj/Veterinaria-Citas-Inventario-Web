@@ -22,5 +22,17 @@ export function useCita(){
     const citastore = (payload:any)=>{
         return Service.CitaService.citastore(payload)
     }
-    return {ObtenerCita,ObtenerPrefetchingCita,getMascotasCitas,getClientesCitas, getDisponibilidadHora, citastore}
+    
+    const changestatus = (id:number,payload:string)=>{
+        return Service.CitaService.changestatus(id,payload);
+    }
+
+    const prefetchingEditCita = (id:number)=>{
+        return Service.CitaService.prefetchingEditCita(id);
+    }
+
+    const updateCita = (id:number,payload:any)=>{
+        return Service.CitaService.updateCita(id,payload);
+    }
+    return {ObtenerCita,ObtenerPrefetchingCita,getMascotasCitas,getClientesCitas, getDisponibilidadHora, citastore, changestatus, prefetchingEditCita, updateCita}
 }

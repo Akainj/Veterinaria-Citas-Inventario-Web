@@ -77,6 +77,7 @@ Route::patch('/changeStatus/{id}',[CitaController::class,'changeStatus']);
 Route::post('/search/{history?}',[CitaController::class,'search']);
 //endpoints para generar citas --> buscadores
 Route::get('/prefetching-cita',[CitaController::class,'CitaFetchingCreate']);
+Route::get('/prefetchingeditcita/{id}',[CitaController::class,'prefetchingeditcita']);
 Route::post('/clientes',[CitaController::class,'getClientes']);
 Route::get('/mascotas/{id}',[CitaController::class,'getMascotasCitas']);
 Route::get('/disponibilidad/{trabajador}/{fecha}',[CitaController::class,'getDisponibilidadHora']);

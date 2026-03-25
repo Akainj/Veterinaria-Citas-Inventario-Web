@@ -95,4 +95,10 @@ class CitaController extends Controller
         $value = $citaservice->getDisponibilidadHora($id,$fecha);
         return $this->Respuesta($value,'datos enviados',200,null);
     }
+
+    public function prefetchingeditcita(Request $request,$id){
+        $citaservice = new CitaService();
+        $value = $citaservice->prefetchingeditcita($id,$request);
+        return $this->Respuesta($value,'datos enviados',200,null);
+    }
 }

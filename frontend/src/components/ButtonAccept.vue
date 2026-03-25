@@ -1,18 +1,28 @@
 <script setup lang="ts">
+import {useCita} from '@/composables/useCita.ts';
+import ChangeStateModal from '@/components/modals/ChangeStateModal.vue'
+import {ref,watch} from 'vue';
+
 const props = defineProps<{
     message:string,
-    state?:string
+    state?:string,
+    id:number
 }>();
+
+
+const visibilityModal = ref<boolean>(false);
+
 
 </script>
 
-<template>
+<template >
     <!--<div class="modal2" @click.self="$emit('close')">
        <div class="wrapper-modal">
         <p> hohola como la</p>
        </div>
     </div>-->
-    <button type="" class="btn-style">
+    <ChangeStateModal v-if="visibilityModal" :state="state":id="id" @cerrar="visibilityModal=false"/>
+    <button type="" class="btn-style" @click="visibilityModal= !visibilityModal">
         {{props.message}}
     </button>
 </template>
@@ -36,23 +46,5 @@ const props = defineProps<{
         transition: 0.1s background-color ease-in-out;
     }
 
-    .modal{
-        z-index: 90;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background-color:rgba(78, 78, 78, 0.05);
-        blur: 3px;
-        backdrop-filter: blur(1px);
-    }
-    .wrapper-modal{
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%,-50%);
-        background-color: #F9F5F0;
-        padding: 10px 20px;
-    }
+    
 </style>

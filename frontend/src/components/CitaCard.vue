@@ -1,16 +1,63 @@
 <script setup lang="ts">
 import ButtonAccept from '@/components/ButtonAccept.vue';
+import ChangeStateModal from '@/components/modals/ChangeStateModal.vue'
 import Dots from '@/components/Dots.vue';
+import {useUserStore} from '@/stores/user.ts';
+
+import {onMounted,onUnmounted,ref} from 'vue';
+const Nav = ref<HTMLElement | null>(null)
+const isOpen = ref(false);
+console.log(isOpen);
+onMounted(() =>document.addEventListener('click',enventHandlernav));
+onUnmounted(()=>document.addEventListener('click',enventHandlernav));
+
+
+const pinia = useUserStore();
 const props = defineProps<{
     cita: any
 }>();
-console.log(props.cita);
+
+const emit = defineEmits<{
+    (e:'editModal',citaselected:any):void
+}>();
+function enventHandlernav(event :MouseEvent){
+    if(Nav.value && !Nav.value.contains(event.target as Node)){
+        isOpen.value = false
+    }
+}
+const Day:Date = new Date();
+const canBeShown = ref<boolean>(false)
+const MyDay  = props.cita?.fecha.slice(0,10);
+const myNewDate = new Date(MyDay)
+
+// const suma = myNewDate?.getFullYear() - Day.getFullYear() + myNewDate?.getMonth() - Day.getMonth() +myNewDate?.getDate() - Day.getDate()
+    const utc1 = new Date(Day.getFullYear(), Day.getMonth(), Day.getDate());
+    const utc2 = new Date(myNewDate.getFullYear(), myNewDate.getMonth(), myNewDate.getDate());
+    const diference = utc2.getTime()-utc1.getTime();
+    const diffInDays = diference /(1000 * 60 * 60 * 24);
+    if((diffInDays>=1 && pinia.getUser.rol=="cliente") || (pinia.getUser.rol!='cliente')){
+         canBeShown.value=true;
+    }
+
+const visibilityModal = ref<boolean>(false);
 </script>
 
 <template>
+<ChangeStateModal v-if="visibilityModal" :state="'agendada'":id="cita.id" @cerrar="visibilityModal=false"/>
     <div class="card-wrapper">
-        <div>
-            
+        <div class="dots" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown)" ref="Nav"@click="isOpen=!isOpen">
+            <p class="dots-sub" >. . . </p>
+            <div  class="state-subnav" v-if="isOpen">
+                <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)">
+                    Editar
+                </div>
+                <div v-if="cita.estado!='agendada'" @click="visibilityModal=true">
+                    cambiar estado
+                </div>
+                <div v-if="cita.estado!='en_proceso'">
+                    Cancelar
+                </div>
+            </div>
         </div>
             <div>
                 <p class="tittle">{{cita.mascota.nombre}}</p>
@@ -21,19 +68,35 @@ console.log(props.cita);
                 <p class="subtitle">Motivo:</p>
                 <div class="sub-wrapper">
                     <p class="text-info-card">{{cita.descripcion ?? 'no se especifico un motivo'}}</p>
-                    <ButtonAccept v-if="cita.estado==='en_proceso'" :message="'Iniciar consulta'" :state="'En proceso'"/>
-                    <ButtonAccept v-else-if="cita.estado==='agendada'" :message="'Aceptar'" :state="'Agendada'"/>
+                    <ButtonAccept v-if="cita.estado==='en_proceso' &&  pinia.getUser.rol!='cliente'" :message="'Iniciar consulta'" :state="'en_proceso'" :id="cita.id"/>
+                    <ButtonAccept v-else-if="cita.estado==='agendada' &&  pinia.getUser.rol!='cliente'" :message="'Aceptar'" :state="'en_proceso'" :id="cita.id"/>
                     <ButtonAccept v-else-if="cita.estado==='realizada'" :message="'ver consulta'" :state="'Completada'"/>
                     <p v-else-if="cita.estado==='cancelada'" class="cancel-text">Cancelada</p>
                 </div>
-                
-            
         </div>
     </div>
 </template>
    
 
 <style scoped>
+    .state-subnav{
+        background-color:#E0D0C6;
+        padding:10px;
+        display:flex;
+        flex-direction:column;
+        gap:3px;
+
+    }
+    .dots{
+        display:flex;
+        flex-direction:column;
+        position:absolute;
+        right:16px;
+        z-index:100;
+    }
+    .dots-sub{
+        align-self:end;
+    }
     .cancel-text{
         color: #b51f1f;
         font-weight: bold;

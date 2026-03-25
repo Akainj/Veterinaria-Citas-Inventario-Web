@@ -1,7 +1,144 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import {useUserStore} from "@/stores/user";
+const pinia = useUserStore();
+const props = defineProps<{
+  modelValue?: string       // fecha seleccionada en formato YYYY-MM-DD
+  allowFuture?: boolean     // permite fechas futuras
+  allowPast?: boolean       // permite fechas pasadas
+  allowFetcing?:boolean
+  isForAppointment?:boolean,
+  shouldBeClienteDissable?:boolean
+}>()
+  const shouldBeClienteDissableref = ref<boolean|null>(props.shouldBeClienteDissable);
+if(shouldBeClienteDissableref.value && pinia.getUser.rol=="cliente"){
+  shouldBeClienteDissableref.value=true
+}else{
+  shouldBeClienteDissableref.value=false
+}
+
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: string): void
+}>()
+
+const Meses: string[] = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
+
+const now: Date =  new Date()
+const month = ref<string>(now.getMonth())
+const year = ref<string>(now.getFullYear())
+const ThisYear = ref<string>(now.getFullYear());
+const ThisMonth = ref<string>(now.getMonth());
+const isCurrentMonth = computed(() =>
+  month.value === now.getMonth() && year.value === now.getFullYear()
+)
+const shouldBeDissabled = ref<boolean>(false);
+
+if(props.isForAppointment && month.value == ThisMonth.value && year.value <= ThisYear.value ){
+  shouldBeDissabled.value = true;
+}
+// Días del mes anterior que se muestran
+  const prevDays = computed(() => {
+  const startDay: Date = new Date(year.value, month.value, 1).getDay()
+  console.log('startDay: '+startDay);
+  const endPrev: Date = new Date(year.value, month.value, 0).getDate()
+  console.log('endeprev: '+endPrev);
+  return Array.from({ length: startDay }, (_, i) => endPrev - startDay + i + 1)
+})
+
+// Días del mes actual
+const currentDays = computed(() => {
+  const endDate:Date =  new Date(year.value, month.value + 1, 0).getDate()
+  return Array.from({ length: endDate }, (_, i) => i + 1)
+})
+
+// Días del mes siguiente para completar la grilla
+const nextDays = computed(() => {
+  const total = prevDays.value.length + currentDays.value.length
+  const remaining = total % 7 === 0 ? 0 : 7 - (total % 7)
+  return Array.from({ length: remaining }, (_, i) => i + 1)
+})
+
+function pad(n: number) {
+  return String(n).padStart(2, '0')
+}
+
+function dateStr(day: number) {
+  return `${year.value}-${pad(month.value + 1)}-${pad(day)}`
+}
+
+function isToday(day: number) {
+  return day === now.getDate() && month.value === now.getMonth() && year.value === now.getFullYear()
+}
+const selectedDate = ref<string | undefined>(props.modelValue)
+function isSelected(day: number) {
+   return selectedDate.value === dateStr(day)
+}
+
+function isDisabled(day: number) {
+  const date = new Date(year.value, month.value, day)
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+  
+  if(date.getDay()==0 && props.isForAppointment)return true
+  if (props.allowFuture && !props.allowPast){
+    if(pinia.getUser.rol=='cliente'){
+       return date < tomorrow
+    }else{
+      return (!(today.getTime()==date.getTime()) && (date<tomorrow))
+    }
+  }  // solo futuras
+  if (props.allowPast && !props.allowFuture) return date > today      // solo pasadas
+  return false  // ambos o ninguno = todas permitidas
+}
+
+function selectDay(day: number) {
+  if (isDisabled(day) || shouldBeClienteDissableref.value) return
+  selectedDate.value = dateStr(day)
+  emit('update:modelValue', dateStr(day))
+  console.log(dateStr(day));
+}
+
+function prevMonth() {
+  if (month.value === 0) {
+    month.value = 11
+    year.value--
+  } else {
+    month.value--
+  }
+  if(props.isForAppointment && month.value == ThisMonth.value && year.value <= ThisYear.value){
+      shouldBeDissabled.value = true;
+  }
+}
+
+function nextMonth() {
+  if (!props.allowFuture && isCurrentMonth.value) return
+  if (month.value === 11) {
+    month.value = 0
+    year.value++
+  } else {
+    month.value++
+  }
+  if(props.isForAppointment && month.value > ThisMonth.value && year.value >= ThisYear.value){
+      console.log('aqui se habilita')
+      shouldBeDissabled.value = false;
+    }else{
+      console.log(month.value)
+      console.log(ThisMonth.value)
+      console.log(year.value)
+      console.log(ThisYear.value)
+    console.log('fallback q no deberia de existir')
+  }
+}
+</script>
+
+
+
+
 <template>
   <div class="calendar">
     <div class="calendar-header">
-      <button class="nav-btn" @click="prevMonth">&#8249;</button>
+      <button class="nav-btn" @click="prevMonth" :disabled="shouldBeDissabled">&#8249;</button>
       <span class="month-label">{{ Meses[month] }} {{ year }}</span>
       <button class="nav-btn" @click="nextMonth" :disabled="!allowFuture && isCurrentMonth">&#8250;</button>
     </div>
@@ -24,8 +161,8 @@
         :class="{
           'today': isToday(day),
           'selected': isSelected(day),
-          'disabled': isDisabled(day),
-          'allowed': !isDisabled(day)
+          'disabled': isDisabled(day) || shouldBeClienteDissableref,
+          'allowed': !isDisabled(day) && !shouldBeClienteDissableref
         }"
         @click="selectDay(day)"
       >{{ day }}</div>
@@ -40,101 +177,9 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { ref, computed } from 'vue'
-
-const props = defineProps<{
-  modelValue?: string       // fecha seleccionada en formato YYYY-MM-DD
-  allowFuture?: boolean     // permite fechas futuras
-  allowPast?: boolean       // permite fechas pasadas
-}>()
-
-const emit = defineEmits<{
-  (e: 'update:modelValue', value: string): void
-}>()
-
-const Meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
-
-const now = new Date()
-const month = ref(now.getMonth())
-const year = ref(now.getFullYear())
-
-const isCurrentMonth = computed(() =>
-  month.value === now.getMonth() && year.value === now.getFullYear()
-)
-
-// Días del mes anterior que se muestran
-const prevDays = computed(() => {
-  const startDay = new Date(year.value, month.value, 1).getDay()
-  const endPrev = new Date(year.value, month.value, 0).getDate()
-  return Array.from({ length: startDay }, (_, i) => endPrev - startDay + i + 1)
-})
-
-// Días del mes actual
-const currentDays = computed(() => {
-  const endDate = new Date(year.value, month.value + 1, 0).getDate()
-  return Array.from({ length: endDate }, (_, i) => i + 1)
-})
-
-// Días del mes siguiente para completar la grilla
-const nextDays = computed(() => {
-  const total = prevDays.value.length + currentDays.value.length
-  const remaining = total % 7 === 0 ? 0 : 7 - (total % 7)
-  return Array.from({ length: remaining }, (_, i) => i + 1)
-})
-
-function pad(n: number) {
-  return String(n).padStart(2, '0')
-}
-
-function dateStr(day: number) {
-  return `${year.value}-${pad(month.value + 1)}-${pad(day)}`
-}
-
-function isToday(day: number) {
-  return day === now.getDate() && month.value === now.getMonth() && year.value === now.getFullYear()
-}
-
-function isSelected(day: number) {
-  return props.modelValue === dateStr(day)
-}
-
-function isDisabled(day: number) {
-  const date = new Date(year.value, month.value, day)
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
-
-  if (props.allowFuture && !props.allowPast) return date < tomorrow  // solo futuras
-  if (props.allowPast && !props.allowFuture) return date > today      // solo pasadas
-  return false  // ambos o ninguno = todas permitidas
-}
-
-function selectDay(day: number) {
-  if (isDisabled(day)) return
-  emit('update:modelValue', dateStr(day))
-}
-
-function prevMonth() {
-  if (month.value === 0) {
-    month.value = 11
-    year.value--
-  } else {
-    month.value--
-  }
-}
-
-function nextMonth() {
-  if (!props.allowFuture && isCurrentMonth.value) return
-  if (month.value === 11) {
-    month.value = 0
-    year.value++
-  } else {
-    month.value++
-  }
-}
-</script>
 
 <style scoped>
+
 .calendar {
   width: 280px;
   background: #F5EBE0;

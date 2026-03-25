@@ -17,6 +17,15 @@ const CitaService = {
     },
     citastore(payload:any){
         return fetchWithVerifying('cita/store').post(payload).json();
+    },
+    changestatus(id:number,payload:string){
+    return fetchWithVerifying('cita/changeStatus/'+id).patch(payload).json();
+    },
+    prefetchingEditCita(id:number){
+        return fetchWithVerifying('cita/prefetchingeditcita/'+id).get().json();
+    },
+    updateCita(id:number,payload:any){
+        return fetchWithVerifying('cita/update/'+id).patch(payload).json();
     }
 }
 export default {CitaService}
