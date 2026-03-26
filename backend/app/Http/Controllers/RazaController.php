@@ -40,49 +40,40 @@ class RazaController extends Controller
     public function index(Request $request)
     {
         try {
-
-            
-
-            $query = Raza::with('animal')
-                ->whereIn('visibilidad', ['visible', 'invisible']);
-
-            $orden = $request->input('filtro');
-
-            switch ($orden) {
-                case 'animal':
-                    $query->orderBy(
-                        Animales::select('nombre')
-                            ->whereColumn('razas.animal_id', 'animales.id')
-                            ->limit(1),
-                        'asc'
-                    );
-                    break;
-                case 'visible':
-                    $query->where('visibilidad', '=', 'visible');
-                    break;
-
-                case 'invisible':
-                    $query->where('visibilidad', '=', 'invisible');
-                    break;
-
-                default:
-                    $query->orderBy('id', 'asc');
-                    break;
-            }
             $this->authorize('viewAny', Raza::class);
+
+            $query = Raza::with('animal');
+
+            if ($request->filled('filtro')) {
+                switch ($request->filtro) {
+                    case 'visible':
+                        $query->where('visibilidad', 'visible');
+                        break;
+                    case 'invisible':
+                        $query->where('visibilidad', 'invisible');
+                        break;
+                    case 'animal':
+                        $query->join('animales', 'razas.animal_id', '=', 'animales.id')
+                            ->orderBy('animales.nombre', 'asc')
+                            ->select('razas.*'); 
+                        break;
+                }
+            } else {
+                $query->orderBy('id', 'asc');
+            }
+
+            // Paginación simple
             $razas = $query->paginate(15)->withQueryString();
-            
-            $data = RazaResource::collection($razas);
-            $paginacion = [
-                'current_page' => $razas->currentPage(),
-                'last_page' => $razas->lastPage(),
-                'per_page' => $razas->perPage(),
-                'total' => $razas->total()
-            ];
+
             return $this->Respuesta(
                 [
-                    'data' => $data,
-                    'paginacion' => $paginacion
+                    'data' => RazaResource::collection($razas),
+                    'paginacion' => [
+                        'current_page' => $razas->currentPage(),
+                        'last_page' => $razas->lastPage(),
+                        'per_page' => $razas->perPage(),
+                        'total' => $razas->total(),
+                    ]
                 ],
                 'Razas obtenidas correctamente',
                 200
@@ -96,8 +87,6 @@ class RazaController extends Controller
                 $e->getMessage()
             );
         }
-
-
     }
 
     public function store(RazaRequest $request)
