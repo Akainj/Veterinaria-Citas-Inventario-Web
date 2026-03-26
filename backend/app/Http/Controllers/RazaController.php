@@ -22,7 +22,7 @@ class RazaController extends Controller
     {
         try {
             $razas = Raza::with('animal')->where('visibilidad', 'visible')->get();
-            return $this->respuesta(
+            return $this->Respuesta(
                 RazaResource::collection($razas),
                 'Razas obtenidas correctamente',
                 200
@@ -69,9 +69,9 @@ class RazaController extends Controller
                     $query->orderBy('id', 'asc');
                     break;
             }
-
-            $razas = $query->paginate(15)->withQueryString();
             $this->authorize('viewAny', Raza::class);
+            $razas = $query->paginate(15)->withQueryString();
+            
             $data = RazaResource::collection($razas);
             $paginacion = [
                 'current_page' => $razas->currentPage(),
@@ -79,7 +79,7 @@ class RazaController extends Controller
                 'per_page' => $razas->perPage(),
                 'total' => $razas->total()
             ];
-            return $this->respuesta(
+            return $this->Respuesta(
                 [
                     'data' => $data,
                     'paginacion' => $paginacion
@@ -106,7 +106,7 @@ class RazaController extends Controller
             $this->authorize('create', Raza::class);
 
             $raza = Raza::create($request->validated());
-            return $this->respuesta(
+            return $this->Respuesta(
                 new RazaResource($raza),
                 'Raza creada correctamente',
                 201
