@@ -40,19 +40,8 @@ class RazaController extends Controller
     public function index(Request $request)
     {
         try {
-            return $this->respuesta(
-                $request->user()->toArray(),
-                'hola',
-                200
-            );
 
-            $this->authorize('viewAny', Raza::class);
-
-            return $this->respuesta(
-                'llego aqui',
-                'hola',
-                200
-            );
+            
 
             $query = Raza::with('animal')
                 ->whereIn('visibilidad', ['visible', 'invisible']);
@@ -82,8 +71,8 @@ class RazaController extends Controller
             }
 
             $razas = $query->paginate(15)->withQueryString();
-
-            // $data = RazaResource::collection($razas);
+            $this->authorize('viewAny', Raza::class);
+            $data = RazaResource::collection($razas);
             $paginacion = [
                 'current_page' => $razas->currentPage(),
                 'last_page' => $razas->lastPage(),
@@ -92,7 +81,7 @@ class RazaController extends Controller
             ];
             return $this->respuesta(
                 [
-                    'data' => $razas,
+                    'data' => $data,
                     'paginacion' => $paginacion
                 ],
                 'Razas obtenidas correctamente',
