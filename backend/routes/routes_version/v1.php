@@ -11,7 +11,7 @@ use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\ServiciosController;
 use App\Http\Controllers\TrabajadorController;
 use App\Http\Controllers\UserController;
-use Illuminate\Http\Request;
+use Illuminate\Http\Request;    
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
@@ -37,7 +37,7 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
 });
 
 // clientes
-Route::/*middleware('auth:sanctum')->*/prefix('user')->group(function(){
+Route::middleware('auth:sanctum')->prefix('user')->group(function(){
     Route::get('/index', [UserController::class, 'indexClientes']);
 });
 

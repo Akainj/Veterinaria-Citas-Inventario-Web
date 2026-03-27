@@ -15,7 +15,7 @@ class MascotaSeeder extends Seeder
     {
         Mascota::create([
             'nombre'=>'Firulais',
-            'sexo'=>'Macho',
+            'sexo'=>'macho',
             'descripcion'=>'Un perro muy amigable',
             'fecha_nacimiento'=>'2020-01-01',
             'cliente_id'=>1,
@@ -24,8 +24,8 @@ class MascotaSeeder extends Seeder
         ]);
 
         Mascota::create([
-            'nombre'=>'sapito de la suerte',
-            'sexo'=>'Macho',
+            'nombre'=>'Sapito de la suerte',
+            'sexo'=>'macho',
             'descripcion'=>'Un perro muy amigable',
             'fecha_nacimiento'=>'2020-01-01',
             'cliente_id'=>2,
@@ -34,3 +34,4 @@ class MascotaSeeder extends Seeder
         ]);
     }
 }
+

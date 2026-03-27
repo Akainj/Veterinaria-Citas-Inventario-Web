@@ -16,7 +16,8 @@ class RazaController extends Controller
 {
     use ApiResponse;
 
-    public function fullList(){
+    public function fullList()
+    {
         try {
             $razas = Raza::with('animal')->where('visibilidad', 'visible')->get();
             return $this->respuesta(
@@ -30,9 +31,9 @@ class RazaController extends Controller
                 'Ocurrio un problema obteniendo las razas',
                 403,
                 $e->getMessage()
-            );  
+            );
         }
-    }   
+    }
 
     public function index(Request $request)
     {
@@ -67,8 +68,19 @@ class RazaController extends Controller
             }
 
             $razas = $query->paginate(15)->withQueryString();
+
+            $data = RazaResource::collection($razas);
+            $paginacion = [
+                'current_page' => $razas->currentPage(),
+                'last_page' => $razas->lastPage(),
+                'per_page' => $razas->perPage(),
+                'total' => $razas->total()
+            ];
             return $this->respuesta(
-                RazaResource::collection($razas),
+                [
+                    'data' => $data,
+                    'paginacion' => $paginacion
+                ],
                 'Razas obtenidas correctamente',
                 200
             );
@@ -195,7 +207,7 @@ class RazaController extends Controller
             return $this->Respuesta(
                 new RazaResource($raza),
                 "Raza eliminada correctamente",
-                200
+                204
             );
         } catch (Exception $e) {
             return $this->Respuesta(
@@ -219,6 +231,24 @@ class RazaController extends Controller
                 new RazaResource($raza),
                 'Visibilidad cambiada correctamente',
                 200
+            );
+        } catch (QueryException $e) {
+            $sqlState = $e->errorInfo[0] ?? null;
+            $mensaje = $e->errorInfo[1] ?? 'Error desconocido';
+
+            if ($sqlState === '45000') {
+                return $this->Respuesta(
+                    null,
+                    $mensaje,
+                    422,
+                    null
+                );
+            }
+            return $this->Respuesta(
+                null,
+                'Error en base de datos al cambiar visibilidad',
+                500,
+                $mensaje
             );
         } catch (Exception $e) {
             return $this->Respuesta(

@@ -8,6 +8,7 @@ import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 import { RazaColumns } from '@/data/ColumnasRaza';
 import { useRaza } from '@/composables/useRaza';
 import { useItemLoading } from '@/composables/loadingItem';
+import Pagination from '@/components/Pagination.vue';
 
 const { showToast, ToastStatus } = useToast();
 const {
@@ -21,8 +22,9 @@ const showModal = ref<boolean>(false);
 const razaSeleccionada = ref<Record<string, any> | null>(null);
 
 const {
-    razas, 
+    razas,
     animalList,
+    paginacion,
     obtenerRazas,
     guardarRaza,
     editarRaza,
@@ -35,21 +37,21 @@ onMounted(() => {
 });
 
 const abrirModal = (raza?: Record<string, any>) => {
-    razaSeleccionada.value = raza || {visibilidad: 'visible'};
+    razaSeleccionada.value = raza || { visibilidad: 'visible' };
     showModal.value = true;
 };
 
 const handleSave = async (data: Record<string, any>) => {
     const id = razaSeleccionada.value?.id;
-    if(id) setLoading(id, true);
+    if (id) setLoading(id, true);
     try {
-        if(id){
-            await editarRaza(id, data);
+        if (id) {
+            await editarRaza(id, data, paginacion.value.current_page);
         } else {
-            await guardarRaza(data);
+            await guardarRaza(data, paginacion.value.current_page);
         }
     } finally {
-        if(id) clearLoading(id);
+        if (id) clearLoading(id);
         showModal.value = false;
         razaSeleccionada.value = null;
     }
@@ -58,7 +60,7 @@ const handleSave = async (data: Record<string, any>) => {
 const handleToggle = async (id: number) => {
     setLoading(id, true);
     try {
-        await alternarVisibilidad(id);
+        await alternarVisibilidad(id, paginacion.value.current_page);
     } finally {
         clearLoading(id);
     }
@@ -67,7 +69,7 @@ const handleToggle = async (id: number) => {
 const handleEliminar = async (id: number) => {
     setLoading(id, true);
     try {
-        await eliminarRaza(id);
+        await eliminarRaza(id, paginacion.value.current_page);
     } finally {
         clearLoading(id);
     }
@@ -91,8 +93,8 @@ watch(animalList, (nuevoValor) => {
 
 <template>
     <CatalogosOptionbar titulo="Razas" texto="Raza" @abrirModal="abrirModal"></CatalogosOptionbar>
-    <GenericModal :header="razaSeleccionada?.id ? 'Editar raza' : 'Agregar raza'" :campos="camposFormulario" :show="showModal"
-        :model-value="razaSeleccionada" @close="showModal = false" @accept="handleSave"
+    <GenericModal :header="razaSeleccionada?.id ? 'Editar raza' : 'Agregar raza'" :campos="camposFormulario"
+        :show="showModal" :model-value="razaSeleccionada" @close="showModal = false" @accept="handleSave"
         @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })" />
 
     <div
@@ -117,5 +119,8 @@ watch(animalList, (nuevoValor) => {
                 :columnas="RazaColumns" :isVisible="raza.visibilidad === 'visible'" :is-fetching="isLoading(raza.id)"
                 @cambiarEstado="handleToggle" @eliminar="handleEliminar" @editar="abrirModal(raza)" />
         </div>
+
+        <Pagination :pages="paginacion.last_page" v-model="paginacion.current_page"
+            @update:modelValue="obtenerRazas" />
     </div>
 </template>
