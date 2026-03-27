@@ -14,10 +14,7 @@ class RazaPolicy
      */
     public function viewAny(User $user): bool
     {
-        if($user->hasRol('administrador') || $user->hasRol('trabajador')){
-            return true;
-        }
-        throw new AuthorizationException('El usuario no tiene permisos');
+        return $user->hasRol('administrador') || $user->hasRol('trabajador');
     }
 
     /**
@@ -25,10 +22,7 @@ class RazaPolicy
      */
     public function view(User $user, Raza $raza): bool
     {
-        if($user->hasRol('administrador') || $user->hasRol('trabajador')){
-            return true;
-        }
-        throw new AuthorizationException('El usuario no tiene permisos para ver una raza');
+        return $user->hasRol('administrador') || $user->hasRol('trabajador');
     }
 
     /**
@@ -36,10 +30,7 @@ class RazaPolicy
      */
     public function create(User $user): bool
     {   
-        if($user->hasRol('administrador')){
-            return true;
-        }
-        throw new AuthorizationException('El usuario no tiene permisos para crear una raza');
+        return $user->hasRol('administrador');
     }
 
     /**
@@ -47,10 +38,7 @@ class RazaPolicy
      */
     public function update(User $user, Raza $raza): bool
     {
-        if($user->hasRol('administrador')){
-            return true;
-        }
-        throw new AuthorizationException('El usuario no tiene permisos para crear una raza');
+       return $user->hasRol('administrador');
     }
 
     /**
@@ -58,10 +46,7 @@ class RazaPolicy
      */
     public function delete(User $user, Raza $raza): bool
     {
-        if($user->hasRol('administrador')){
-            return true;
-        }
-        throw new AuthorizationException('El usuario no tiene permisos para crear una raza');
+        return $user->hasRol('administrador');
     }
 
     /**
@@ -69,10 +54,7 @@ class RazaPolicy
      */
     public function restore(User $user, Raza $raza): bool
     {
-        if($user->hasRol('administrador')){
-            return true;
-        }
-        throw new AuthorizationException('El usuario no tiene permisos para crear una raza');
+        return $user->hasRol('administrador');
     }
 
     /**
@@ -85,9 +67,6 @@ class RazaPolicy
 
     public function state(User $user, Raza $raza): bool
     {
-        if($user->hasRol('administrador')){
-            return true;
-        }
-        throw new AuthorizationException('El usuario no tiene permisos para crear una raza');
+        return $user->hasRol('administrador');
     }
 }

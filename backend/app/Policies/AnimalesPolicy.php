@@ -13,8 +13,7 @@ class AnimalesPolicy
      */
     public function viewAny(User $user): bool
     {
-        // TEMP BYPASS AUTH - FIX PERMS ISSUE
-        return true;
+        return $user->hasRol('administrador') || $user->hasRol('trabajador');
     }
 
     /**
@@ -22,8 +21,7 @@ class AnimalesPolicy
      */
     public function view(User $user, Animales $animales): bool
     {
-        // TEMP BYPASS AUTH - FIX PERMS ISSUE
-        return true;
+        return $user->hasRol('administrador') || $user->hasRol('trabajador');
     }
 
     /**
@@ -31,8 +29,7 @@ class AnimalesPolicy
      */
     public function create(User $user): bool
     {
-        // TEMP BYPASS AUTH - FIX PERMS ISSUE
-        return true;
+        return $user->hasRol('administrador');
     }
 
     /**
@@ -40,8 +37,7 @@ class AnimalesPolicy
      */
     public function update(User $user, Animales $animales): bool
     {
-        // TEMP BYPASS AUTH - FIX PERMS ISSUE
-        return true;
+        return $user->hasRol('administrador');
     }
 
     /**
@@ -49,8 +45,7 @@ class AnimalesPolicy
      */
     public function delete(User $user, Animales $animales): bool
     {
-        // TEMP BYPASS AUTH - FIX PERMS ISSUE
-        return true;
+        return $user->hasRol('administrador');
     }
 
     /**
@@ -58,8 +53,7 @@ class AnimalesPolicy
      */
     public function restore(User $user, Animales $animales): bool
     {
-        // TEMP BYPASS AUTH - FIX PERMS ISSUE
-        return true;
+        return $user->hasRol('administrador');
     }
 
     /**
@@ -67,7 +61,6 @@ class AnimalesPolicy
      */
     public function forceDelete(User $user, Animales $animales): bool
     {
-        // TEMP BYPASS AUTH - FIX PERMS ISSUE
-        return true;
+        return $user->hasRol('administrador');
     }
 }
