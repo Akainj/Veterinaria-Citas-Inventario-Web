@@ -154,6 +154,7 @@ class RazaController extends Controller
         try {
 
             $raza = Raza::findOrFail($id);
+            // Un cambio para que funcione el backend
             // $this->authorize('update', $raza);
             $raza->update($request->validated());
 
