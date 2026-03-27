@@ -13,7 +13,7 @@ class ClienteSeeder extends Seeder
      */
     public function run(): void
     {
-        Cliente::create([
+        Cliente::firstOrCreate([
             'municipio'=>'Ciudad de México',
             'colonia'=>'Centro',
             'calle'=>'Av. Reforma',
@@ -22,7 +22,7 @@ class ClienteSeeder extends Seeder
             'codigo_postal'=>'06000',
         ]);
 
-        Cliente::create([
+        Cliente::firstOrCreate([
             'municipio'=>'Ciudad de México',
             'colonia'=>'Centro',
             'calle'=>'Av. Reforma',
