@@ -10,7 +10,7 @@ class UsuariosSeeder extends Seeder
 {
     public function run(): void
     {
-        $user1 = User::create([
+        $user1 = User::firstOrCreate([
             'nombre'   => 'Juan Pérez',
             'telefono' => '8121234561',
             'email'    => 'juan@gmail.com',
@@ -22,7 +22,7 @@ class UsuariosSeeder extends Seeder
             'user_id' => $user1->id, 'created_at' => now(), 'updated_at' => now()
         ]);
 
-        $user2 = User::create([
+        $user2 = User::firstOrCreate([
             'nombre'   => 'María García',
             'telefono' => '8121234562',
             'email'    => 'maria@gmail.com',
@@ -34,7 +34,7 @@ class UsuariosSeeder extends Seeder
             'user_id' => $user2->id, 'created_at' => now(), 'updated_at' => now()
         ]);
 
-        $user3 = User::create([
+        $user3 = User::firstOrCreate([
             'nombre'   => 'Carlos López',
             'telefono' => '8121234563',
             'email'    => 'carlos@gmail.com',

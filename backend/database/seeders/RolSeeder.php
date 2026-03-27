@@ -13,13 +13,13 @@ class RolSeeder extends Seeder
      */
     public function run(): void
     {
-        Rol::create([
+        Rol::firstOrCreate([
             'nombre'=>'cliente',
         ]);
-        Rol::create([
+        Rol::firstOrCreate([
             'nombre'=>'trabajador',
         ]);
-        Rol::create([
+        Rol::firstOrCreate([
             'nombre'=>'administrador',
         ]);
     }

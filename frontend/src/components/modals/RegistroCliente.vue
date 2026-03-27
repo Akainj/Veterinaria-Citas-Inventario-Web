@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import {User} from '@/data/RegistroCliente';
     import {registerValidator} from '@/validations/AuthValidation'
-    import { ref, watch,reactive } from 'vue';
+    import { ref,reactive } from 'vue';
     import useAuth from '@/composables/useAuth';
     
         const props = defineProps<{

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
     message: string,
     Header: string
 }>();
 
-const emits = defineEmits<{
+defineEmits<{
     (e:'cerrarModal'):void
 }>();
 </script>

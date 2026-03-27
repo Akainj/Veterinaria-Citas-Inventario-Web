@@ -15,7 +15,8 @@ class AnimalController extends Controller
 {
     use ApiResponse, AuthorizesRequests;
 
-    public function fullList(){
+    public function fullList()
+    {
         try {
             $animales = Animales::where('visibilidad', 'visible')->get();
             return $this->respuesta(
@@ -23,7 +24,7 @@ class AnimalController extends Controller
                 'Animales obtenidos correctamente',
                 200
             );
-        }catch(Exception $e){
+        } catch (Exception $e) {
             return $this->respuesta(
                 null,
                 'Ocurrio un problema obteniendo los animales',
@@ -35,9 +36,26 @@ class AnimalController extends Controller
 
     public function index()
     {
-        $this->authorize('viewAny', [Animales::class]);
+
         $animales = Animales::where('visibilidad', '!=', 'removido')->paginate(15);
-        return $this->Respuesta(AnimalResource::collection($animales), '15 animales', 200, null);
+
+        $data = AnimalResource::collection($animales);
+        $this->authorize('viewAny', Animales::class);
+        $paginacion = [
+            'current_page' => $animales->currentPage(),
+            'last_page' => $animales->lastPage(),
+            'per_page' => $animales->perPage(),
+            'total' => $animales->total()
+        ];
+
+        return $this->Respuesta(
+            [
+                'data' => $data,
+                'paginacion' => $paginacion
+            ],
+            '15 animales',
+            200
+        );
     }
 
     public function search(AnimalFilterRequest $request)
@@ -61,9 +79,9 @@ class AnimalController extends Controller
     public function store(AnimalRequest $request)
     {
         try {
-            $this->authorize('create', [Animales::class]);
-            $animal = Animales::create($request->validated());
 
+            $animal = Animales::create($request->validated());
+            $this->authorize('create', [Animales::class]);
             return $this->Respuesta(
                 new AnimalResource($animal),
                 'Animal creado correctamente',
@@ -97,7 +115,7 @@ class AnimalController extends Controller
     {
 
 
-        
+
         $request->validate([
             'visibilidad' => ['required', 'in:visible,invisible']
         ], [
@@ -118,16 +136,16 @@ class AnimalController extends Controller
 
     public function delete($id)
     {
-        
+
         $animal = Animales::findOrFail($id);
         $this->authorize('delete', $animal);
         $animal->delete();
-        return response()->json(['message' => 'Animal eliminado correctamente'], 200);
+        return response()->json(['message' => 'Animal eliminado correctamente'], 204);
     }
 
     public function switchState($id)
     {
-        
+
         $animal = Animales::findOrFail($id);
         $this->authorize('update', $animal);
         $animal->visibilidad = $animal->visibilidad === 'visible' ? 'invisible' : 'visible';

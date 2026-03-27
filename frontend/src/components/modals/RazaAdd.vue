@@ -9,7 +9,7 @@ const nombre = ref<string>("");
 
 const isActive = ref<boolean>(false);
 
-const props = defineProps<{
+defineProps<{
     tiposAnimal: Array<{ id: number; nombre: string }>
 }>();
 

@@ -16,7 +16,8 @@ class RazaController extends Controller
 {
     use ApiResponse;
 
-    public function fullList(){
+    public function fullList()
+    {
         try {
             $razas = Raza::with('animal')->where('visibilidad', 'visible')->get();
             return $this->respuesta(
@@ -30,15 +31,15 @@ class RazaController extends Controller
                 'Ocurrio un problema obteniendo las razas',
                 403,
                 $e->getMessage()
-            );  
+            );
         }
-    }   
+    }
 
     public function index(Request $request)
     {
         try {
 
-            // $this->authorize('viewAny', [Raza::class]);
+            $this->authorize('viewAny', [Raza::class]);
             $query = Raza::with('animal')
                 ->whereIn('visibilidad', ['visible', 'invisible']);
 
@@ -67,8 +68,19 @@ class RazaController extends Controller
             }
 
             $razas = $query->paginate(15)->withQueryString();
+
+            $data = RazaResource::collection($razas);
+            $paginacion = [
+                'current_page' => $razas->currentPage(),
+                'last_page' => $razas->lastPage(),
+                'per_page' => $razas->perPage(),
+                'total' => $razas->total()
+            ];
             return $this->respuesta(
-                RazaResource::collection($razas),
+                [
+                    'data' => $data,
+                    'paginacion' => $paginacion
+                ],
                 'Razas obtenidas correctamente',
                 200
             );
@@ -88,7 +100,7 @@ class RazaController extends Controller
     public function store(RazaRequest $request)
     {
         try {
-            // $this->authorize('create', Raza::class);
+            $this->authorize('create', Raza::class);
 
             $raza = Raza::create($request->validated());
             return $this->respuesta(
@@ -159,7 +171,6 @@ class RazaController extends Controller
                 200
             );
         } catch (QueryException $e) {
-            // Check for duplicate entry error (error code 23000)
             if ($e->getCode() === '23000') {
                 return $this->Respuesta(
                     null,
@@ -189,13 +200,13 @@ class RazaController extends Controller
     {
         try {
             $raza = Raza::findOrFail($id);
-            // $this->authorize('delete', $raza);
+            $this->authorize('delete', $raza);
             $raza->delete();
 
             return $this->Respuesta(
                 new RazaResource($raza),
                 "Raza eliminada correctamente",
-                200
+                204
             );
         } catch (Exception $e) {
             return $this->Respuesta(
@@ -212,13 +223,31 @@ class RazaController extends Controller
     {
         try {
             $raza = Raza::findOrFail($id);
-            // $this->authorize('state', $raza);
+            $this->authorize('state', $raza);
             $raza->visibilidad = $raza->visibilidad === 'visible' ? 'invisible' : 'visible';
             $raza->save();
             return $this->Respuesta(
                 new RazaResource($raza),
                 'Visibilidad cambiada correctamente',
                 200
+            );
+        } catch (QueryException $e) {
+            $sqlState = $e->errorInfo[0] ?? null;
+            $mensaje = $e->errorInfo[1] ?? 'Error desconocido';
+
+            if ($sqlState === '45000') {
+                return $this->Respuesta(
+                    null,
+                    $mensaje,
+                    422,
+                    null
+                );
+            }
+            return $this->Respuesta(
+                null,
+                'Error en base de datos al cambiar visibilidad',
+                500,
+                $mensaje
             );
         } catch (Exception $e) {
             return $this->Respuesta(

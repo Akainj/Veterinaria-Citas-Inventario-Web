@@ -8,6 +8,7 @@ import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 import { AnimalColumns } from '@/data/ColumnasAnimal';
 import CatalogosCard from '@/components/CatalogosCard.vue';
 import { useItemLoading } from '@/composables/loadingItem';
+import Pagination from '@/components/Pagination.vue';
 
 const { showToast, ToastStatus } = useToast();
 const showModal = ref<boolean>(false);
@@ -20,6 +21,7 @@ const {
 
 const {
   animales,
+  paginacion,
   obtenerAnimales,
   eliminarAnimal,
   cambiarEstadoAnimal,
@@ -39,7 +41,7 @@ const abrirModal = (animal?: Record<string, any>) => {
 const handleToggle = async (id: number) => {
     setLoading(id, true);
     try {
-        await cambiarEstadoAnimal(id);
+        await cambiarEstadoAnimal(id, paginacion.value.current_page);
     } finally {
         clearLoading(id);
     }
@@ -50,9 +52,9 @@ const handleSave = async (data: Record<string, any>) => {
   if(id) setLoading(id, true);
   try {
     if(id){
-      await editarAnimal(id, data);
+      await editarAnimal(id, data, paginacion.value.current_page);
     } else {
-      await storeAnimal(data);
+      await storeAnimal(data, paginacion.value.current_page);
     }
   } finally {
     if(id) clearLoading(id);
@@ -60,6 +62,15 @@ const handleSave = async (data: Record<string, any>) => {
     animalSeleccionado.value = null;
   }
 };
+
+const handleEliminar = async (id: number) => {
+    setLoading(id, true);
+    try {
+        await eliminarAnimal(id, paginacion.value.current_page);
+    } finally {
+        clearLoading(id);
+    }
+}
 </script>
 
 <template>
@@ -88,7 +99,13 @@ const handleSave = async (data: Record<string, any>) => {
     <div class="flex flex-col gap-2 overflow-y-auto flex-1 pr-2 pb-2">
       <CatalogosCard v-for="(animal, index) in animales" :key="animal.id" :item="animal" :numero="Number(index) + 1"
         :columnas="AnimalColumns" :isVisible="animal.visibilidad === 'visible'" :is-fetching="isLoading(animal.id)"
-        @cambiarEstado="handleToggle" @eliminar="eliminarAnimal" @editar="abrirModal(animal)" />
+        @cambiarEstado="handleToggle" @eliminar="handleEliminar" @editar="abrirModal(animal)" />
     </div>
+
+    <Pagination 
+      :pages="paginacion.last_page"
+      v-model="paginacion.current_page"
+      @update:modelValue="obtenerAnimales"
+    />
   </div>
 </template>
