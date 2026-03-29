@@ -10,6 +10,7 @@ import { useMascota } from '@/composables/useMascota';
 import { useItemLoading } from '@/composables/loadingItem';
 import { useCliente } from '@/composables/useCliente';
 import Pagination from '@/components/Pagination.vue';
+import CatalogosContainer from '@/components/CatalogosContainer.vue';
 
 const { showToast } = useToast();
 const { isLoading, setLoading, clearLoading } = useItemLoading();
@@ -163,6 +164,11 @@ watch(clientesList, (clientes) => {
   camposFormulario.value = [...camposFormulario.value];
 }, { immediate: true });
 
+const calculatedPage = ref(1);
+
+watch(mascotas, () => {
+  calculatedPage.value = paginacion.value.current_page;
+})
 </script>
 
 <template>
@@ -170,30 +176,23 @@ watch(clientesList, (clientes) => {
   <GenericModal :header="modalHeader" :campos="camposFormulario" :show="showModal" :model-value="mascotaSeleccionada"
     @close="handleClose" @accept="handleSave" @invalid="showToast({ status: 'warning', customMessage: $event })" />
 
-  <div
-    class="content bg-[#52301338] py-2 px-5 mt-2 mb-4 rounded-[20px] pr-2 max-h-[70vh] flex flex-col overflow-hidden">
-    <div class="flex items-center w-full pr-2">
-      <div
-        class="flex items-center w-11/12 h-14 my-2 mr-2 bg-[#52301300] text-[#523013] text-2xl font-extrabold shrink-0">
-        <div class="flex justify-center items-center h-full w-16">
-          <span class="text-2xl text-center">#</span>
-        </div>
-        <div class="flex flex-1 px-5 h-full items-center">
-          <div v-for="col in MascotaColumns" :key="'header-' + col.key" class="flex-1 text-center text-2xl">
-            {{ col.label }}
-          </div>
-        </div>
+  <CatalogosContainer>
+    <template #headers>
+      <div v-for="col in MascotaColumns" :key="'header-' + col.key" class="flex-1 text-center text-lg">
+        {{ col.label }}
       </div>
-      <div class="w-1/12"></div>
-    </div>
-    <div class="flex flex-col gap-2 overflow-y-auto flex-1 pr-2 pb-2">
+    </template>
+    
+    <template #content-cards>
       <CatalogosCard v-for="(mascota, index) in mascotas" :key="mascota.id" :item="mascota"
-        :numero="index as number + 1" :columnas="MascotaColumns" :isVisible="mascota.visibilidad === 'visible'"
+        :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1" :columnas="MascotaColumns" :isVisible="mascota.visibilidad === 'visible'"
         :is-fetching="isLoading(Number(mascota.id))" @cambiarEstado="handleCambiarEstado" @eliminar="handleEliminar"
         @editar="abrirModal(mascota)" />
-    </div>
+    </template>
 
-    <Pagination :pages="paginacion.last_page" v-model="paginacion.current_page"
-        @update:modelValue="obtenerMascotas" />
-  </div>
+    <template #pagination>
+      <Pagination :pages="paginacion.last_page" v-model="paginacion.current_page"
+          @update:modelValue="obtenerMascotas" />
+    </template>
+  </CatalogosContainer>  
 </template>
