@@ -28,7 +28,7 @@
     const cita = useCita();
     const dueño = ref<string>(props.cita.mascota.cliente.user.nombre);
     const mascota = ref<string>(props.cita.mascota.nombre);
-  //  const animal = ref<string>(props.cita.mascota.raza.animal.perro)
+    const animal = ref<string>(props.cita.mascota.raza.animal.perro)
    // const raza = ref<string>(props.cita.mascota.raza.nombre)
     const descripcion_consulta = ref<string>(props.cita.consulta.descripcion_consulta);
     const indicaciones = ref<string>('');
