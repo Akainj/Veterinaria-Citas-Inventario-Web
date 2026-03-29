@@ -9,7 +9,8 @@
         cita:any
     }>();
     const emit = defineEmits<{
-        (e: 'enviarDatos'): void
+        (e: 'enviarDatos'): void,
+        (e:'cerrar'):void
     }>();
     function withPopper(dropdownList:any, component:any, { width }:any) {
         dropdownList.style.width = width
