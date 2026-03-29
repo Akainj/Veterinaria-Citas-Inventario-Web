@@ -17,14 +17,14 @@ class ServiciosController extends Controller
 
     public function index(Request $request)
     {
-        /*
+        
        $this->authorize('viewAny',Servicios::class);
-       $servicios = Servicios::where('deleted_at','=',null) ->paginate(15);
+       $servicios = Servicios::all();
          if($servicios->isEmpty()){
             return $this->Respuesta(null,'No se encontraron servicios',404,null);
         }
         return $this->Respuesta(ServicioResource::collection($servicios),'15 servicios',200,null);
-        */
+        
 
         $servicios = Servicios::all();
         return response()->json($servicios, 200);
@@ -46,8 +46,8 @@ class ServiciosController extends Controller
 
     
     public function search(ServicioFilterRequest $request){
-        $this->authorize('viewAny',[Servicio::class]);
-        $servicios = Servicio::Filter($request)->paginate(15);
+        $this->authorize('viewAny',[Servicios::class]);
+        $servicios = Servicios::Filter($request)->paginate(15);
         if($servicios->isEmpty()){
             return $this->Respuesta(null,'No se encontraron servicios con los criterios de búsqueda',404,null);
         }

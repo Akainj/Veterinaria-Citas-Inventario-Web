@@ -6,6 +6,7 @@ use App\Http\Requests\CitaRequest;
 use App\Http\Resources\CitaResource;
 use Illuminate\Http\Request;
 use App\Models\Cita;
+use App\Models\Cliente;
 use App\Models\Mascota;
 use App\Models\TrabajadorHorario;
 use App\Services\CitaService;
@@ -70,5 +71,34 @@ class CitaController extends Controller
         return $this->Respuesta($citaService->search($request,$history),'citas encontradas',200,null);
 
     }
+    public function CitaFetchingCreate(Request $request){
+        $citaservice = new CitaService();
+        $this->authorize('viewAny',Cita::class);
+        $value = $citaservice->CitaFetchingCreate($request);
+        return $this->Respuesta($value,'datos enviaddos',200,null);
+    }
 
+    public function getMascotasCitas($id){
+        $citaservice = new CitaService();
+        $value = $citaservice->getMascotasCitas($id);
+        return $this->Respuesta($value,'datos enviaddos',200,null);
+    }
+
+    public function getClientes(Request $request){
+        $citaservice = new CitaService();
+        $value = $citaservice->getClientes($request->nombre);
+        return $this->Respuesta($value,'datos enviaddos',200,null);
+    }
+
+    public function getDisponibilidadHora($id,$fecha){
+        $citaservice = new CitaService();
+        $value = $citaservice->getDisponibilidadHora($id,$fecha);
+        return $this->Respuesta($value,'datos enviados',200,null);
+    }
+
+    public function prefetchingeditcita(Request $request,$id){
+        $citaservice = new CitaService();
+        $value = $citaservice->prefetchingeditcita($id,$request);
+        return $this->Respuesta($value,'datos enviados',200,null);
+    }
 }

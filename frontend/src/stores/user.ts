@@ -1,13 +1,15 @@
-import { defineStore } from "pinia";
+import {defineStore } from 'pinia';
 import {watch,reactive} from 'vue';
-export const useUserStore = defineStore("user",()=>{
-    const user = reactive<Record<string,any>>({
-        name:localStorage.getItem('name'),
-        rol:localStorage.getItem('rol'),
-    });
-    watch(user,(value)=>{
-        localStorage.setItem('name',value.name);
-        localStorage.setItem('rol',value.rol);
+import {token} from './auth';
+export const useUserStore = defineStore('user',()=>{
+    const stored = localStorage.getItem('user');
+    const {removeToken} = token();
+    const getUser = reactive<Record<string,any>>(stored ? JSON.parse(stored):{});
+    const setUser = (data:any)=>{
+        Object.assign(getUser,data);
+    };
+    watch(getUser,() => {
+        localStorage.setItem('user',JSON.stringify(getUser));
     })
-    return {user};
+    return {setUser,getUser,removeToken};
 });

@@ -1,11 +1,6 @@
 import rules, { validate } from '@/validations/rules';
 
 
-
-export function loginValidator(){
-
-}
-
 export function registerValidator(formData:Record<string,string>){
     const errors: Record<string,string>={};
     
@@ -23,7 +18,12 @@ export function registerValidator(formData:Record<string,string>){
     
 }
 
+export function ConsultaValidator(){
 
+}
+function getConsultaRules(){
+
+}
 
 
 

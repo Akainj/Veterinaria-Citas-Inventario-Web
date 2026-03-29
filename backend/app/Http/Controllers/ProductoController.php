@@ -16,11 +16,11 @@ class ProductoController extends Controller
     public function index(Request $request){
 
         $this->authorize('viewAny',Productos::class);
-        $productos = Productos::where('deleted_at','=',null)->paginate(15);
+        $productos = Productos::all();
         if($productos->isEmpty()){
             return $this->Respuesta(null,'No se encontraron productos',404,null);
         }
-        return $this->Respuesta(ProductoResource::collection($productos),'15 productos',200,null);
+        return $this->Respuesta(ProductoResource::collection($productos),'todos los productos',200,null);
     }
 
     public function search(ProductFilterRequest $request){
