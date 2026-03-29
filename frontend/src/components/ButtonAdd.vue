@@ -2,6 +2,9 @@
 const emit = defineEmits<{
     (e: 'abrirModal'): void
 }>();
+defineProps<{
+    texto?: string
+}>();
 </script>
 
 <template>

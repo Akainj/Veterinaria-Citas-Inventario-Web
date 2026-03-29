@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref,computed } from 'vue';
+import { ref ,watch} from 'vue';
 const props = defineProps<{
     type: string,
     selected: string
@@ -8,10 +8,21 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e: 'selected', type: string): void
 }>();
-
+const style = ref<string>('no-selected');
+/*
 const style= computed(()=>{
     return props.type === props.selected ? "selected" : "no-selected";
 })
+*/
+
+watch(()=>props.selected,()=>{
+    if(props.type == props.selected){
+        style.value ="selected";
+     }else{
+         style.value = "no-selected";
+     }
+});
+
 if(props.type == props.selected){
      style.value ="selected";
 }else{

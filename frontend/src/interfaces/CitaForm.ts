@@ -13,7 +13,7 @@ export interface CitaInterface{
 
 export interface serviceWrapper{
     servicio?:any;
-    productList: [];
+    productList: any[];
     servicio_id?:number;
     detalles_servicio?:string;
     precio_Servicio?:number;

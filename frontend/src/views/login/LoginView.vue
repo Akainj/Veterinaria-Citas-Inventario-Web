@@ -3,9 +3,9 @@ import ReclamarModal from '@/components/modals/ReclamarModal.vue';
 import { ref,computed,onMounted } from 'vue';
 
 import {token} from '@/stores/auth';
-import {useRouter} from 'vue-router';
-import {loginForm} from '@/data/loginForm';
-import AuthService from '@/services/AuthService';
+//import {useRouter} from 'vue-router';
+//import {loginForm} from '@/data/loginForm';
+//import AuthService from '@/services/AuthService';
 import {useUserStore} from '@/stores/user';
 import router from '@/router';
 import {fetchWithoutVerifying, fetchWithVerifying} from '@/services/api2';
@@ -35,10 +35,7 @@ onMounted(async () => {
             name:'nombre',
             rol:'rol'
         }));
-       const data2 = localStorage.getItem('user');
-       console.log(JSON.parse(data2));
-       console.log(typeof authStore);
-       console.log(authStore.getToken());
+      // const data2 = localStorage.getItem('user');
        UserStore.setUser({
            name:automaticLogin.data.value.data.nombre,
            rol:automaticLogin.data.value.data.rol.nombre

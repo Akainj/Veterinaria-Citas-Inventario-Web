@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ButtonAccept from '@/components/ButtonAccept.vue';
 import ChangeStateModal from '@/components/modals/ChangeStateModal.vue'
-import Dots from '@/components/Dots.vue';
+//import Dots from '@/components/Dots.vue';
 import {useUserStore} from '@/stores/user.ts';
 import ConsultaModal from '@/components/modals/ConsultaModal.vue';
 import {onMounted,onUnmounted,ref} from 'vue';
@@ -97,10 +97,10 @@ function modalestado(estado:string){
                 <p class="subtitle">Motivo:</p>
                 <div class="sub-wrapper">
                     <p class="text-info-card">{{cita.descripcion ?? 'no se especifico un motivo'}}</p>
-                    <ButtonAccept v-if="cita.estado==='en_proceso' &&  pinia.getUser.rol!='cliente' && !cita.consulta" :message="'Iniciar consulta'" :state="'en_proceso'" :id="cita.id" @modal='(state)=>modalestado(state)'/>
-                    <ButtonAccept v-else-if="cita.estado==='agendada' &&  pinia.getUser.rol!='cliente'" :message="'Aceptar'" :state="'agendada'" :id="cita.id" @modal='(state)=>modalestado(state)'/>
+                    <ButtonAccept v-if="cita.estado==='en_proceso' &&  pinia.getUser.rol!='cliente' && !cita.consulta" :message="'Iniciar consulta'" :state="'en_proceso'" :id="cita.id" @modal='(state:any)=>modalestado(state)'/>
+                    <ButtonAccept v-else-if="cita.estado==='agendada' &&  pinia.getUser.rol!='cliente'" :message="'Aceptar'" :state="'agendada'" :id="cita.id" @modal='(state:any)=>modalestado(state)'/>
                     <ButtonAccept v-else-if="cita.estado==='realizada'" :message="'ver consulta'" :state="'Completada'" :id="cita.id"/>
-                    <ButtonAccept v-else-if="cita.estado==='en_proceso' && cita.consulta" :message="'Generar ficha medica'" :state="'Consulta'" :id="cita.id" @modal='(state)=>modalestado(state)'/>
+                    <ButtonAccept v-else-if="cita.estado==='en_proceso' && cita.consulta" :message="'Generar ficha medica'" :state="'Consulta'" :id="cita.id" @modal='(state:any)=>modalestado(state)'/>
                     <p v-else-if="cita.estado==='cancelada'" class="cancel-text">Cancelada</p>
                 </div>
         </div>

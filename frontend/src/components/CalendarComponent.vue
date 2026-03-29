@@ -26,10 +26,10 @@ const emit = defineEmits<{
 const Meses: string[] = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
 
 const now: Date =  new Date()
-const month = ref<string>(now.getMonth())
-const year = ref<string>(now.getFullYear())
-const ThisYear = ref<string>(now.getFullYear());
-const ThisMonth = ref<string>(now.getMonth());
+const month = ref<any>(now.getMonth())
+const year = ref<any>(now.getFullYear())
+const ThisYear = ref<any>(now.getFullYear());
+const ThisMonth = ref<any>(now.getMonth());
 const isCurrentMonth = computed(() =>
   month.value === now.getMonth() && year.value === now.getFullYear()
 )
@@ -40,16 +40,16 @@ if(props.isForAppointment && month.value == ThisMonth.value && year.value <= Thi
 }
 // Días del mes anterior que se muestran
   const prevDays = computed(() => {
-  const startDay: Date = new Date(year.value, month.value, 1).getDay()
+  const startDay: any = new Date(year.value, month.value, 1).getDay()
   console.log('startDay: '+startDay);
-  const endPrev: Date = new Date(year.value, month.value, 0).getDate()
+  const endPrev: any = new Date(year.value, month.value, 0).getDate()
   console.log('endeprev: '+endPrev);
   return Array.from({ length: startDay }, (_, i) => endPrev - startDay + i + 1)
 })
 
 // Días del mes actual
 const currentDays = computed(() => {
-  const endDate:Date =  new Date(year.value, month.value + 1, 0).getDate()
+  const endDate: any =  new Date(year.value, month.value + 1, 0).getDate()
   return Array.from({ length: endDate }, (_, i) => i + 1)
 })
 

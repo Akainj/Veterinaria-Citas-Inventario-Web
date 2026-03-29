@@ -1,6 +1,5 @@
     <script setup lang='ts'>
-    import {ref,watch,reactive,watchEffect} from 'vue';
-    import ServiceModal from '@/components/modals/ServiceModal.vue';
+    import {ref,reactive,watchEffect} from 'vue';
     import type {consultafinalInterface,ProductoWrapper,serviceWrapper} from '@/interfaces/CitaForm.ts';
     import vSelect from 'vue-select';
     import 'vue-select/dist/vue-select.css';
@@ -9,8 +8,10 @@
     const props = defineProps<{
         cita:any
     }>();
-
-    function withPopper(dropdownList, component, { width }) {
+    const emit = defineEmits<{
+        (e: 'enviarDatos'): void
+    }>();
+    function withPopper(dropdownList:any, component:any, { width }:any) {
         dropdownList.style.width = width
         const popper = createPopper(component.$refs.toggle, dropdownList, {
             placement: 'top', 
@@ -21,21 +22,21 @@
         return () => popper.destroy()
     }
 
-    let arrayservicioselected=[];
-    let arrayproductosselected =[];
+    let arrayservicioselected:any=[];
+    //let arrayproductosselected:any =[];
     const cita = useCita();
     const dueño = ref<string>(props.cita.mascota.cliente.user.nombre);
     const mascota = ref<string>(props.cita.mascota.nombre);
-    const animal = ref<string>(props.cita.mascota.raza.animal.perro)
-    const raza = ref<string>(props.cita.mascota.raza.nombre)
+  //  const animal = ref<string>(props.cita.mascota.raza.animal.perro)
+   // const raza = ref<string>(props.cita.mascota.raza.nombre)
     const descripcion_consulta = ref<string>(props.cita.consulta.descripcion_consulta);
     const indicaciones = ref<string>('');
     const tipocita = ref<string>(props.cita.tipo)
-    console.log(props.cita.pre_diagnostico);
+   // console.log(props.cita.pre_diagnostico);
     const prediagnostico = ref<string>(props.cita.consulta.pre_diagnostico);
     const productos = ref<any>(cita.consultaProductos());
     const servicios = ref<any>(cita.consultaServicios());
-    console.log(productos.data?.data)
+   // console.log(productos.data?.data)
     const consultaobject = reactive<consultafinalInterface>({
         pre_diagnostico:prediagnostico.value,
         descripcion_consulta:descripcion_consulta.value,
@@ -70,7 +71,7 @@
     },{deep:true})
     */
 
-    function calcularSubtotal(producto,servicio){
+    function calcularSubtotal(producto:any,servicio:any){
         console.log(producto);
         if(!producto.tipo_venta || !producto.cantidad_usada ||isNaN(producto.cantidad_usada)){
             producto.subtotal = 0
@@ -85,14 +86,14 @@
         }else{
             producto.subtotal=0;
         }
-        servicio.precio_producto = servicio.productos.reduce((sum,p)=>sum+p.subtotal,0)
+        servicio.precio_producto = servicio.productos.reduce((sum:any,p:any)=>sum+p.subtotal,0)
         servicio.total = Number(servicio.precio_producto ) + Number(servicio.precio_Servicio);
     }
     //myserviceobject?.productos.push(myproductobject)
     //consultaobject?.servicios.push(myserviceobject)
 
 
-    function addproducto(awa){
+    function addproducto(awa:any){
         const myserviceobject = reactive<serviceWrapper>({
             servicio:awa,
             productList:[...productos.value.data.data],
@@ -107,11 +108,11 @@
         console.log(consultaobject);
     }
 
-    function TotalProductos(servicio){
+    function TotalProductos(servicio:any){
         servicio.total = (Number(servicio.precio_Servicio) + Number(servicio.precio_producto));
     }
 
-    function añadirProducto(product,servicio){
+    function añadirProducto(product:any,servicio:any){
         const myproductobject = reactive<ProductoWrapper>({
             producto:product,
             producto_id:product.id,
@@ -119,7 +120,7 @@
             tipo_venta:"",
             subtotal:0
         }); 
-        const index:number = servicio.productList.findIndex((p)=>{
+        const index:number = servicio.productList.findIndex((p:any)=>{
             return p.id == product.id
         })
         servicio.productos.push(myproductobject);
@@ -131,8 +132,8 @@
             error:productos.value.data.error
         }*/
     }
-    function cosaseleccionada(awa){
-        const index:number =  servicios.value.data.data.findIndex((element)=>{
+    function cosaseleccionada(awa:any){
+        const index:number =  servicios.value.data.data.findIndex((element:any)=>{
             return element.id == awa.id
         })
         servicios.value.data.data.splice(index,1);
@@ -150,18 +151,9 @@
     }
 
 
-    function medidaRule(medida,producto){
-        console.log(producto);
-        switch (medida) {
-            case 'Total':
-                
-                break;
-            case 'Fraccionado':
-                
-                break;   
-            default:
-                break;
-        }
+
+    function enviarDatos(){
+        console.log('TODO');
     }
     </script>
 
@@ -186,7 +178,7 @@
 
                     <div>
                         <p>descripcion</p>
-                        <p>{{descripcion}}</p>
+                        <!-- <p>{{descripcion}}</p> -->
                     </div>
                     <div>
                         <p>indicaciones</p>
@@ -214,8 +206,8 @@
                     :key="servicios.data?.data.length"
                     :calculate-position=" withPopper"
                             append-to-body
-                    @option:selected ='(selectedOption)=>cosaseleccionada(selectedOption)'
-                    :getOptionLabel="(object)=>object.nombre"
+                    @option:selected ='(selectedOption:any)=>cosaseleccionada(selectedOption)'
+                    :getOptionLabel="(object:any)=>object.nombre"
                     placeholder="Añadir un nuevo servicio"
                     />
                     </div>
@@ -228,24 +220,24 @@
                             <v-select
                             :key="servicewrapper?.productList.length"
                             :options="servicewrapper?.productList??[]"
-                            :getOptionLabel="(options)=>options.nombre"
+                            :getOptionLabel="(options:any)=>options.nombre"
                             placeholder="Añadir un nuevo producto"
                             :calculate-position=" withPopper"
                             append-to-body
-                            @option:selected="(producto)=>añadirProducto(producto,servicewrapper)"
+                            @option:selected="(producto:any)=>añadirProducto(producto,servicewrapper)"
                             />
                             </div>
                             <div v-for="producto in servicewrapper.productos" class="cita-final-wrapper productos">
                             <p>Producto: {{producto.producto.nombre}}</p>
                                 <p>Cantidad usada</p>
-                                <input type="text" name="" value="" pattern="[0-9]*" v-model="producto.cantidad_usada" placeholder="0"   @input="calcularSubtotal(producto,servicewrapper)">
+                                <input type="text" name=""  pattern="[0-9]*" v-model="producto.cantidad_usada" placeholder="0"   @input="calcularSubtotal(producto,servicewrapper)">
                                 <p>Tipo de venta</p>
                                 <v-select
                                 :options="['Total','Fraccionado']"
                                 :searchable="false"
                                 :calculate-position=" withPopper"
                                 append-to-body
-                                @option:selected="(medida)=>calcularSubtotal(producto,servicewrapper)" 
+                                @option:selected="calcularSubtotal(producto,servicewrapper)" 
                                 v-model="producto.tipo_venta"
                                 placeholder="Seleccione un tipo"
                                 /> <!--cambiar coso ese de medidaRule-->
@@ -256,7 +248,7 @@
                     <div clasS="cita-final-wrapper servicio">
                             <div>
                                 <p>Precio del servicio</p>
-                                <input type="" name="" value="" v-model="servicewrapper.precio_Servicio" @input="TotalProductos(servicewrapper)">
+                                <input type="" name=""  v-model="servicewrapper.precio_Servicio" @input="TotalProductos(servicewrapper)">
                             </div>
                             <div>
                                 <p>Total Producto</p>

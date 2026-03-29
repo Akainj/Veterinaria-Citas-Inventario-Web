@@ -23,7 +23,7 @@ export function useCita(){
         return Service.CitaService.citastore(payload)
     }
     
-    const changestatus = (id:number,payload:string)=>{
+    const changestatus = (id:number,payload:any)=>{
         return Service.CitaService.changestatus(id,payload);
     }
 

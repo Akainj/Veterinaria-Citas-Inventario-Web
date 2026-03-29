@@ -4,10 +4,10 @@ import Sidebar from '@/components/Sidebar.vue';
 import ButtonVoid from '@/components/ButtonVoid.vue';
 import {fetchWithVerifying} from '@/services/api2';
 import router from '@/router';
-import {token} from '@/stores/auth';
+//import {token} from '@/stores/auth';
 import {useUserStore} from '@/stores/user';
 const UserStore = useUserStore();
-const authStore = token();
+//const authStore = token();
 async function cerrarSesion(){
     const response = await fetchWithVerifying('auth/logout').post().json();
     if(response.statusCode.value==200){

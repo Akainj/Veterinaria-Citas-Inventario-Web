@@ -18,7 +18,7 @@ const CitaService = {
     citastore(payload:any){
         return fetchWithVerifying('cita/store').post(payload).json();
     },
-    changestatus(id:number,payload:string){
+    changestatus(id:number,payload:any){
     return fetchWithVerifying('cita/changeStatus/'+id).patch(payload).json();
     },
     prefetchingEditCita(id:number){
