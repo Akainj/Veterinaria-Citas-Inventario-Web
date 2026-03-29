@@ -44,7 +44,7 @@ const routes: RouteRecordRaw[] = [
       {
       path: 'main',
       name: 'main',
-      component: () => import('../views/perfil/MainView.vue'),
+      component: MainView,
       },
       {
       path: 'perfil',

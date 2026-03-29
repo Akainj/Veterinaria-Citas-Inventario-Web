@@ -15,11 +15,12 @@ use Illuminate\Http\Request;
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
+Route::get('/user',[AuthController::class,'user'])->middleware('auth:sanctum');
 Route::post('/createUserdigital',[AuthController::class,'CreateUserDigital']);
 Route::post('/createUserirl',[AuthController::class,'CreateUserIRL']);
 Route::post('/createTrabajador',[AuthController::class,'CreateTrabajador']);
 Route::post('/login',[AuthController::class,'login']);
-Route::post('/logout',[AuthController::class,'logout']);
+Route::post('/logout',[AuthController::class,'logout'])->middleware('auth:sanctum');
 Route::patch('/verificarcuenta',[AuthController::class,'VerificarCuenta']);
 Route::post('/generatetoken',[AuthController::class,'GenerateToken']);
 Route::post('/reclamarcuenta',[AuthController::class,'ReclamarCuenta']);
@@ -77,6 +78,12 @@ Route::patch('/update/{id}',[CitaController::class,'update']);
 Route::patch('/cancel/{id}',[CitaController::class,'cancel']);
 Route::patch('/changeStatus/{id}',[CitaController::class,'changeStatus']);
 Route::post('/search/{history?}',[CitaController::class,'search']);
+//endpoints para generar citas --> buscadores
+Route::get('/prefetching-cita',[CitaController::class,'CitaFetchingCreate']);
+Route::get('/prefetchingeditcita/{id}',[CitaController::class,'prefetchingeditcita']);
+Route::post('/clientes',[CitaController::class,'getClientes']);
+Route::get('/mascotas/{id}',[CitaController::class,'getMascotasCitas']);
+Route::get('/disponibilidad/{trabajador}/{fecha}',[CitaController::class,'getDisponibilidadHora']);
 });
 
 //-------------------------------------------------------
@@ -108,7 +115,7 @@ Route::prefix('mascotas')
 });
 
 // manejo de consultas
-Route::prefix('consulta')->group(function () {
+Route::prefix('consulta')->middleware('auth:sanctum')->group(function () {
     Route::post('/store', [ConsultaController::class, 'store']);
     Route::patch('/update/{id}', [ConsultaController::class, 'update']);
     Route::get('/show/{id}', [ConsultaController::class, 'show']);
@@ -140,7 +147,10 @@ Route::prefix('trabajador')->group(function () {
     Route::put('/trabajadores/{id}/activar', [TrabajadorController::class, 'activarTrabajador']);
 });
 
-//ruta de prueba
+//ruta de 
+
+/*
 Route::get('/auth/user',function(Request $request){
     return response()->json(['data'=>$request->user()],200);
 })->middleware('auth:sanctum');
+*/
