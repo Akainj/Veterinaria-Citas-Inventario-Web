@@ -16,9 +16,10 @@ class ConsultaController extends Controller
 {
     use ApiResponse, AuthorizesRequests;
 
-    public function store(ConsultaRequest $request, $idCita)
+    public function store(ConsultaRequest $request)
     {
-        $cita = Cita::find($idCita);
+        
+        $cita = Cita::find($request->cita_id);
         if (!$cita) {
             return $this->respuesta(null, 'Cita no encontrada', 404);
         }
@@ -47,7 +48,7 @@ class ConsultaController extends Controller
                 'total_producto' => $datos['total_producto'] ?? 0,
                 'total' => $datos['total'] ?? 0
             ]);
-
+            /*
             foreach ($datos['servicios'] as $servicio) {
 
                 $consultaServicio = $consulta->consultaServicios()->create([
@@ -71,6 +72,7 @@ class ConsultaController extends Controller
                     }
                 }
             }
+                */
             DB::commit();
 
             $consulta->load(

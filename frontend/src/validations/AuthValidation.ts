@@ -1,10 +1,5 @@
 import rules, { validate } from '@/validations/rules';
-import {User} from '@/data/RegistroCliente';
-import { CampoForm } from '@/interfaces/CamposForm';
-import {reactive} from 'vue';
-export function loginValidator(){
 
-}
 
 export function registerValidator(formData:Record<string,string>){
     const errors: Record<string,string>={};
@@ -23,7 +18,12 @@ export function registerValidator(formData:Record<string,string>){
     
 }
 
+export function ConsultaValidator(){
 
+}
+function getConsultaRules(){
+
+}
 
 
 

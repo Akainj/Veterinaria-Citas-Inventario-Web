@@ -32,7 +32,7 @@ Route::patch('/setpassword',[AuthController::class,'SetContraseña']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
-   // Route::get('/index',[ProductoController::class,'index']);
+    Route::get('/index',[ProductoController::class,'index']);
     Route::post('/store',[ProductoController::class,'store']);
     Route::patch('/update/{id}',[ProductoController::class,'update']);
     Route::post('/search',[ProductoController::class,'search']);
@@ -112,7 +112,7 @@ Route::prefix('mascotas')
 });
 
 // manejo de consultas
-Route::prefix('consulta')->group(function () {
+Route::prefix('consulta')->middleware('auth:sanctum')->group(function () {
     Route::post('/store', [ConsultaController::class, 'store']);
     Route::patch('/update/{id}', [ConsultaController::class, 'update']);
     Route::get('/show/{id}', [ConsultaController::class, 'show']);

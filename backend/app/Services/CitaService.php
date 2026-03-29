@@ -144,7 +144,7 @@ class CitaService{
                 'mascota.raza',
                 'mascota.raza.animal',
                 'horarioTrabajador.trabajador.user',
-                'mascota.cliente.user',
+                'mascota.cliente.user'=>function($q){$q->withTrashed();},
                 'horarioTrabajador.horario',
                 'consulta'
         ]);
@@ -237,7 +237,7 @@ class CitaService{
                 $query->where('tipo', $request->tipo);
             });
           //  ->paginate(15);
-    return $queryBuilder->orderby('fecha')->paginate(15);
+    return $queryBuilder->orderByRaw('(select count(*) from consultas where consultas.cita_id = citas.id)Desc')->orderby('fecha')->paginate(15);
 }
 
     public function CitaFetchingCreate(Request $request){

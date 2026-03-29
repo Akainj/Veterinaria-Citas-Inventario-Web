@@ -9,5 +9,31 @@ export interface CitaInterface{
     mascota?:string;
     trabajador?:string;
     cliente?:string;
+}
 
+export interface serviceWrapper{
+    servicio?:any;
+    productList: [];
+    servicio_id?:number;
+    detalles_servicio?:string;
+    precio_Servicio?:number;
+    precio_producto?:number;
+    total?:number;
+    productos:ProductoWrapper[];
+}
+export interface ProductoWrapper{
+    producto:any;
+    producto_id?:number;
+    cantidad_usada?:number;
+    tipo_venta?:any
+    subtotal?:number
+}
+export interface consultafinalInterface{
+      pre_diagnostico:string;
+      descripcion_consulta:string;
+      indicaciones:string;
+      total_servicios:number;
+      total_producto:number;
+      total:number;
+      servicios:serviceWrapper[]
 }

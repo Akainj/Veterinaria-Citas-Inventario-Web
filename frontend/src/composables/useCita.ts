@@ -34,5 +34,22 @@ export function useCita(){
     const updateCita = (id:number,payload:any)=>{
         return Service.CitaService.updateCita(id,payload);
     }
-    return {ObtenerCita,ObtenerPrefetchingCita,getMascotasCitas,getClientesCitas, getDisponibilidadHora, citastore, changestatus, prefetchingEditCita, updateCita}
+
+    const consultaStore = (payload:any)=>{
+        return Service.CitaService.consultaStore(payload);
+    }
+
+    const consultaUpdate = (id:number,payload:any)=>{
+        return Service.CitaService.consultaUpdate(id,payload);
+    }
+
+    const consultaProductos= ()=>{
+        return Service.CitaService.consultaProductos();
+    }
+
+    const consultaServicios= ()=>{
+        return Service.CitaService.consultaServicios();
+    }
+    return {ObtenerCita,ObtenerPrefetchingCita,getMascotasCitas,getClientesCitas, getDisponibilidadHora, citastore, changestatus, prefetchingEditCita, updateCita, consultaStore,consultaUpdate,consultaServicios,consultaProductos
+    }
 }

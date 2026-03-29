@@ -8,7 +8,8 @@ const props = defineProps<{
   allowPast?: boolean       // permite fechas pasadas
   allowFetcing?:boolean
   isForAppointment?:boolean,
-  shouldBeClienteDissable?:boolean
+  shouldBeClienteDissable?:boolean,
+  shouldJustView?:boolean
 }>()
   const shouldBeClienteDissableref = ref<boolean|null>(props.shouldBeClienteDissable);
 if(shouldBeClienteDissableref.value && pinia.getUser.rol=="cliente"){
@@ -79,7 +80,7 @@ function isDisabled(day: number) {
   const date = new Date(year.value, month.value, day)
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
-  
+  if(props.shouldJustView)return true;
   if(date.getDay()==0 && props.isForAppointment)return true
   if (props.allowFuture && !props.allowPast){
     if(pinia.getUser.rol=='cliente'){
@@ -138,9 +139,9 @@ function nextMonth() {
 <template>
   <div class="calendar">
     <div class="calendar-header">
-      <button class="nav-btn" @click="prevMonth" :disabled="shouldBeDissabled">&#8249;</button>
+      <button class="nav-btn" @click="prevMonth" :disabled="shouldBeDissabled || shouldJustView">&#8249;</button>
       <span class="month-label">{{ Meses[month] }} {{ year }}</span>
-      <button class="nav-btn" @click="nextMonth" :disabled="!allowFuture && isCurrentMonth">&#8250;</button>
+      <button class="nav-btn" @click="nextMonth" :disabled="shouldJustView ||(!allowFuture && isCurrentMonth)">&#8250;</button>
     </div>
 
     <div class="calendar-grid">

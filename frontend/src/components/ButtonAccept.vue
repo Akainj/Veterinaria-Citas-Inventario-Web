@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useCita} from '@/composables/useCita.ts';
-import ChangeStateModal from '@/components/modals/ChangeStateModal.vue'
+
 import {ref,watch} from 'vue';
 
 const props = defineProps<{
@@ -9,8 +9,11 @@ const props = defineProps<{
     id:number
 }>();
 
+const emit = defineEmits<{
+    (e:'modal',state:string):void
+}>()
 
-const visibilityModal = ref<boolean>(false);
+
 
 
 </script>
@@ -21,8 +24,7 @@ const visibilityModal = ref<boolean>(false);
         <p> hohola como la</p>
        </div>
     </div>-->
-    <ChangeStateModal v-if="visibilityModal" :state="state":id="id" @cerrar="visibilityModal=false"/>
-    <button type="" class="btn-style" @click="visibilityModal= !visibilityModal">
+    <button type="" class="btn-style" @click="emit('modal',state)">
         {{props.message}}
     </button>
 </template>

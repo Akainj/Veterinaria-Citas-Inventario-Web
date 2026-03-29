@@ -19,7 +19,7 @@ const  clienteSeleccionado = ref<any>('');
 function withPopper(dropdownList, component, { width }) {
     dropdownList.style.width = width
     const popper = createPopper(component.$refs.toggle, dropdownList, {
-        placement: 'top',  // o 'bottom', 'auto'
+        placement: 'top', 
         modifiers: [
             { name: 'offset', options: { offset: [0, -1] } }
         ]

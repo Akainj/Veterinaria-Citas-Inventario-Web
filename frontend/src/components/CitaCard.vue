@@ -3,8 +3,9 @@ import ButtonAccept from '@/components/ButtonAccept.vue';
 import ChangeStateModal from '@/components/modals/ChangeStateModal.vue'
 import Dots from '@/components/Dots.vue';
 import {useUserStore} from '@/stores/user.ts';
-
+import ConsultaModal from '@/components/modals/ConsultaModal.vue';
 import {onMounted,onUnmounted,ref} from 'vue';
+import FichaModal from '@/components/modals/FichaModal.vue';
 const Nav = ref<HTMLElement | null>(null)
 const isOpen = ref(false);
 console.log(isOpen);
@@ -29,7 +30,7 @@ const Day:Date = new Date();
 const canBeShown = ref<boolean>(false)
 const MyDay  = props.cita?.fecha.slice(0,10);
 const myNewDate = new Date(MyDay)
-
+ 
 // const suma = myNewDate?.getFullYear() - Day.getFullYear() + myNewDate?.getMonth() - Day.getMonth() +myNewDate?.getDate() - Day.getDate()
     const utc1 = new Date(Day.getFullYear(), Day.getMonth(), Day.getDate());
     const utc2 = new Date(myNewDate.getFullYear(), myNewDate.getMonth(), myNewDate.getDate());
@@ -40,10 +41,38 @@ const myNewDate = new Date(MyDay)
     }
 
 const visibilityModal = ref<boolean>(false);
+const state = ref<string>('')
+
+function changeStatus(estado:string){
+    state.value = estado
+    visibilityModal.value = true;
+}
+const showConsultaModal = ref<boolean>(false);
+const showFichaModal = ref<boolean>(false);
+function modalestado(estado:string){
+    console.log('owow');
+    switch (estado) {
+        case 'en_proceso':
+            showConsultaModal.value = true;
+            break;
+        case 'Consulta':
+            showFichaModal.value = true;
+            break;
+        case 'agendada':
+            state.value = 'en_proceso'
+            visibilityModal.value = true;
+            break;
+        default:
+            break;
+    }
+}
 </script>
 
 <template>
-<ChangeStateModal v-if="visibilityModal" :state="'agendada'":id="cita.id" @cerrar="visibilityModal=false"/>
+
+<ConsultaModal v-if="showConsultaModal":cita="cita" @cerrar="showConsultaModal=false"/>
+<FichaModal v-if="showFichaModal":cita="cita"/>
+<ChangeStateModal v-if="visibilityModal" :state="state":id="cita.id" @cerrar="visibilityModal=false"/>
     <div class="card-wrapper">
         <div class="dots" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown)" ref="Nav"@click="isOpen=!isOpen">
             <p class="dots-sub" >. . . </p>
@@ -51,10 +80,10 @@ const visibilityModal = ref<boolean>(false);
                 <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)">
                     Editar
                 </div>
-                <div v-if="cita.estado!='agendada'" @click="visibilityModal=true">
+                <div v-if="cita.estado!='agendada'" @click="changeStatus('agendada')">
                     cambiar estado
                 </div>
-                <div v-if="cita.estado!='en_proceso'">
+                <div v-if="cita.estado!='en_proceso'" @click="changeStatus('cancelada')">
                     Cancelar
                 </div>
             </div>
@@ -68,9 +97,10 @@ const visibilityModal = ref<boolean>(false);
                 <p class="subtitle">Motivo:</p>
                 <div class="sub-wrapper">
                     <p class="text-info-card">{{cita.descripcion ?? 'no se especifico un motivo'}}</p>
-                    <ButtonAccept v-if="cita.estado==='en_proceso' &&  pinia.getUser.rol!='cliente'" :message="'Iniciar consulta'" :state="'en_proceso'" :id="cita.id"/>
-                    <ButtonAccept v-else-if="cita.estado==='agendada' &&  pinia.getUser.rol!='cliente'" :message="'Aceptar'" :state="'en_proceso'" :id="cita.id"/>
-                    <ButtonAccept v-else-if="cita.estado==='realizada'" :message="'ver consulta'" :state="'Completada'"/>
+                    <ButtonAccept v-if="cita.estado==='en_proceso' &&  pinia.getUser.rol!='cliente' && !cita.consulta" :message="'Iniciar consulta'" :state="'en_proceso'" :id="cita.id" @modal='(state)=>modalestado(state)'/>
+                    <ButtonAccept v-else-if="cita.estado==='agendada' &&  pinia.getUser.rol!='cliente'" :message="'Aceptar'" :state="'agendada'" :id="cita.id" @modal='(state)=>modalestado(state)'/>
+                    <ButtonAccept v-else-if="cita.estado==='realizada'" :message="'ver consulta'" :state="'Completada'" :id="cita.id"/>
+                    <ButtonAccept v-else-if="cita.estado==='en_proceso' && cita.consulta" :message="'Generar ficha medica'" :state="'Consulta'" :id="cita.id" @modal='(state)=>modalestado(state)'/>
                     <p v-else-if="cita.estado==='cancelada'" class="cancel-text">Cancelada</p>
                 </div>
         </div>

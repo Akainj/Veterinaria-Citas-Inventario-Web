@@ -26,6 +26,18 @@ const CitaService = {
     },
     updateCita(id:number,payload:any){
         return fetchWithVerifying('cita/update/'+id).patch(payload).json();
+    },
+    consultaStore(payload:any){
+        return fetchWithVerifying('consulta/store').post(payload).json();
+    },
+    consultaUpdate(id:number,payload:any){
+        return fetchWithVerifying('consulta/update/'+id).patch(payload).json();
+    },
+    consultaProductos(){
+        return fetchWithVerifying('producto/index').get().json();
+    },
+    consultaServicios(){
+        return fetchWithVerifying('servicio/index').get().json();
     }
 }
 export default {CitaService}
