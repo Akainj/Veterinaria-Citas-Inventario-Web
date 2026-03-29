@@ -23,6 +23,4 @@ class MascotaResource extends JsonResource
             'visibilidad' => $this->visibilidad,
         ];
     }
-
-    public function 
 }
