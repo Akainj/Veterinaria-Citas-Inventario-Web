@@ -21,10 +21,11 @@ export function registerValidator(formData:Record<string,string>){
 export function ConsultaValidator(){
 
 }
+/*
 function getConsultaRules(){
 
 }
-
+*/
 
 
 function getRules(field: string,extraValues?:Record<string,any>){

@@ -1,31 +1,31 @@
 <script setup lang="ts">
-import CalendarComponente from '@/components/CalendarComponent.vue';
+//import CalendarComponente from '@/components/CalendarComponent.vue';
 import {ref,computed,watch} from 'vue';
-import vSelect from "vue-select";
-import { createPopper } from '@popperjs/core'
+//import vSelect from "vue-select";
+//import { createPopper } from '@popperjs/core'
 import {useCita} from '@/composables/useCita.ts';
 import 'vue-select/dist/vue-select.css'; 
-import type {PrediagnosticoInterface} from '@/interfaces/CitaForm.ts'
+//import type {PrediagnosticoInterface} from '@/interfaces/CitaForm.ts'
 
 const props = defineProps<{
     cita:any
 }>();
 
 const emit = defineEmits<{
-    (e:'cerrar')
+    (e:'cerrar'):void
 }>();
 console.log(props.cita);
 
 const dueño = ref<string>(props.cita.mascota.cliente.user.nombre);
 const mascota = ref<string>(props.cita.mascota.nombre);
-const animal = ref<string>(props.cita.mascota.raza.animal.perro)
-const raza = ref<string>(props.cita.mascota.raza.nombre)
+//const animal = ref<string>(props.cita.mascota.raza.animal.perro)
+//const raza = ref<string>(props.cita.mascota.raza.nombre)
 const descripcion = ref<string>(props.cita.descripcion??'esta cita no tiene descripcion')
 const trabajador = ref<string>(props.cita.horario_trabajador.trabajador.user.nombre)
 const descripcion_consulta = ref<string>('');
 const tipocita = ref<string>(props.cita.tipo)
 const prediagnostico = ref<string>('');
-const payload = computed<PrediagnosticoInterface>(()=>{
+const payload = computed<any>(()=>{
     return {
             prediagnostico: prediagnostico.value,
             descripcion_consulta: descripcion_consulta.value

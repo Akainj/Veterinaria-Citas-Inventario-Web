@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref,reactive,computed,watch,onMounted,onUnmounted } from 'vue';
-import CitaInterface from '../interfaces/CitaInterface';
+import { ref,computed,onMounted,onUnmounted } from 'vue';
+//import CitaInterface from '../interfaces/CitaInterface';
 const isOpen = ref(false);
 const props = defineProps<{
   user:any
@@ -16,7 +16,7 @@ const handleClickOutside = (event: MouseEvent) => {
   }
 }
 const emit = defineEmits<{
-    (e:'search',search:CitaInterface):void
+    (e:'search',search:any):void
 }>();
 /*modal search inputs */
 const raza = ref<string>('');
@@ -28,7 +28,7 @@ const trabajador = ref<string>('');
 const cliente = ref<string>('');
 const exclude_deleted = ref<boolean>(false);
 const tipo = ref<string>('');
-const search = computed<CitaInterface>(()=>({
+const search = computed<any>(()=>({
   raza: raza.value,
   fecha: fecha.value,
   fecha_final:fecha_final.value,
@@ -87,27 +87,27 @@ console.log(props.user.getUser.rol);
             </div>
             <div class="wrapper-filter-generic">
               <label for="razas">Razas</label>
-              <input type="text" name="razas" value="" placeholder="Razas" class="wrapper-input" v-model="raza">
+              <input type="text" name="razas"  placeholder="Razas" class="wrapper-input" v-model="raza">
             </div>
             <div class="wrapper-filter-generic">
               <label for="tipo">Tipo</label>
-              <input type="text" name="tipo" value="" placeholder="Tipo" class="wrapper-input" v-model="tipo">
+              <input type="text" name="tipo"  placeholder="Tipo" class="wrapper-input" v-model="tipo">
             </div>
             <div v-if="props.user.getUser.rol !== 'cliente'" class="wrapper-filter-generic">
               <label for="cliente">Cliente</label>
-              <input type="text" name="cliente" value="" placeholder="Cliente" class="wrapper-input" v-model="cliente">
+              <input type="text" name="cliente"  placeholder="Cliente" class="wrapper-input" v-model="cliente">
             </div>
             <div v-if="props.user.getUser.rol !== 'trabajador'" class="wrapper-filter-generic">
               <label for="trabajador">Veterinario</label>
-              <input type="text" name="trabajador" value="" placeholder="Veterinario" class="wrapper-input" v-model="trabajador">
+              <input type="text" name="trabajador"  placeholder="Veterinario" class="wrapper-input" v-model="trabajador">
             </div>
             <div class="wrapper-filter-generic">
               <label for="mascota">Mascota</label>
-              <input type="text" name="mascota" value="" placeholder="Tipo" class="wrapper-input" v-model="mascota"> 
+              <input type="text" name="mascota"  placeholder="Tipo" class="wrapper-input" v-model="mascota"> 
             </div>
             <div class="wrapper-filter-generic">
               <label for="animal">Animal</label>
-              <input type="text" name="animal" value="" placeholder="Tipo" class="wrapper-input" v-model="animal"> 
+              <input type="text" name="animal"  placeholder="Tipo" class="wrapper-input" v-model="animal"> 
             </div>
             <div class="wrapper-header-line">
             <div class="line"></div><span class="header-dropdown">Fecha</span> <div class="line"> </div>
@@ -115,11 +115,11 @@ console.log(props.user.getUser.rol);
           <div class="date-wrapper">
             <div class="date-subwrapper">
               <label for="Tipo" class="tittle-wrapper-date">Inicial</label>
-              <input type="date" name="Tipo" value="" placeholder="Tipo" disabled="true">
+              <input type="date" name="Tipo"  placeholder="Tipo" disabled="true">
             </div>
             <div class="date-subwrapper">
               <label for="Tipo" class="tittle-wrapper-date">Final</label>
-              <input type="date" name="Tipo" value="" placeholder="Tipo" disabled="true">
+              <input type="date" name="Tipo"  placeholder="Tipo" disabled="true">
             </div>
           </div>
           <div class="wrapper-btn">

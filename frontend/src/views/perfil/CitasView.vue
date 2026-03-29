@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // import TODO from '@/components/TODO.vue';
-import GenericModal from '@/components/modals/GenericModal.vue';
-import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
+//import GenericModal from '@/components/modals/GenericModal.vue';
+//import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 import ToggleType from '@/components/ToggleType.vue';
 import ButtonAdd from '@/components/ButtonAdd.vue';
 import FilterButtonCita from '@/components/FilterButtonCita.vue';
@@ -10,7 +10,7 @@ import { ref,watch,computed,onMounted } from 'vue';
 import  {useCita} from '@/composables/useCita';
 import {useUserStore} from '@/stores/user';
 import {CitaInterface} from '@/interfaces/CitaForm';
-import AppointMentModalAdd from '@/components/modals/AppointMentModalAdd.vue';
+import AppointMentModalAdd from '@/components/modals/AppointmentModalAdd.vue';
 import EditModalAppointment from '@/components/modals/EditModalAppointment.vue';
 
 const showModalEdit = ref<boolean>(false);
@@ -56,7 +56,7 @@ watch(payload,()=>{
     response.value =  useCita().ObtenerCita(payload)
 });
 
-function editModal(cita){
+function editModal(cita:any){
     console.log(cita);
     selectedCita.value = cita;
     showModalEdit.value =true;

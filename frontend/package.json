@@ -23,6 +23,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.2.1",
     "@types/node": "^25.3.3",
+    "@types/vue-select": "^3.16.8",
     "@vitejs/plugin-vue": "^6.0.4",
     "prettier": "3.8.1",
     "tailwindcss": "^4.2.1",

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useUserStore} from "@/stores/user";
-import {ref,watch,onMounted,onUnmounted,computed} from "vue";
+import {ref,watch,computed} from "vue";
 import {useCita} from "@/composables/useCita";
 import CalendarComponent from "@/components/CalendarComponent.vue";
 import vSelect from "vue-select";
@@ -24,8 +24,8 @@ console.log('cita seleccionada')
 console.log(props.cita);
 const pinia = useUserStore();
 const  clienteSeleccionado = ref<string>(props.cita.mascota.cliente.user.nombre);
-
-function withPopper(dropdownList, component, { width }) {
+//popper widht --> width:any
+function withPopper(dropdownList:any, component:any, { width }:any) {
     dropdownList.style.width = width
     const popper = createPopper(component.$refs.toggle, dropdownList, {
         placement: 'top',  // o 'bottom', 'auto'
@@ -36,7 +36,7 @@ function withPopper(dropdownList, component, { width }) {
     return () => popper.destroy()
 }
 const prefetching = ref<any>(null);
-const showOwner = ref<boolean>(false);
+//const showOwner = ref<boolean>(false);
 if(pinia.getUser.rol!='cliente'){
     console.log('entro')
     const {data:fetching}= useCita().prefetchingEditCita(props.cita.id);
@@ -59,7 +59,7 @@ const tipocita = ref<string>(props.cita.tipo);
 console.log(props.cita.horario_trabajador.horario.inicio_hora)
 const horaselected = ref<any>(props.cita.horario_trabajador);
 console.log(trabajadorselected.value)
-const veterinario = ref<any>(null);
+//const veterinario = ref<any>(null);
 const Hora = ref<any>(null);
 /*
 const handleClickOutside = (event: MouseEvent) => {
@@ -75,15 +75,15 @@ console.log(mascotaselected.value)
 /*search */
 const loadingMascotas = ref<boolean>(false);
 const loadingHoras = ref<boolean>(false);
-const shouldBounce = ref<boolean>(false);
+//const shouldBounce = ref<boolean>(false);
 /*permanentes*/
 
-const mascotaDisabled = ref<boolean>(pinia.getUser.rol != 'cliente');
-const veterinarioDisabled = ref<boolean>(true);
+//const mascotaDisabled = ref<boolean>(pinia.getUser.rol != 'cliente');
+//const veterinarioDisabled = ref<boolean>(true);
 const horaDisabled = ref<boolean>(true);
-const mascotafetch = ref<any>(null);
+//const mascotafetch = ref<any>(null);
 const fechaCita = ref<string>(props.cita.fecha.slice(0,10));
-const abortable = ref<()=>void | null>(null);
+const abortable = ref<(()=>void)|null>(null);
 const CitaInterface = computed<any>(()=>({
     fecha:fechaCita.value,
     tipo:tipocita.value,
@@ -119,7 +119,7 @@ watch([fechaCita,trabajadorselected],([fecha,trabajador])=>{
     horaDisabled.value = true;
     if(fecha && trabajador){
             loadingHoras.value = true
-            const {data,loading,abort} = useCita().getDisponibilidadHora(trabajador.id,fecha);
+            const {data,abort} = useCita().getDisponibilidadHora(trabajador.id,fecha);
             abortable.value = abort
             watch(data,(nuevadata)=>{
                 horaDisabled.value =false;
@@ -142,6 +142,7 @@ function enviarDatos(){
 
    const {data}= useCita().updateCita(props.cita.id,CitaInterface.value);
     console.log(CitaInterface.value);
+    console.log(data.value);
 }
 const dissable = ()=>{
     if(pinia.getUser.rol =='cliente'){
@@ -165,23 +166,20 @@ const dissable = ()=>{
                             :options="clientes??[]"
                             label="nombre"
                             v-model="clienteSeleccionado"
-                            @search="buscarClientes"
-                            :filterable="true"
-                            :filterBy="filtros"
                             placeholder="seleccione un dueño..."
                             :clearSearchOnBlur="()=>false">
                             <template #no-options>0 resultados</template>
-                            <template #option="option">
+                            <template #option="option:any">
                                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                                     <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px;">
-                                        {{ option.nombre }}
+                                        {{ option?.nombre }}
                                     </span>
                                     <small style="color: gray; flex-shrink: 0;">
-                                        {{ option.telefono }}
+                                        {{ option?.telefono }}
                                     </small>
                                 </div>
                             </template>
-                            <template #selected-option="option">
+                            <template #selected-option="option:any">
                                 {{ option.nombre }}
                             </template>
                         </v-select>
@@ -193,7 +191,6 @@ const dissable = ()=>{
                             :options="mascota?.data?.mascotas??[]"
                             label="nombre"
                             v-model="mascotaselected"
-                            @search="buscarClientes"
                             placeholder="seleccione una mascota..."
                             :searchable="false"
                             :loading="false"
@@ -220,7 +217,7 @@ const dissable = ()=>{
                     <p>Trabajador</p>
                     <v-select
                             :options="trabajador??[]"
-                            :getOptionLabel="(option)=>option.user.nombre"
+                            :getOptionLabel="(option:any)=>option.user.nombre"
                             :searchable="false"
                             :disabled="dissable()"
                             :loading="false"
@@ -232,7 +229,7 @@ const dissable = ()=>{
                     <p>Horario</p>
                     <v-select 
                         :options="Hora??[]"
-                        :getOptionLabel="(option)=>option.horario?.inicio_hora"
+                        :getOptionLabel="(option:any)=>option.horario?.inicio_hora"
                         v-model="horaselected"
                         :loading="loadingHoras"
                         :searchable="false"

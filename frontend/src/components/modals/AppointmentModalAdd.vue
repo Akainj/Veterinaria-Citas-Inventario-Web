@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useUserStore} from "@/stores/user";
-import {ref,watch,onMounted,onUnmounted,computed} from "vue";
+import {ref,watch,computed} from "vue";
 import {useCita} from "@/composables/useCita";
 import CalendarComponent from "@/components/CalendarComponent.vue";
 import vSelect from "vue-select";
@@ -16,7 +16,7 @@ const emit = defineEmits<{
 const pinia = useUserStore();
 const  clienteSeleccionado = ref<any>('');
 
-function withPopper(dropdownList, component, { width }) {
+function withPopper(dropdownList:any, component:any, { width}:any) {
     dropdownList.style.width = width
     const popper = createPopper(component.$refs.toggle, dropdownList, {
         placement: 'top', 
@@ -27,14 +27,14 @@ function withPopper(dropdownList, component, { width }) {
     return () => popper.destroy()
 }
 
-const showOwner = ref<boolean>(false);
+//const showOwner = ref<boolean>(false);
 const {data:prefetching}= useCita().ObtenerPrefetchingCita();
 const clientes = ref<any>(null);
 const mascota = ref<any>(null);
 const trabajador = ref<any>(null);
 //editar tr
 const trabajadorselected = ref<any>(null);
-const veterinario = ref<any>(null);
+//const veterinario = ref<any>(null);
 const Hora = ref<any>(null);
 /*
 const handleClickOutside = (event: MouseEvent) => {
@@ -54,15 +54,15 @@ const loadingHoras = ref<boolean>(false);
 const shouldBounce = ref<boolean>(false);
 /*permanentes*/
 const permanente = ref<any>(null);
-const timmmer = ref<number|null>(null);
+//const timmmer = ref<number|null>(null);
 const horaselected = ref<any>(null);
 const mascotaDisabled = ref<boolean>(pinia.getUser.rol != 'cliente');
-const veterinarioDisabled = ref<boolean>(true);
+//const veterinarioDisabled = ref<boolean>(true);
 const horaDisabled = ref<boolean>(true);
-const mascotafetch = ref<any>(null);
+//const mascotafetch = ref<any>(null);
 const tipocita = ref<string>('');
 const fechaCita = ref<string>('');
-const abortable = ref<()=>void>(null);
+const abortable = ref<(()=>void)|null>(null);
 
 const descripcion = ref<string>('');
 const CitaInterface = computed<any>(()=>({
@@ -107,7 +107,7 @@ watch([fechaCita,trabajadorselected],([fecha,trabajador])=>{
     horaDisabled.value = true;
     if(fecha && trabajador){
             loadingHoras.value = true
-            const {data,loading,abort} = useCita().getDisponibilidadHora(trabajador.id,fecha);
+            const {data,abort} = useCita().getDisponibilidadHora(trabajador.id,fecha);
             abortable.value = abort
             watch(data,(nuevadata)=>{
                 horaDisabled.value =false;
@@ -127,7 +127,7 @@ watch(clienteSeleccionado, (nuevoValor) => {
     loadingMascotas.value=true;
     if(nuevoValor){
         mascotaDisabled.value=false;
-        const {data,loading } = useCita().getMascotasCitas(nuevoValor.id)
+        const {data } = useCita().getMascotasCitas(nuevoValor.id)
        // abort.value = abort;
         mascota.value = data
         watch(data,(result)=>{
@@ -144,15 +144,16 @@ watch(clienteSeleccionado, (nuevoValor) => {
 /*loaders */
 
 
-
+let timmer2:any = null;
+/*
 function timmer(){
     shouldBounce.value = false
-    clearTimeout(timmer.value);
-     timmer.value= setTimeout(() => {
+    clearTimeout(timmer2);
+     timmer2= setTimeout(() => {
         shouldBounce.value = true
     }, 2000);
 }
-
+*/
 function buscarClientes(value:string){
     console.log(permanente.value)
     shouldBounce.value = false
@@ -160,15 +161,15 @@ function buscarClientes(value:string){
      console.log('permanente');
     ClienteSearch.value = value
 
-    clearTimeout(timmer.value);
-    timmer.value = setTimeout(async () => {
+    clearTimeout(timmer2);
+    timmer2 = setTimeout(async () => {
         if (!value.length) {
             clientes.value = permanente.value
             return
         }
         loadingClientes.value = true;
-        const { data, loading } = await useCita().getClientesCitas(value)
-        loadingClientes.value = loading;
+        const { data } = await useCita().getClientesCitas(value)
+        loadingClientes.value = false;
         clientes.value = data.value?.data?.clientes
     }, 1000);
        
@@ -183,6 +184,7 @@ function filtros(option:any,label:string,search:string){
 function enviarDatos(){
    const {data}= useCita().citastore(CitaInterface.value);
     console.log(CitaInterface.value);
+    console.log(data.value);
 }
 
 </script>
@@ -204,7 +206,7 @@ function enviarDatos(){
                             :clearSearchOnBlur="()=>false"
                             :loading="loadingClientes">
                             <template #no-options>0 resultados</template>
-                            <template #option="option">
+                            <template #option="option:any">
                                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                                     <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px;">
                                         {{ option.nombre }}
@@ -214,7 +216,7 @@ function enviarDatos(){
                                     </small>
                                 </div>
                             </template>
-                            <template #selected-option="option">
+                            <template #selected-option="option:any">
                                 {{ option.nombre }}
                             </template>
                         </v-select>
@@ -255,7 +257,7 @@ function enviarDatos(){
                             :options="trabajador??[]"
                             :searchable="false"
                             :loading="loadingTrabajadores"
-                            :getOptionLabel="(option)=>option.user?.nombre"
+                            :getOptionLabel="(option:any)=>option.user?.nombre"
                             v-model="trabajadorselected"
                             placeholder="seleccione un trabajador"
                         />
@@ -264,7 +266,7 @@ function enviarDatos(){
                     <p>Horario</p>
                     <v-select 
                         :options="Hora??[]"
-                        :getOptionLabel="(option)=>option.horario?.inicio_hora"
+                        :getOptionLabel="(option:any)=>option.horario?.inicio_hora"
                         v-model="horaselected"
                         :loading="loadingHoras"
                         :searchable="false"

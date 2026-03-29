@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import {useCita} from '@/composables/useCita.ts';
 
-import {ref,watch} from 'vue';
+
 
 const props = defineProps<{
     message:string,
@@ -10,11 +9,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    (e:'modal',state:string):void
+    (e:'modal',state:string|undefined):void
 }>()
-
-
-
 
 </script>
 
@@ -24,7 +20,7 @@ const emit = defineEmits<{
         <p> hohola como la</p>
        </div>
     </div>-->
-    <button type="" class="btn-style" @click="emit('modal',state)">
+    <button type="button" class="btn-style" @click="emit('modal',state)">
         {{props.message}}
     </button>
 </template>
