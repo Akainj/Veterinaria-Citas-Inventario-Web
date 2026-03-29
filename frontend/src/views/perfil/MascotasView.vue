@@ -9,6 +9,7 @@ import { MascotaColumns } from '@/data/ColumnasMascota';
 import { useMascota } from '@/composables/useMascota';
 import { useItemLoading } from '@/composables/loadingItem';
 import { useCliente } from '@/composables/useCliente';
+import Pagination from '@/components/Pagination.vue';
 
 const { showToast } = useToast();
 const { isLoading, setLoading, clearLoading } = useItemLoading();
@@ -25,6 +26,7 @@ const {
   mascotas,
   animalList,
   razaList,
+  paginacion,
   filtrarRazas,
   obtenerMascotas,
   storeMascota,
@@ -68,12 +70,12 @@ const handleSave = async (data: Record<string, any>) => {
   if (id) {
     setLoading(id, true);
     try {
-      await editarMascota(id, data);
+      await editarMascota(id, data, paginacion.value.current_page);
     } finally {
       clearLoading(id);
     }
   } else {
-    await storeMascota(data);
+    await storeMascota(data, paginacion.value.current_page);
   }
 
   await obtenerMascotas();
@@ -89,7 +91,7 @@ const handleClose = () => {
 const handleCambiarEstado = async (id: number) => {
   setLoading(id, true);
   try {
-    await cambiarEstadoMascota(id);
+    await cambiarEstadoMascota(id, paginacion.value.current_page);
   } finally {
     clearLoading(id);
   }
@@ -98,7 +100,7 @@ const handleCambiarEstado = async (id: number) => {
 const handleEliminar = async (id: number) => {
   setLoading(id, true);
   try {
-    await eliminarMascota(id);
+    await eliminarMascota(id, paginacion.value.current_page);
   } finally {
     clearLoading(id);
   }
@@ -190,5 +192,8 @@ watch(clientesList, (clientes) => {
         :is-fetching="isLoading(Number(mascota.id))" @cambiarEstado="handleCambiarEstado" @eliminar="handleEliminar"
         @editar="abrirModal(mascota)" />
     </div>
+
+    <Pagination :pages="paginacion.last_page" v-model="paginacion.current_page"
+        @update:modelValue="obtenerMascotas" />
   </div>
 </template>
