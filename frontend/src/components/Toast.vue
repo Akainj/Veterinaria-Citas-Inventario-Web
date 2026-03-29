@@ -35,30 +35,34 @@ const iconSvg = computed(() => {
     
     return icons[toastState.type];
 });
-
-
 </script>
 
 <template>
     <Transition name="toast-fade">
         <div 
             v-if="toastState.show" 
-            :class="[toastClasses, 'opacity-100 translate-x-0']"
+            :class="toastClasses"
             role="alert"
         >
             <div class="flex items-start gap-3">
-                <div class="flex-shrink-0" :class="{
-                    'text-emerald-500': toastState.type === 'success',
-                    'text-rose-500': toastState.type === 'error',
-                    'text-amber-500': toastState.type === 'warning',
-                    'text-sky-500': toastState.type === 'info'
-                }" v-html="iconSvg"></div>
+                <div 
+                    class="flex-shrink-0" 
+                    :class="{
+                        'text-emerald-500': toastState.type === 'success',
+                        'text-rose-500': toastState.type === 'error',
+                        'text-amber-500': toastState.type === 'warning',
+                        'text-sky-500': toastState.type === 'info'
+                    }" 
+                    v-html="iconSvg">
+                </div>
+
                 <div class="flex-1">
                     <div class="flex items-center gap-2 mb-1">
                         <p class="font-bold text-sm">{{ toastState.title }}</p>
                     </div>
                     <p class="text-sm opacity-85">{{ toastState.message }}</p>
                 </div>
+
                 <button 
                     @click="hideToast" 
                     class="flex-shrink-0 ml-2 opacity-50 hover:opacity-100 transition-opacity rounded-full hover:bg-black/5 p-1"
@@ -80,7 +84,6 @@ const iconSvg = computed(() => {
 
 .toast-fade-leave-active {
     animation: toast-out 0.3s ease-in forwards;
-    animation-delay: 3.7s;
 }
 
 @keyframes toast-in {
@@ -103,4 +106,3 @@ const iconSvg = computed(() => {
     }
 }
 </style>
-

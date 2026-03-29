@@ -17,8 +17,22 @@ class RazaResource extends JsonResource
         return [
             'id' => $this->id,
             'nombre' => $this->nombre,
+            'animal_id' => $this->animal_id,
             'animal' => $this->animal?->nombre,
             'visibilidad' => $this->visibilidad
         ];
+    }
+
+    public function with($request): array{
+        if($this->resource instanceof LengthAwarePaginator){
+            return [
+                'current_page' => $this->resource->currentPage(),
+                'last_page' => $this->resource->lastPage(),
+                'per_page' => $this->resource->perPage(),
+                'total' => $this->resource->total(),
+            ];
+        }
+
+        return [];
     }
 }

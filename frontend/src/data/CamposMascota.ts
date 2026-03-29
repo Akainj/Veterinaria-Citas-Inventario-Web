@@ -24,7 +24,7 @@ export const camposMascota: CampoForm[] = [
         type: 'number',
         required: false,
         min: 0,
-        //pattern: '^\\d+$'
+        pattern: '^\\d+$'
     },
     {
         label: 'Descripción',
@@ -55,6 +55,7 @@ export const camposMascota: CampoForm[] = [
         type: 'select',
         placeholder: 'Seleccione una raza',
         relation: 'raza',
+        dependsOn: 'animal_id',
         required: true,
         options: []
     },

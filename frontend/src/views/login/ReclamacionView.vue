@@ -4,7 +4,7 @@ import OnErrorModalVerification from '@/components/OnErrorModalVerification.vue'
 import OnAcceptedModalVerification from '@/components/OnAcceptedModalVerification.vue';
 import SettingPasswordModal from '@/components/SettingPasswordModal.vue';
 import useAuth from '@/composables/useAuth';
-import {ref,watch,onMounted} from 'vue';
+import {ref,onMounted} from 'vue';
 import {useRoute} from 'vue-router';
 const route = useRoute();
 const data = ref<any>(null)
@@ -13,9 +13,9 @@ onMounted(async () => {
    data.value=await useAuth().verificartoken(route.query.token as string);
 })
 
-watch(data,(nuevoValor)=>{
-   console.log(data.value.data.message);
-})
+// watch(data,(nuevoValor:any)=>{
+//    console.log(data.value.data.message);
+// })
 </script>
 
 <template>

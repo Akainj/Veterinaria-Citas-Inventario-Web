@@ -12,12 +12,12 @@ class TrabajadorSeeder extends Seeder
      */
     public function run(): void
     {
-        Trabajador::create([
-            'user_id'=>1
-        ]);
+        Trabajador::firstOrCreate(
+            ['user_id' => 1]
+        );
         
-        Trabajador::create([
-            'user_id'=>2
-        ]);
+        Trabajador::firstOrCreate(
+            ['user_id' => 2]
+        );
     }
 }

@@ -111,6 +111,7 @@ interface ToastState {
     message: string;
     type: 'success' | 'error' | 'warning' | 'info';
     duration: number;
+    persist?: boolean;
 }
 
 const toastState = reactive<ToastState>({
@@ -118,24 +119,25 @@ const toastState = reactive<ToastState>({
     title: '',
     message: '',
     type: 'success',
-    duration: 10
+    duration: 4000
 });
 
 let hideTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function useToast() {
-    const showToast = (options: ToastOptions) => {
+    const showToast = (options: ToastOptions & { persist?: boolean }) => {
         if (hideTimer) {
             clearTimeout(hideTimer);
             hideTimer = null;
         }
         
-        const { status, itemName, customMessage } = options;
+        const { status, itemName, customMessage, persist = false } = options;
         
         toastState.title = defaultTitles[status];
         toastState.message = customMessage || defaultMessages[status](itemName);
         toastState.type = defaultTypes[status];
         toastState.show = true;
+        toastState.persist = persist;
         
         hideTimer = setTimeout(() => {
             toastState.show = false;
@@ -183,7 +185,8 @@ export function useToast() {
                 'servicio': 'Servicio creado correctamente',
                 'cita': 'Cita agendada exitosamente',
                 'cliente': 'Cliente registrado en el sistema',
-                'animal': 'Animal registrado en el sistema'
+                'animal': 'Animal registrado en el sistema',
+                'raza': 'Raza agregada al catálogo'
             },
             200: {
                 'producto': 'Producto actualizado correctamente',
@@ -191,7 +194,8 @@ export function useToast() {
                 'servicio': 'Servicio modificado correctamente',
                 'cita': 'Cita reprogramada exitosamente',
                 'cliente': 'Información del cliente actualizada',
-                'animal': 'Información del animal actualizada'
+                'animal': 'Información del animal actualizada',
+                'raza': 'Información de la raza actualizada'
             },
             204: {
                 'producto': 'Producto eliminado del inventario',
@@ -199,6 +203,8 @@ export function useToast() {
                 'servicio': 'Servicio eliminado del catálogo',
                 'cita': 'Cita cancelada exitosamente',
                 'animal': 'Animal eliminado del sistema',
+                'raza': 'Raza eliminada del catálogo'
+
             },
             403: {
                 'producto': 'No tienes permiso para realizar esta operación',
@@ -206,7 +212,8 @@ export function useToast() {
                 'servicio': 'No tienes permiso para modificar este servicio',
                 'cita': 'No tienes permiso para modificar esta cita',
                 'default': 'No tienes permiso para realizar esta operación',
-                'animal': 'No tienes permiso para modificar este animal'
+                'animal': 'No tienes permiso para modificar este animal',
+                'raza': 'No tienes permiso para modificar esta raza'
             },
             404:{
                 'producto': 'El producto no existe en el inventario',

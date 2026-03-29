@@ -10,12 +10,12 @@ const visibilidad = ref('visible');
 
 const guardarServicio = async () => {
     try {
-        const response = await axios.put('http://127.0.0.1:8000/api/CrearServicio', {
+        const _response = await axios.put('http://127.0.0.1:8000/api/CrearServicio', {
             nombre: nombre.value,
             tipo: tipo.value,
             visibilidad: visibilidad.value
         });
-        
+        console.log(_response.data);
         alert('Servicio guardado correctamente');
         nombre.value = '';
     } catch (error) {
