@@ -16,6 +16,7 @@ class CitaPolicy
 
     public function viewAny(User $user): bool
     {
+        //throw new AuthorizationException('el usuario no tiene permisos para ver las citas');
         if($user->hasRol('cliente') ){
             return true;
         }
@@ -32,7 +33,8 @@ class CitaPolicy
     }
 
 
-    public function cancel(User $user,Cita $cita): bool{
+    public function cancel(User $user,Cita $cita): bool
+    {
         if($user->hasRol('cliente')){
             return true;       
         }   

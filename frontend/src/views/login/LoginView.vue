@@ -3,9 +3,10 @@ import ReclamarModal from '@/components/modals/ReclamarModal.vue';
 import { ref,computed,onMounted } from 'vue';
 
 import {token} from '@/stores/auth';
-
-
-
+//import {useRouter} from 'vue-router';
+//import {loginForm} from '@/data/loginForm';
+//import AuthService from '@/services/AuthService';
+import {useUserStore} from '@/stores/user';
 import router from '@/router';
 import {fetchWithoutVerifying, fetchWithVerifying} from '@/services/api2';
 
@@ -14,6 +15,7 @@ import {fetchWithoutVerifying, fetchWithVerifying} from '@/services/api2';
 const visibility = ref<boolean>(false);
 const type = ref<string>('');
 const authStore = token(); 
+const UserStore = useUserStore();
 const campo = ref<string>('');
 const password = ref<string>('');
 const CampoError = ref<boolean>(false);
@@ -27,9 +29,20 @@ const form = computed<any>(() => ({
 
 
 onMounted(async () => {
-  const autmoaticLogin= await fetchWithVerifying('auth/user').get().json();
-    if(autmoaticLogin.statusCode.value==200){
-        console.log('entro')
+  const automaticLogin= await fetchWithVerifying('auth/user').get().json();
+    if(automaticLogin.statusCode.value==200){
+        localStorage.setItem('user',JSON.stringify({
+            name:'nombre',
+            rol:'rol'
+        }));
+      // const data2 = localStorage.getItem('user');
+       UserStore.setUser({
+           name:automaticLogin.data.value.data.nombre,
+           rol:automaticLogin.data.value.data.rol.nombre
+       });
+        console.log(UserStore.getUser.name);
+        
+       // useUserStore.setUser(automaticLogin.data.value.data.nombre,automaticLogin.data.value.data.rol.nombre)
         router.push({name:'dashboard'});
     }
 });
@@ -39,6 +52,10 @@ async function loginFuncion(){
     loginService.value = await fetchWithoutVerifying('auth/login').post(form).json();
     if(loginService.value.statusCode==200){
         authStore.setToken(loginService.value.data.data.token);
+        UserStore.setUser({
+            name:loginService.value.data.data.user.nombre,
+            rol:loginService.value.data.data.user.rol.nombre
+        })
         router.push({name:'dashboard'});
     }
 }

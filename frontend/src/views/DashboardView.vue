@@ -2,13 +2,29 @@
 
 import Sidebar from '@/components/Sidebar.vue';
 import ButtonVoid from '@/components/ButtonVoid.vue';
+import {fetchWithVerifying} from '@/services/api2';
+import router from '@/router';
+//import {token} from '@/stores/auth';
+import {useUserStore} from '@/stores/user';
+const UserStore = useUserStore();
+//const authStore = token();
+async function cerrarSesion(){
+    const response = await fetchWithVerifying('auth/logout').post().json();
+    if(response.statusCode.value==200){
+        UserStore.removeToken();
+       // UserStore.removeUser();
+       // authStore.removeToken();
+        router.push('/login');
+    }
+    console.log(response.statusCode.value);
+}
 </script>
 
 <template>
     <div class = "dashboard-layout flex w-full h-screen">
         <Sidebar/> 
         
-        <div class="flex-1 flex flex-col w-full"> 
+        <div class="flex-1 flex flex-col w-full h-full"> 
             <header class="topbar flex w-full h-16 items-center justify-center bg-[#dc7474] px-5 py-2 
             border-b-2 border-[#a07a58]">
                 <span class="mr-auto font-extrabold text-[#fcf7f2] text-4xl">
@@ -30,7 +46,7 @@ import ButtonVoid from '@/components/ButtonVoid.vue';
                 </ButtonVoid>
             </header>
 
-            <main class="w-full flex-1 relative overflow-hidden px-0 py-2">
+            <main class="w-full flex-1 relative overflow-hidden px-0 py-2 h-full">
                 <div class="absolute inset-0 flex items-center justify-center gap-20 pt-18 px-20 pointer-events-none z-0 opacity-10">
                     <svg xmlns="http://www.w3.org/2000/svg" width="70%" height="70%" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-paw-print-icon lucide-paw-print text-[#523013] -rotate-90">
                         <circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>
@@ -40,8 +56,8 @@ import ButtonVoid from '@/components/ButtonVoid.vue';
                         <circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>
                     </svg>
                 </div>
-
-                <div class="absolute inset-0 px-4 pt-0 py-3.5 z-10">
+                <!--modified flex flex-col h-full-->
+                <div class="absolute inset-0 px-4 pt-0 py-3.5 z-10 h-full flex flex-col">
                     <router-view></router-view>
                 </div>
             </main>

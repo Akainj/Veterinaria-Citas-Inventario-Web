@@ -1,6 +1,17 @@
 @import "tailwindcss";
-
 @import './base.css';
+
+.vs__dropdown-menu {
+    width: 200px !important;
+    max-height: 200px !important;
+    margin-top: 4px !important;
+    background-color: #F5EBE0 !important;
+    border: 0.5px solid #D4B8A0 !important;
+}
+.vs__dropdown-option--highlight {
+  background-color: #C0392B !important;
+  color: white;
+}
 /*
 #app {
   width: 100%;
