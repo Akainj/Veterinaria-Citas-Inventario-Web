@@ -11,13 +11,15 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
-            'nombre'   => 'Admin Principal',
-            'telefono' => '8120000000',
-            'email'    => 'admin@gmail.com',
-            'password' => Hash::make('password123'),
-            'rol_id'   => 3,
-            'estado'   => 'registrado',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'admin@gmail.com'],
+            [
+                'nombre'   => 'Admin Principal',
+                'telefono' => '8120000000',
+                'password' => Hash::make('password123'),
+                'rol_id'   => 3,
+                'estado'   => 'registrado',
+            ]
+        );
     }
 }

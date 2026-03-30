@@ -11,15 +11,16 @@ use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\ServiciosController;
 use App\Http\Controllers\TrabajadorController;
 use App\Http\Controllers\UserController;
-use Illuminate\Http\Request;
+use Illuminate\Http\Request;    
 
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
+Route::get('/user',[AuthController::class,'user'])->middleware('auth:sanctum');
 Route::post('/createUserdigital',[AuthController::class,'CreateUserDigital']);
 Route::post('/createUserirl',[AuthController::class,'CreateUserIRL']);
 Route::post('/createTrabajador',[AuthController::class,'CreateTrabajador']);
 Route::post('/login',[AuthController::class,'login']);
-Route::post('/logout',[AuthController::class,'logout']);
+Route::post('/logout',[AuthController::class,'logout'])->middleware('auth:sanctum');
 Route::patch('/verificarcuenta',[AuthController::class,'VerificarCuenta']);
 Route::post('/generatetoken',[AuthController::class,'GenerateToken']);
 Route::post('/reclamarcuenta',[AuthController::class,'ReclamarCuenta']);
@@ -37,7 +38,7 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
 });
 
 // clientes
-Route::/*middleware('auth:sanctum')->*/prefix('user')->group(function(){
+Route::middleware('auth:sanctum')->prefix('user')->group(function(){
     Route::get('/index', [UserController::class, 'indexClientes']);
 });
 
@@ -77,22 +78,13 @@ Route::patch('/update/{id}',[CitaController::class,'update']);
 Route::patch('/cancel/{id}',[CitaController::class,'cancel']);
 Route::patch('/changeStatus/{id}',[CitaController::class,'changeStatus']);
 Route::post('/search/{history?}',[CitaController::class,'search']);
+//endpoints para generar citas --> buscadores
+Route::get('/prefetching-cita',[CitaController::class,'CitaFetchingCreate']);
+Route::get('/prefetchingeditcita/{id}',[CitaController::class,'prefetchingeditcita']);
+Route::post('/clientes',[CitaController::class,'getClientes']);
+Route::get('/mascotas/{id}',[CitaController::class,'getMascotasCitas']);
+Route::get('/disponibilidad/{trabajador}/{fecha}',[CitaController::class,'getDisponibilidadHora']);
 });
-
-//-------------------------------------------------------
-//Rutas de prueba
-Route::prefix('mascotas-pruebas')
-->group(function() {
-    Route::get('/', [MascotaController::class, 'index']);
-    Route::get('/visibles-prueba', [MascotaController::class, 'indexVisibles']);
-    Route::get('users-clientes', [UserController::class, 'indexClientes']);
-    Route::post('/', [MascotaController::class, 'store']);
-    Route::put('/{id}', [MascotaController::class, 'update']);
-    Route::get('/{id}', [MascotaController::class, 'show']);
-    Route::put('/cambiar-estado/{id}', [MascotaController::class, 'cambiarEstado']);
-    Route::delete('/{id}', [MascotaController::class, 'destroy']);
-});
-//-------------------------------------------------------
 
 // manejo de mascotas
 Route::prefix('mascotas')
@@ -100,6 +92,7 @@ Route::prefix('mascotas')
 ->group(function() {
     Route::get('/', [MascotaController::class, 'index']);
     Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
+    Route::get('full-index', [MascotaController::class, 'fullIndex']);
     Route::post('/', [MascotaController::class, 'store']);
     Route::get('/{id}', [MascotaController::class, 'show']);
     Route::put('/{id}', [MascotaController::class, 'update']);
@@ -108,7 +101,7 @@ Route::prefix('mascotas')
 });
 
 // manejo de consultas
-Route::prefix('consulta')->group(function () {
+Route::prefix('consulta')->middleware('auth:sanctum')->group(function () {
     Route::post('/store', [ConsultaController::class, 'store']);
     Route::patch('/update/{id}', [ConsultaController::class, 'update']);
     Route::get('/show/{id}', [ConsultaController::class, 'show']);
@@ -124,12 +117,6 @@ Route::middleware('auth:sanctum')->prefix('servicio')->group(function () {
     Route::delete('/delete/{id}', [ServiciosController::class, 'destroy']);
 });
 
-//Rutas prueba
-//-------------------------------------------------------------
-Route::get('servicio/index-prueba', [ServiciosController::class, 'index']);
-Route::post('servicio/store-prueba', [ServiciosController::class, 'store']);
-//-------------------------------------------------------------
-
 
 Route::prefix('trabajador')->group(function () {
     Route::get('/trabajadores', [TrabajadorController::class, 'index']);
@@ -139,8 +126,3 @@ Route::prefix('trabajador')->group(function () {
     Route::delete('/trabajadores/{id}/desactivar', [TrabajadorController::class, 'desactivarTrabajador']);
     Route::put('/trabajadores/{id}/activar', [TrabajadorController::class, 'activarTrabajador']);
 });
-
-//ruta de prueba
-Route::get('/auth/user',function(Request $request){
-    return response()->json(['data'=>$request->user()],200);
-})->middleware('auth:sanctum');

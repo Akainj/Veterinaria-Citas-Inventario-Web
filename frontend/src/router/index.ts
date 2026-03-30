@@ -1,12 +1,10 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHashHistory /*, createWebHistory*/ } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    name: 'home',
-    component: HomeView,
+    redirect: '/login',
   },
   {
     path: '/about',
@@ -44,43 +42,43 @@ const routes: RouteRecordRaw[] = [
     children: [
       // Perfil
       {
-      path: '/main',
+      path: 'main',
       name: 'main',
-      component: () => import('../views/perfil/MainView.vue'),
+      component: import('@/views/perfil/MainView.vue'),
       },
       {
-      path: '/perfil',
+      path: 'perfil',
       name: 'perfil',
       component: () => import('../views/perfil/PerfilView.vue'),
       },
       {
-        path: '/perfil/mascotas',
+        path: 'perfil/mascotas',
         name: 'perfil-mascotas',
         component: () => import('../views/perfil/MascotasView.vue'),
       },
       {
-        path: '/perfil/citas',
+        path: 'perfil/citas',
         name: 'perfil-citas',
         component: () => import('../views/perfil/CitasView.vue'),
       },
       // Catalogos
       {
-        path: '/animales',
+        path: 'animales',
         name: 'animales',
         component: () => import('../views/catalogos/AnimalesView.vue'),
       },
       {
-        path: '/productos',
+        path: 'productos',
         name: 'productos',
         component: () => import('../views/catalogos/ProductosView.vue'),
       },
       {
-        path: '/servicios',
+        path: 'servicios',
         name: 'servicios',
         component: () => import('../views/catalogos/ServiciosView.vue'),
       },
       {
-        path: '/razas',
+        path: 'razas',
         name: 'razas',
         component: () => import('../views/catalogos/RazasView.vue'),
       },
@@ -91,7 +89,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../views/admin/ReportesView.vue'),
       },
       {
-        path: '/admin/usuarios',
+        path: 'admin/usuarios',
         name: 'admin-usuarios',
         component: () => import('../views/admin/UsersView.vue'),
       },
@@ -110,11 +108,12 @@ const routes: RouteRecordRaw[] = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  // history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHashHistory(),
   routes,
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, _from, next) => {
   const isAuthenticated = localStorage.getItem('token');
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth);
   if (requiresAuth && !isAuthenticated) {

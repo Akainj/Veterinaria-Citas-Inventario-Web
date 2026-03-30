@@ -1,10 +1,9 @@
 import rules, { validate } from '@/validations/rules';
-import {User} from '@/data/RegistroCliente';
-import { CampoForm } from '@/interfaces/CamposForm';
-import {reactive} from 'vue';
-export function loginValidator(){
 
-}
+
+
+
+
 
 export function registerValidator(formData:Record<string,string>){
     const errors: Record<string,string>={};
@@ -23,7 +22,48 @@ export function registerValidator(formData:Record<string,string>){
     
 }
 
+export function ConsultaValidator(input: Record<string,string>){
+    console.log(input);
+    const errors:Record<string,string> = { };
+    Object.entries(input).forEach(([key,value])=>{
+        const result = validate(value,getConsultaRules(key));
+        if(!result.isValid){
+            errors[key]=result.error
+        }
+        console.log(value);
+    });
+    return {
+        isValid: Object.keys(errors).length===0,
+        errors:errors
+    }
+}
 
+function getConsultaRules(input: string){
+    
+    if(input.includes('detalles_servicio')){
+        return [rules.rules.required]
+    }
+    if(input.includes('cantidad_usada ')){
+        return [rules.rules.required,rules.rules.number,rules.rules.shouldNotBeCeroOrLess]
+    }
+    if(input.includes('tipo_venta')){
+        return [rules.rules.required]
+    }
+    if(input.includes('precio_Servicio')){
+        return [rules.rules.required,rules.rules.number]
+    }
+    switch(input){
+        case 'descripcion':
+            return [rules.rules.required]
+        case 'indicaciones':
+            return [rules.rules.required]    
+        case 'prediagnostico':
+            return [rules.rules.required]
+        case 'servicios':
+            return[rules.rules.shouldbeAtLeast(1,'debe de tener por lo menos un servicio asociado')]    
+    }
+    return []
+}
 
 
 

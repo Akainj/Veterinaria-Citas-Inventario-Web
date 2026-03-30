@@ -56,7 +56,7 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
 
             <div class="flex flex-1 px-5 h-full items-center">
                 <div v-for="c in columnas" :key="c.key"
-                    class="flex-1 flex justify-center font-extrabold text-lg text-center">
+                    class="flex-1 flex justify-center font-extrabold text-base text-center">
                     <template v-if="c.key === 'opciones'">
                         <CatalogosCardBotones :isVisible="isVisible" :id="item.id" @editar="emits('editar', item.id)"
                             @eliminar="emits('eliminar', item.id)" />

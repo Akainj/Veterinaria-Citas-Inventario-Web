@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -14,5 +15,8 @@ class HorarioTrabajador extends Pivot
     public function citas(): HasMany
     {
         return $this->hasMany(Cita::class, 'horario_trabajador_id');
+    }
+    public function horario():BelongsTo{
+        return $this->belongsTo(Horario::class);
     }
 }

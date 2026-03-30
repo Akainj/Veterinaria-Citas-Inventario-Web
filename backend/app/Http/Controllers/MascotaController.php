@@ -14,7 +14,7 @@ use App\Models\Cliente;
 
 class MascotaController extends Controller
 {
-    use \App\Traits\ApiResponse;
+    use ApiResponse;
     /**
      * Display a listing of the resource.
      */
@@ -32,13 +32,30 @@ class MascotaController extends Controller
         return response()->json($mascotas, 200);
         */
 
-        $mascotas = Mascota::with(['raza.animal', 'cliente.user'])->get();
-        return $this->respuesta($mascotas, 'Todas las mascotas', 200);
+        $mascotas = Mascota::with(['raza.animal', 'cliente.user'])->paginate(15);
+        return $this->respuesta($mascotas, '15 mascotas', 200);
+    }
+
+    public function fullIndex(){
+        $user = auth()->user();
+        $this->authorize('viewVisibles', Mascota::class);
+        if($user->hasRol('cliente')) {
+            $mascotas = Mascota::with(['raza'])
+            ->where('cliente_id', $user->cliente->id)
+            ->where('visibilidad', 'visible')
+            ->get();
+            return $this->Respuesta($mascotas, 'mascotas obtenidas correctamente', 200);
+        }
+
+        $mascotas = Mascota::with(['raza.animal', 'cliente.user'])
+        ->where('visibilidad', 'visible')
+        ->get();
+        return $this->respuesta($mascotas, 'mascotas obtenidas correctamente', 200);
     }
 
     public function indexVisibles()
     {
-        /*
+        
         $user = auth()->user();
         $this->authorize('viewVisibles', Mascota::class);
         if($user->hasRol('cliente')) {
@@ -46,17 +63,13 @@ class MascotaController extends Controller
             ->where('cliente_id', $user->cliente->id)
             ->where('visibilidad', 'visible')
             ->paginate(15);
-            return response()->json($mascotas, 200);
+            return $this->Respuesta($mascotas, '15 mascotas', 200);
         }
 
-        $mascotas = Mascota::with(['raza', 'cliente'])
+        $mascotas = Mascota::with(['raza.animal', 'cliente.user'])
         ->where('visibilidad', 'visible')
         ->paginate(15);
-        return response()->json($mascotas, 200);
-        */
-
-        $mascotas = Mascota::where('visibilidad', 'visible')->with(['raza.animal', 'cliente.user'])->get();
-        return $this->Respuesta($mascotas);
+        return $this->respuesta($mascotas, '15 mascotas', 200);
     }
 
     /**
@@ -110,7 +123,9 @@ class MascotaController extends Controller
 
         $mascota = Mascota::findOrFail($id);
         $mascota->update($request->validated());
-        return $this->Respuesta($mascota->load(['raza.animal', 'cliente.user']));
+        return $this->Respuesta($mascota->load(['raza.animal', 'cliente.user']),
+         'Mascota actualizada correctamente',
+          200);
     }
 
     public function cambiarEstado(string $id)
@@ -146,4 +161,3 @@ class MascotaController extends Controller
         return $this->respuesta($mascota, 'Mascota eliminada corectamente', 204);
     }
 }
-
