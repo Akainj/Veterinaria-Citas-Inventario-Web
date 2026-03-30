@@ -27,7 +27,7 @@ const tipocita = ref<string>(props.cita.tipo)
 const prediagnostico = ref<string>('');
 const payload = computed<any>(()=>{
     return {
-            prediagnostico: prediagnostico.value,
+            pre_diagnostico: prediagnostico.value,
             descripcion_consulta: descripcion_consulta.value
         }
 })

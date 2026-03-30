@@ -89,6 +89,10 @@ const selectedCita = ref<any>(null);
     <div class="cita-card-wrapper">
        <!-- <MiComponeteCita v-if="response.isLoading"/>-->
         <CitaCard v-for="cita in response?.data?.data?.data" :key="cita.id" :cita="cita" @editModal="editModal($event)"/>
+        <div v-if="response?.data?.data?.data.length === 0" class="w-full h-full flex flex-col items-center justify-center">
+            <p class="text-[#523013] font-bold text-xl">No se encontraron citas</p>
+            <img width="200px" height="200px" src="https://cdni.iconscout.com/illustration/premium/thumb/gato-de-tablero-en-la-pagina-web-illustration-svg-download-png-10163670.png" alt="No hay citas">
+        </div>
     </div>
 </div>
     <AppointMentModalAdd v-if="showmodal" @cerrar="showmodal=false"/>

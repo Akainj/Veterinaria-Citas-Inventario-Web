@@ -24,7 +24,7 @@ export interface serviceWrapper{
 export interface ProductoWrapper{
     producto:any;
     producto_id?:number;
-    cantidad_usada?:number;
+    cantidad?:number;
     tipo_venta?:any
     subtotal?:number
 }
