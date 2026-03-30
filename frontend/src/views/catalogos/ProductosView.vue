@@ -21,7 +21,7 @@ const {
 const {
     productos,
     paginacion,
-    loading,
+    //loading,
     obtenerProductos,
     storeProducto,
     editarProducto,
