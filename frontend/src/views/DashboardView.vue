@@ -17,6 +17,7 @@ async function cerrarSesion(){
         router.push('/login');
     }
     console.log(response.statusCode.value);
+    //hola
 }
 </script>
 
