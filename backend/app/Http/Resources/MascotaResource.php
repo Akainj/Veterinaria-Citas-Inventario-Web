@@ -20,7 +20,7 @@ class MascotaResource extends JsonResource
             'peso' => $this->peso,
             'descripcion' => $this->descripcion,
             'fecha_nacimiento' => $this->fecha_nacimiento,
-            'visibilidad' => $this->visibilidad
+            'visibilidad' => $this->visibilidad,
         ];
     }
 }

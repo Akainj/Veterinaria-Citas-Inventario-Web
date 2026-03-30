@@ -8,7 +8,7 @@ const emit = defineEmits(['abrirModal']);
 </script>
 
 <template>
-    <div class="sticky top-0 z-40 bg-[#eddcce] pt-3.5">
+    <div class="sticky top-0 z-40 bg-[#eddcce]">
         <h1 class="w-full z-50 bg-[#523013] rounded-md px-5 py-3.5 flex justify-start items-center text-[#fcf7f2] text-3xl font-extrabold border-2 border-[#523013]">
                 {{ titulo }}
         </h1>

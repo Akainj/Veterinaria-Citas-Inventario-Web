@@ -24,7 +24,7 @@ class Productos extends Model
     ];
     
     public function scopeFilter($query,$request):Builder{
-      return $query->where('deleted_at','=',null)
+      return $query->where('deleted_at','!=',null)
                  ->when($request->nombre,function($q) use ($request){
                      $q->where('nombre','like','%'.$request->nombre.'%');
                  })

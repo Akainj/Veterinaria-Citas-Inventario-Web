@@ -8,7 +8,8 @@ export const api = createFetch({
     async beforeFetch({ options }) {
       const tokenStore = useToken()       
       const userToken = tokenStore.getToken()  
-
+      
+      console.log('TOKEN:', userToken)
       options.headers = {
         ...options.headers,
         Accept: 'application/json',

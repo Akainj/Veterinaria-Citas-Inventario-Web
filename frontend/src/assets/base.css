@@ -1,7 +1,18 @@
 @import "tailwindcss";
+.vs__dropdown-menu {
+    width: 200px !important;
+    max-height: 200px !important;
+    margin-top: 4px !important;
+    background-color: #F5EBE0 !important;
+    border: 0.5px solid #D4B8A0 !important;
+}
+.vs__dropdown-option--highlight {
+  background-color: #C0392B;
+  color: white;
+}
 
-/* color palette from <https://github.com/vuejs/theme> 
-:root {
+
+/*:root {
   --vt-c-white: #ffffff;
   --vt-c-white-soft: #f8f8f8;
   --vt-c-white-mute: #f2f2f2;
