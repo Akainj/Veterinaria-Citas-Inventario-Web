@@ -5,7 +5,7 @@ import GenericModal from '@/components/modals/GenericModal.vue';
 import { camposProducto } from '@/data/CamposProducto';
 import { useToast } from '../../composables/useToast';
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
-import ProductosCard from '@/components/modals/ProductosCard.vue';
+// import ProductosCard from '@/components/modals/ProductosCard.vue';
 
 const { showToast, ToastStatus, showToastFromCode } = useToast();
 
