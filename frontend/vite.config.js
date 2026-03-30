@@ -27,7 +27,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8000',
+        target: 'https://vet-backend-mzyt.onrender.com',
         changeOrigin: true,
         secure: false,
       },
