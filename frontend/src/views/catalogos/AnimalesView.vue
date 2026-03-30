@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { useToast } from '@/composables/useToast';
 import { useAnimal } from '@/composables/useAnimal';
 import { camposAnimal } from '@/data/CamposAnimal';
@@ -9,6 +9,7 @@ import { AnimalColumns } from '@/data/ColumnasAnimal';
 import CatalogosCard from '@/components/CatalogosCard.vue';
 import { useItemLoading } from '@/composables/loadingItem';
 import Pagination from '@/components/Pagination.vue';
+import CatalogosContainer from '@/components/CatalogosContainer.vue';
 
 const { showToast, ToastStatus } = useToast();
 const showModal = ref<boolean>(false);
@@ -71,6 +72,12 @@ const handleEliminar = async (id: number) => {
         clearLoading(id);
     }
 }
+
+const calculatedPage = ref(1);
+
+watch(animales, () => {
+  calculatedPage.value = paginacion.value.current_page;
+})
 </script>
 
 <template>
@@ -80,32 +87,26 @@ const handleEliminar = async (id: number) => {
     @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })"
     @close="() => { showModal = false; animalSeleccionado = null; }" />
 
-  <div
-    class="content bg-[#52301338] py-2 px-5 mt-2 mb-4 rounded-[20px] pr-2 max-h-[70vh] flex flex-col overflow-hidden">
-    <div
-      class="flex items-center justify-center px-6 py-2 w-11/12 h-14 my-2 mr-2 overflow-hidden bg-[#52301300] border-[#fcf7f200] text-[#523013] text-2xl font-extrabold rounded-md shrink-0">
-      <div class="flex justify-center items-center h-full w-16 font-extrabold text-lg">
-        <span class="text-2xl text-center">#</span>
+  <CatalogosContainer>
+    <template #headers>
+      <div v-for="col in AnimalColumns" :key="'header-' + col.key" class="flex-1 text-center w-11/12">
+        {{ col.label }}
       </div>
+    </template>
 
-      <div class="flex flex-1 px-5 h-full items-center">
-        <div v-for="col in AnimalColumns" :key="'header-' + col.key" class="flex-1 pr-4 text-center w-11/12">
-          {{ col.label }}
-        </div>
-      </div>
-    </div>
-    <div class="w-1/12"></div>
-
-    <div class="flex flex-col gap-2 overflow-y-auto flex-1 pr-2 pb-2">
-      <CatalogosCard v-for="(animal, index) in animales" :key="animal.id" :item="animal" :numero="Number(index) + 1"
+    <template #content-cards>
+      <CatalogosCard v-for="(animal, index) in animales" :key="animal.id" :item="animal" 
+        :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
         :columnas="AnimalColumns" :isVisible="animal.visibilidad === 'visible'" :is-fetching="isLoading(animal.id)"
         @cambiarEstado="handleToggle" @eliminar="handleEliminar" @editar="abrirModal(animal)" />
-    </div>
+    </template>
 
-    <Pagination 
-      :pages="paginacion.last_page"
-      v-model="paginacion.current_page"
-      @update:modelValue="obtenerAnimales"
-    />
-  </div>
+    <template #pagination>
+      <Pagination 
+        :pages="paginacion.last_page"
+        v-model="paginacion.current_page"
+        @update:modelValue="obtenerAnimales"
+      />
+    </template>
+  </CatalogosContainer>
 </template>
