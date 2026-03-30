@@ -6,6 +6,7 @@ import {useUserStore} from '@/stores/user.ts';
 import ConsultaModal from '@/components/modals/ConsultaModal.vue';
 import {onMounted,onUnmounted,ref} from 'vue';
 import FichaModal from '@/components/modals/FichaModal.vue';
+
 const Nav = ref<HTMLElement | null>(null)
 const isOpen = ref(false);
 console.log(isOpen);
@@ -71,7 +72,7 @@ function modalestado(estado:string){
 <template>
 
 <ConsultaModal v-if="showConsultaModal":cita="cita" @cerrar="showConsultaModal=false"/>
-<FichaModal v-if="showFichaModal":cita="cita"/>
+<FichaModal v-if="showFichaModal":cita="cita" @cerrar="showFichaModal=false"/>
 <ChangeStateModal v-if="visibilityModal" :state="state":id="cita.id" @cerrar="visibilityModal=false"/>
     <div class="card-wrapper">
         <div class="dots" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown)" ref="Nav"@click="isOpen=!isOpen">

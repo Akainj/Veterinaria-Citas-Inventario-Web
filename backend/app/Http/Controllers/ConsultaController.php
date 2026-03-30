@@ -11,6 +11,7 @@ use Exception;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\DB;
 use App\Models\Cita;
+use App\Models\Productos;
 
 class ConsultaController extends Controller
 {
@@ -131,7 +132,7 @@ class ConsultaController extends Controller
 
     public function update(ConsultaRequest $request, $id)
     {
-        $consulta = Consulta::find($id);
+        $consulta = Consulta::with('cita')->where('id',$id)->first();
         if (!$consulta) {
             return $this->Respuesta(
                 null,
@@ -155,8 +156,9 @@ class ConsultaController extends Controller
             // aqui empieza la parte fea
             DB::beginTransaction();
             $datos = $request->validated();
-
+            $consulta->cita()->update(['estado'=>'realizada']);
             $consulta->update([
+                
                 'pre_diagnostico' => $datos['pre_diagnostico'] ?? $consulta->pre_diagnostico,
                 'descripcion_consulta' => $datos['descripcion_consulta'] ?? $consulta->descripcion_consulta,
                 'indicaciones' => $datos['indicaciones'] ?? $consulta->indicaciones,
@@ -204,14 +206,41 @@ class ConsultaController extends Controller
                     }
 
                     if (!empty($servicio['productos'])) {
+                        $productoid = [];
                         $productosSync = [];
+                        foreach($servicio['productos'] as $producto){
+                            array_push($productoid,$producto['producto_id']);
+                        }
+                        $productos = Productos::whereIn('id',$productoid)->get();
+                        //$productosStock = [];
                         foreach ($servicio['productos'] as $producto) {
                             $productosSync[$producto['producto_id']] = [
                                 'cantidad_usada' => $producto['cantidad'],
                                 'tipo_venta' => $producto['tipo_venta'] ?? 'Total',
                                 'subtotal' => $producto['subtotal'] ?? 0
                             ];
+                            foreach($productos as $p){
+                                if($p->id === $producto['producto_id']){
+                                    $productodb = $p;
+                                    break;
+                                }
+                            }
+                            
+                            if($producto['tipo_venta']=='Fraccionado' && $productodb){
+                                $stock = (($productodb->cantidad * $productodb->stock) - $producto['cantidad'])/$productodb->cantidad;
+                               //array_push($productosStock,['id'=>$productodb->id,'stock'=>$stock]);
+                               $productodb->update([
+                                'stock'=>$stock
+                               ]);
+                            }else if($producto['tipo_venta']=='Total' && $productodb){
+                                $stock = $productodb->stock  - $producto['cantidad'];
+                                $productodb->update([
+                                'stock'=>$stock
+                               ]);
+                               // array_push($productosStock,['id'=>$productodb->id,'stock'=>$stock]);
+                            }
                         }
+                        //Productos::upsert($productosStock,['id'],['stock']);
                         $consultaServicio->productos()->sync($productosSync);
                     }
                 }

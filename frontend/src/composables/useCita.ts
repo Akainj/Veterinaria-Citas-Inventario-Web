@@ -50,6 +50,7 @@ export function useCita(){
     const consultaServicios= ()=>{
         return Service.CitaService.consultaServicios();
     }
+    
     return {ObtenerCita,ObtenerPrefetchingCita,getMascotasCitas,getClientesCitas, getDisponibilidadHora, citastore, changestatus, prefetchingEditCita, updateCita, consultaStore,consultaUpdate,consultaServicios,consultaProductos
     }
 }
