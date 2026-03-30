@@ -18,8 +18,8 @@ class ServiciosController extends Controller
     public function index(Request $request)
     {
         
-       $this->authorize('viewAny',Servicios::class);
-       $servicios = Servicios::all();
+     //  $this->authorize('viewAny',Servicios::class);
+       $servicios = Servicios::orderBy('nombre')->get();
          if($servicios->isEmpty()){
             return $this->Respuesta(null,'No se encontraron servicios',404,null);
         }
