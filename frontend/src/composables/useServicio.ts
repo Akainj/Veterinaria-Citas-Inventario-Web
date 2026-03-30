@@ -1,0 +1,135 @@
+import { servicioService } from "@/services/servicioService";
+import { useToast } from '../composables/useToast';
+import { ref } from "vue";
+
+export function useServicio() {
+    const servicios = ref<any>([]);
+    const servicioList = ref<any[]>([]);
+    const loading = ref<boolean>(false);
+    const paginacion = ref<any>({
+        current_page: 1,
+        last_page: 1,
+        per_page: 15,
+        total: 0
+    });
+
+    const { showToast, ToastStatus, showToastFromCode } = useToast();
+
+    const getFullList = async () => {
+        try {
+            const { data } = await servicioService.fullServicios();
+            servicioList.value = data.value?.data.data?? [];
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Error cargando los servicios'
+            });
+        }
+    }
+
+    const obtenerServicios = async (page: number = 1) => {
+        try {
+            loading.value = true;
+            const { data } = await servicioService.getServicios(page);
+            if (data.value?.status === 403) {
+                showToast({
+                    status: ToastStatus.ERROR,
+                    customMessage: 'No tienes permiso para ver los servicios'
+                });
+            }
+
+            servicios.value = data.value?.data.data ?? [];
+            paginacion.value = data.value?.data?.paginacion ?? { current_page: 1, last_page: 1 };
+
+            if (servicios.value.length === 0 && paginacion.value.current_page > 1) {
+                await obtenerServicios(paginacion.value.current_page - 1);
+            }
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Error cargando los servicios'
+            });
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    const eliminarServicio = async (id: number, page: number = 1) => {
+        try {
+            const { response } = await servicioService.delete(id);
+            showToastFromCode(response.value?.status ?? 500, 'servicio');
+
+            if (response.value?.ok) {
+                await obtenerServicios(page);
+            }
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Error eliminando el servicio'
+            });
+        }
+    }
+
+    const cambiarEstadoServicio = async (id: number, page: number = 1) => {
+        try {
+            const { response } = await servicioService.cambiarEstado(id);
+            if (response.value?.ok) {
+                showToast({
+                    status: ToastStatus.STATUS_CHANGED,
+                    itemName: 'servicio'
+                });
+                await obtenerServicios(page);
+            } else {
+                showToastFromCode(response.value?.status ?? 500, 'servicio');
+            }
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Error cambiando estado'
+            });
+        }
+    }
+
+    const storeServicio = async (data: any, page: number = 1) => {
+        try {
+            const { response } = await servicioService.store(data);
+            showToastFromCode(response.value?.status ?? 500, 'servicio');
+            if (response.value?.ok) {
+                await obtenerServicios(page);
+            }
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Error creando servicio'
+            });
+        }
+    }
+
+    const editarServicio = async (id: number, data: any, page: number = 1) => {
+        try {
+            const { response } = await servicioService.update(id, data);
+            showToastFromCode(response.value?.status ?? 500, 'servicio');
+            if (response.value?.ok) {
+                await obtenerServicios(page);
+            }
+        } catch (e) {
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: 'Error actualizando servicio'
+            });
+        }
+    }
+
+    return {
+        servicios,
+        loading,
+        servicioList,
+        paginacion,
+        obtenerServicios,
+        eliminarServicio,
+        cambiarEstadoServicio,
+        storeServicio,
+        editarServicio,
+        getFullList
+    }
+}
