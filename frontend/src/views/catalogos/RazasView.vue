@@ -91,7 +91,7 @@ watch(animalList, (nuevoValor) => {
     }
 }, { immediate: true });
 
-const calculatedPage = ref(1);
+const calculatedPage = ref(1); 
 
 watch(razas, () => {
   calculatedPage.value = paginacion.value.current_page;

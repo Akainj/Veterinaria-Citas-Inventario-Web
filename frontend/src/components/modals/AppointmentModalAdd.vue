@@ -397,7 +397,7 @@ margin-top:4px;
         right: 0;
         bottom: 0;
         background-color:rgba(78, 78, 78, 0.05);
-        blur: 3px;
+        /* blur: 3px;*/ 
         backdrop-filter: blur(1px);
     }
     .wrapper-modal{
