@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 /*
 import { User } from '@/data/RegistroCliente';
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';

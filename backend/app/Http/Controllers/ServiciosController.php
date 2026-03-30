@@ -18,29 +18,34 @@ class ServiciosController extends Controller
     public function index(Request $request)
     {
         
-     //  $this->authorize('viewAny',Servicios::class);
-       $servicios = Servicios::orderBy('nombre')->get();
+       $this->authorize('viewAny',Servicios::class);
+       $servicios = Servicios::where('deleted_at','=',null) ->paginate(15);
          if($servicios->isEmpty()){
             return $this->Respuesta(null,'No se encontraron servicios',404,null);
         }
-        return $this->Respuesta(ServicioResource::collection($servicios),'15 servicios',200,null);
-        
-
-        $servicios = Servicios::all();
-        return response()->json($servicios, 200);
+        $data=ServicioResource::collection($servicios);
+        $paginacion = [
+                'current_page' => $servicios->currentPage(),
+                'last_page' => $servicios->lastPage(),
+                'per_page' => $servicios->perPage(),
+                'total' => $servicios->total()
+            ];
+               return $this->respuesta(
+                [
+                    'data' => $data,
+                    'paginacion' => $paginacion
+                ],
+                'Servicios obtenidas correctamente',
+                200
+            );
     }
 
     //Crea un nuevo servicio en la base de datos
     public function store(ServicioRequest $request)
     {
-        
-          /*$this->authorize('create',Servicios::class);
+          $this->authorize('create',Servicios::class);
           $servicio = Servicios::create($request->validated());
           return $this->Respuesta(new ServicioResource($servicio),'Servicio creado correctamente',201,null);    
-          */
-
-          $servicio = Servicios::create($request->validated());
-          return response()->json($servicio, 201);
     }
           
 

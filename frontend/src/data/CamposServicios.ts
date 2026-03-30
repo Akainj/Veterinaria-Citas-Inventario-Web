@@ -1,6 +1,6 @@
 import {CampoForm} from "../interfaces/CamposForm";
 
-export const camposServicios: CampoForm[] =[
+export const CamposServicios: CampoForm[] =[
     {
         label:'Nombre',
         modelKey:'nombre',

@@ -22,7 +22,8 @@ class ProductoResource extends JsonResource
             'precio_venta' => $this->precio_venta,
             'cantidad' => $this->cantidad,
             'visibilidad' => $this->visibilidad,
-            'medida' => $this->medida
+            'medida' => $this->medida,
+            'marca' => $this->marca,
         ];
     }
 }

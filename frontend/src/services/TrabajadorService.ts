@@ -30,6 +30,7 @@ export const TrabajadorService = {
     },
 
     store(data: any) {
+        
         return api('/v1/auth/createTrabajador', {
             body: JSON.stringify(data),
         }).post().json();

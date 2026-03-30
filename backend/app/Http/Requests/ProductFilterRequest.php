@@ -29,6 +29,7 @@ class ProductFilterRequest extends FormRequest
             'cantidad'=>['nullable','numeric'],
             'visibilidad'=>['nullable','in:visible,invisible'],
             'medida'=>['nullable','in:gramos,kilos,mililitros,litros,unidad'],
+            'marca' => ['nullable','string']
 
         ];
     }
@@ -41,7 +42,8 @@ class ProductFilterRequest extends FormRequest
             'precio_venta.numeric'=>'El precio de venta debe ser un número',
             'cantidad.numeric'=>'La cantidad debe ser un número',
             'visibilidad.in'=>'La visibilidad debe ser visible o invisible',
-            'medida.in'=>'La medida debe ser gramos, kilos, mililitros, litros o unidad'
+            'medida.in'=>'La medida debe ser gramos, kilos, mililitros, litros o unidad',
+            'marca.string' => 'Debe de llenar ese campo'
         ];
     }
 }

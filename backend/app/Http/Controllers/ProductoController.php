@@ -43,22 +43,36 @@ class ProductoController extends Controller
         return $this->Respuesta(new ProductoResource($producto),'Producto creado correctamente',201,null);
     }
     public function delete($id){
-        $this->authorize('delete',[Productos::class]);
-        $producto = Productos::where('deleted_at','=',null)->find($id);
-         if(!$producto){
-            return $this->Respuesta(null,'Producto no encontrado',404,null);
-        }
-        $producto->delete();
-        return $this->Respuesta($producto,'Producto eliminado correctamente',200,null);
+    $producto = Productos::where('deleted_at','=',null)->find($id);
+    
+    if(!$producto){
+        return $this->Respuesta(null,'Producto no encontrado',404,null);
     }
+    
+    $this->authorize('delete', $producto); 
+    
+    $producto->delete();
+    return $this->Respuesta($producto,'Producto eliminado correctamente',200,null);
+}
+    /* public function store(ProductoRequest $request){
+        $producto = Productos::where('marca',$request->marca)->where('nombre',$request->nombre)->first();
+        if($producto){
+            return $this->Respuesta(null,'error al crear el producto',409,'el producto con ese nombre y marca ya existen');
+        }
 
-    public function update(ProductoRequest $request,$id){
-        $this->authorize('update',[Productos::class]);
-        $producto = Productos::where('deleted_at','=',null)->find($id);
+        $this->authorize('create',[Productos::class]);
+        $producto = Productos::create($request->validated());
+        return $this->Respuesta(new ProductoResource($producto),'Producto creado correctamente',201,null);
+    } */
+
+    public function update(ProductoRequest $request, $id){
+        $producto = Productos::where('deleted_at','=',null)->find($id);        
         if(!$producto){
             return $this->Respuesta(null,'Producto no encontrado',404,null);
         }
+        $this->authorize('update', $producto);
         $producto->update($request->validated());
+
         return $this->Respuesta(new ProductoResource($producto),'Producto actualizado correctamente',200,null);
     }
 }
