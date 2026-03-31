@@ -11,11 +11,22 @@ import { useItemLoading } from '@/composables/loadingItem';
 import { useCliente } from '@/composables/useCliente';
 import Pagination from '@/components/Pagination.vue';
 import CatalogosContainer from '@/components/CatalogosContainer.vue';
-
+import { useUserStore } from '@/stores/user';
 const { showToast } = useToast();
 const { isLoading, setLoading, clearLoading } = useItemLoading();
 
-const camposFormulario = ref([...camposMascota]);
+const userStore = useUserStore();
+const camposFormulario = computed(() => {
+  return camposMascota.filter(campo => {
+    if(userStore.isCliente() && campo.modelKey === 'cliente_id') {
+      return false;
+    }
+
+    if(userStore.isAdmin() || userStore.isTrabajador()){
+      return true;
+    }
+  });
+});
 const showModal = ref(false);
 const mascotaSeleccionada = ref<any>(null);
 
@@ -84,7 +95,6 @@ const handleCambiarEstado = async (id: number) => {
   clearLoading(id);
 };
 
-// llenar selects (igual que tú, pero bien portados)
 watch(animalList, (val) => {
   const campo = camposFormulario.value.find(c => c.modelKey === 'animal_id');
   if (campo) {

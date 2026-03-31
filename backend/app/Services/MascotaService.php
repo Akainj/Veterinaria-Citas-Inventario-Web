@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Mascota;
 use Illuminate\Http\Request;
 use App\Exceptions\MascotaException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class MascotaService
 {
@@ -28,7 +29,7 @@ class MascotaService
 
 
         if (!$user->hasRol('cliente') && !$user->hasRol('trabajador') && !$user->hasRol('administrador')) {
-            throw new MascotaException('No tienes permisos para ver mascotas');
+            throw new HttpException(403, 'No tienes permisos para ver mascotas');
         }
 
         return $query->paginate(15);
@@ -72,17 +73,40 @@ class MascotaService
         return $query->paginate(15);
     }
 
-    public function store(array $data)
+    public function store(array $data, $user)
     {
+        if ($user->hasRol('cliente')) {
+            $data['cliente_id'] = $user->cliente->id;
+        }
+
+        if (!$user->hasRol('administrador') && !$user->hasRol('trabajador') && !$user->hasRol('cliente')) {
+            throw new HttpException(403, 'No tienes permisos para crear mascotas');
+        }
         return Mascota::create($data);
     }
 
-    public function update(Mascota $mascota, array $data)
+    public function update(Mascota $mascota, array $data, $user)
     {
+        if ($user->hasRol('cliente')) {
+            if ($mascota->cliente_id !== $user->cliente->id) {
+                throw new HttpException(403, 'No puedes modificar esta mascota');
+            }
+
+            $data['cliente_id'] = $user->cliente->id;
+        }
+
+        if (
+            !$user->hasRol('administrador') &&
+            !$user->hasRol('trabajador') &&
+            !$user->hasRol('cliente')
+        ) {
+            throw new HttpException(403, 'No tienes permisos para actualizar mascotas');
+        }
+
         $mascota->update($data);
+
         return $mascota;
     }
-
     public function delete(Mascota $mascota)
     {
         $mascota->delete();

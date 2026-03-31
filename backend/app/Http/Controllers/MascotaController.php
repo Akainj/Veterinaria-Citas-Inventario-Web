@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Mascota;
-use App\Models\Cliente;
 use App\Traits\ApiResponse;
 use App\Http\Requests\MascotaRequest;
 use App\Services\MascotaService;
@@ -25,6 +24,7 @@ class MascotaController extends Controller
         $this->authorize('viewAny', Mascota::class);
 
         $mascotas = $this->service->index($request);
+
         return $this->respuesta($mascotas, 'Mascotas obtenidas correctamente', 200);
     }
 
@@ -33,16 +33,18 @@ class MascotaController extends Controller
         $this->authorize('viewAny', Mascota::class);
 
         $mascotas = $this->service->search($request);
+
         return $this->respuesta($mascotas, 'Mascotas encontradas', 200);
     }
 
     public function store(MascotaRequest $request)
     {
-        $cliente = Cliente::findOrFail($request->cliente_id);
+        $this->authorize('create', Mascota::class);
 
-        $this->authorize('create', [Mascota::class, $cliente]);
-
-        $mascota = $this->service->store($request->validated());
+        $mascota = $this->service->store(
+            $request->validated(),
+            $request->user()
+        );
 
         return $this->respuesta(
             $mascota->load(['raza.animal', 'cliente.user']),
@@ -68,7 +70,11 @@ class MascotaController extends Controller
 
         $this->authorize('update', $mascota);
 
-        $mascota = $this->service->update($mascota, $request->validated());
+        $mascota = $this->service->update(
+            $mascota,
+            $request->validated(),
+            $request->user()
+        );
 
         return $this->respuesta(
             $mascota->load(['raza.animal', 'cliente.user']),
