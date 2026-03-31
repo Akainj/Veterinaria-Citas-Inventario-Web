@@ -8,6 +8,8 @@ import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 import { ProductoColumns } from '@/data/ColumnasProducto';
 import CatalogosCard from '@/components/CatalogosCard.vue';
 import { useItemLoading } from '@/composables/loadingItem';
+import CatalogosContainer from '@/components/CatalogosContainer.vue';
+import Pagination from '@/components/Pagination.vue';
 
 const { showToast, ToastStatus } = useToast();
 const showModal = ref<boolean>(false);
@@ -104,21 +106,15 @@ const handleSave = async (data: Record<string, any>) => {
     @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })"
     @close="() => { showModal = false; productoSeleccionado = null; }" />
 
-  <div class="content bg-[#52301338] py-2 px-5 mt-2 mb-4 rounded-[20px] pr-2 max-h-[70vh] flex flex-col overflow-hidden">
-    <div class="flex items-center justify-center px-6 py-2 w-11/12 h-14 my-2 mr-2 overflow-hidden bg-[#52301300] border-[#fcf7f200] text-[#523013] text-2xl font-extrabold rounded-md shrink-0">
-      <div class="flex justify-center items-center h-full w-16 font-extrabold text-lg">
-        <span class="text-2xl text-center">#</span>
-      </div>
-      <div class="flex flex-1 px-5 h-full items-center">
-        <div v-for="col in ProductoColumns" :key="'header-' + col.key" class="flex-1 pr-4 text-center w-11/12">
+    <CatalogosContainer>
+      <template #headers>
+        <div v-for="col in ProductoColumns" :key="'header-' + col.key" class="flex-1 text-center w-full">
           {{ col.label }}
         </div>
-      </div>
-    </div>
-    <div class="w-1/12"></div>
+      </template>
 
-    <div class="flex flex-col gap-2 overflow-y-auto flex-1 pr-2 pb-2">
-      <CatalogosCard 
+      <template #content-cards>
+        <CatalogosCard 
         v-for="(producto, index) in productos" 
         :key="producto.id" 
         :item="producto"
@@ -130,13 +126,13 @@ const handleSave = async (data: Record<string, any>) => {
         @eliminar="eliminarProducto"
         @editar="abrirModal(producto)" 
       />
+      </template>
 
-      <div v-if="productos.length === 0" class="text-center text-[#523013] font-bold mt-10 text-xl">
-        No hay productos registrados.
-      </div>
-    </div>
-
-    <div v-if="paginacion !== null && paginacion.last_page > 1" class="flex items-center justify-center gap-2 py-3 shrink-0">
-    </div>
-  </div>
+      <template #pagination>
+        <Pagination 
+          :pages="paginacion.last_page"
+          v-model="paginacion.current_page"
+          @update:modelValue="obtenerProductos" />
+      </template>
+    </CatalogosContainer>
 </template>
