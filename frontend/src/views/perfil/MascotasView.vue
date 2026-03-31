@@ -17,11 +17,11 @@ const { isLoading, setLoading, clearLoading } = useItemLoading();
 
 const camposFormulario = ref([...camposMascota]);
 const showModal = ref(false);
-const mascotaSeleccionada = ref<Record<string, any> | null>(null);
+const mascotaSeleccionada = ref<any>(null);
 
-const modalHeader = computed(() => {
-  return mascotaSeleccionada.value?.id ? 'Editar mascota' : 'Agregar mascota';
-});
+const modalHeader = computed(() =>
+  mascotaSeleccionada.value?.id ? 'Editar mascota' : 'Agregar mascota'
+);
 
 const {
   mascotas,
@@ -38,10 +38,7 @@ const {
   getFullListRazas
 } = useMascota();
 
-const {
-  clientesList,
-  getClientes
-} = useCliente();
+const { clientesList, getClientes } = useCliente();
 
 onMounted(async () => {
   await Promise.all([
@@ -52,147 +49,116 @@ onMounted(async () => {
   ]);
 });
 
-const abrirModal = (mascota?: Record<string, any>) => {
-  if (mascota?.id) {
-    mascotaSeleccionada.value = { ...mascota };
-  } else {
-    mascotaSeleccionada.value = {
-      visibilidad: 'visible',
-      animal_id: animalList.value[0]?.id || null
-    };
-  }
+const abrirModal = (m?: any) => {
+  mascotaSeleccionada.value = m?.id
+    ? { ...m }
+    : { visibilidad: 'visible', animal_id: animalList.value[0]?.id || null };
 
   showModal.value = true;
 };
 
-const handleSave = async (data: Record<string, any>) => {
-  const id = mascotaSeleccionada.value?.id as number | undefined;
+const handleSave = async (data: any) => {
+  const id = mascotaSeleccionada.value?.id;
 
   if (id) {
     setLoading(id, true);
-    try {
-      await editarMascota(id, data, paginacion.value.current_page);
-    } finally {
-      clearLoading(id);
-    }
+    await editarMascota(id, data, paginacion.value.current_page);
+    clearLoading(id);
   } else {
     await storeMascota(data, paginacion.value.current_page);
   }
 
-  await obtenerMascotas();
   showModal.value = false;
   mascotaSeleccionada.value = null;
-};
-
-const handleClose = () => {
-  showModal.value = false;
-  mascotaSeleccionada.value = null;
-};
-
-const handleCambiarEstado = async (id: number) => {
-  setLoading(id, true);
-  try {
-    await cambiarEstadoMascota(id, paginacion.value.current_page);
-  } finally {
-    clearLoading(id);
-  }
 };
 
 const handleEliminar = async (id: number) => {
   setLoading(id, true);
-  try {
-    await eliminarMascota(id, paginacion.value.current_page);
-  } finally {
-    clearLoading(id);
-  }
+  await eliminarMascota(id, paginacion.value.current_page);
+  clearLoading(id);
 };
 
-// llenar animales
-watch(animalList, (animales) => {
-  if (!animales?.length) return;
+const handleCambiarEstado = async (id: number) => {
+  setLoading(id, true);
+  await cambiarEstadoMascota(id, paginacion.value.current_page);
+  clearLoading(id);
+};
 
-  const campoAnimal = camposFormulario.value.find(
-    c => c.modelKey === 'animal_id'
-  );
-
-  if (campoAnimal) {
-    campoAnimal.options = animales.map((a: any) => ({
+// llenar selects (igual que tú, pero bien portados)
+watch(animalList, (val) => {
+  const campo = camposFormulario.value.find(c => c.modelKey === 'animal_id');
+  if (campo) {
+    campo.options = val.map((a: any) => ({
       label: a.nombre,
       value: a.id
     }));
   }
-
-  camposFormulario.value = [...camposFormulario.value];
 }, { immediate: true });
 
-
-// definir filtro de razas 
-watch(razaList, (razas) => {
-  if (!razas?.length) return;
-
-  const campoRaza = camposFormulario.value.find(
-    c => c.modelKey === 'raza_id'
-  );
-
-  if (campoRaza) {
-    campoRaza.filterFn = (animalId) => {
-      return filtrarRazas(animalId).map(r => ({
-        label: r.nombre,
-        value: r.id
-      }));
-    };
-  }
-
-}, { immediate: true });
-
-
-//  llenar clientes
-watch(clientesList, (clientes) => {
-  if (!clientes?.length) return;
-
-  const campoCliente = camposFormulario.value.find(
-    c => c.modelKey === 'cliente_id'
-  );
-
-  if (campoCliente) {
-    campoCliente.options = clientes.map((c: any) => ({
+watch(clientesList, (val) => {
+  const campo = camposFormulario.value.find(c => c.modelKey === 'cliente_id');
+  if (campo) {
+    campo.options = val.map((c: any) => ({
       label: c.user?.nombre ?? c.nombre,
       value: c.id
     }));
   }
-
-  camposFormulario.value = [...camposFormulario.value];
 }, { immediate: true });
 
-const calculatedPage = ref(1);
+watch(razaList, () => {
+  const campo = camposFormulario.value.find(c => c.modelKey === 'raza_id');
+  if (campo) {
+    campo.filterFn = (animalId: any) =>
+      filtrarRazas(animalId).map(r => ({
+        label: r.nombre,
+        value: r.id
+      }));
+  }
+}, { immediate: true });
 
-watch(mascotas, () => {
-  calculatedPage.value = paginacion.value.current_page;
-})
 </script>
 
 <template>
   <CatalogosOptionbar titulo="Mascotas" texto="Mascota" @abrirModal="abrirModal" />
-  <GenericModal :header="modalHeader" :campos="camposFormulario" :show="showModal" :model-value="mascotaSeleccionada"
-    @close="handleClose" @accept="handleSave" @invalid="showToast({ status: 'warning', customMessage: $event })" />
+
+  <GenericModal
+    :header="modalHeader"
+    :campos="camposFormulario"
+    :show="showModal"
+    :model-value="mascotaSeleccionada"
+    @close="showModal = false"
+    @accept="handleSave"
+    @invalid="showToast({ status: 'warning', customMessage: $event })"
+  />
 
   <CatalogosContainer>
     <template #headers>
-      <div v-for="col in MascotaColumns" :key="'header-' + col.key" class="flex-1 text-center text-lg">
+      <div v-for="col in MascotaColumns" :key="col.key" class="flex-1 text-center">
         {{ col.label }}
       </div>
     </template>
-    
+
     <template #content-cards>
-      <CatalogosCard v-for="(mascota, index) in mascotas" :key="mascota.id" :item="mascota"
-        :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1" :columnas="MascotaColumns" :isVisible="mascota.visibilidad === 'visible'"
-        :is-fetching="isLoading(Number(mascota.id))" @cambiarEstado="handleCambiarEstado" @eliminar="handleEliminar"
-        @editar="abrirModal(mascota)" />
+      <CatalogosCard
+        v-for="(m, index) in mascotas"
+        :key="m.id"
+        :item="m"
+        :numero="((paginacion.current_page - 1) * paginacion.per_page) + index + 1"
+        :columnas="MascotaColumns"
+        :isVisible="m.visibilidad === 'visible'"
+        :is-fetching="isLoading(m.id)"
+        @cambiarEstado="handleCambiarEstado"
+        @eliminar="handleEliminar"
+        @editar="abrirModal(m)"
+      />
     </template>
 
     <template #pagination>
-      <Pagination :pages="paginacion.last_page" v-model="paginacion.current_page"
-          @update:modelValue="obtenerMascotas" />
+      <Pagination
+        :pages="paginacion.last_page"
+        v-model="paginacion.current_page"
+        @update:modelValue="obtenerMascotas"
+      />
     </template>
-  </CatalogosContainer>  
+  </CatalogosContainer>
 </template>
