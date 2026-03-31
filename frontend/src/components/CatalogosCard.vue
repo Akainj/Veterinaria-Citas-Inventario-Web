@@ -49,14 +49,14 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
         <div v-else class="flex items-center w-11/12 h-16 rounded-md shadow-sm overflow-hidden"
             :class="isVisible ? 'bg-[#fcf7f2] text-[#523013]' : 'bg-[#fcf7f290] text-[#523013b2]'">
 
-            <div class="flex justify-center items-center h-full w-16 font-extrabold text-base"
+            <div class="flex justify-center items-center h-full w-16 font-extrabold text-sm"
                 :class="isVisible ? 'bg-[#dc7474] text-[#fcf7f2]' : 'bg-[#812c8fb2] text-[#fcf7f290]'">
                 {{ numero }}
             </div>
 
             <div class="flex flex-1 px-5 h-full items-center">
                 <div v-for="c in columnas" :key="c.key"
-                    class="flex-1 flex justify-center font-extrabold text-base text-center">
+                    class="flex-1 flex justify-center font-extrabold text-sm text-center">
                     <template v-if="c.key === 'opciones'">
                         <CatalogosCardBotones :isVisible="isVisible" :id="item.id" @editar="emits('editar', item.id)"
                             @eliminar="emits('eliminar', item.id)" />

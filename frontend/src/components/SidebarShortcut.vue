@@ -16,7 +16,7 @@ const emit = defineEmits(['select']);
         //isSelected&&isExpanded ? 'px-10' : ''
     ]" >
         <slot name="icono"></slot>
-        <span v-if="isExpanded" class="px-2 text-sm">{{ texto }}</span>
+        <span v-if="isExpanded" class="px-2 text-xs">{{ texto }}</span>
 
         <div v-if="!isExpanded" 
             class="absolute left-full ml-4 px-3 py-1.5 bg-[#523013] text-[#fce9d8] text-sm rounded-md shadow-lg whitespace-nowrap z-50 pointer-events-none
