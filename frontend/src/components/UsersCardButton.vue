@@ -23,7 +23,7 @@ const emits = defineEmits<{
         </button>
         <button v-else-if="view === 'trabajadores'"
             @click="emits('asignarHorario', id)"
-            class="btn-horarios flex items-center justify-center text-center w-full py-3 px-4 rounded-md cursor-pointer disabled:cursor-not-allowed"
+            class="btn-horarios flex items-center justify-center text-center w-full py-3 px-4 rounded-md cursor-pointer disabled:cursor-not-allowed hover:text-[#fcf7f2] enabled:hover:bg-[#812c8f] disabled:hover:bg-[#812c8fb2]"
             :disabled="estado!='registrado' ? true : false"
             :class="estado==='registrado' ? 'bg-[#fcf7f2]  text-[#812c8f]' : 'bg-[#fcf7f200]  text-[#812c8fb2]'">
             <span class="px-1">Asignar horario</span>

@@ -96,7 +96,7 @@ watch(servicios, () => {
 
     <CatalogosContainer>
         <template #headers>
-            <div v-for="col in ServicioColumns" :key="'header-' + col.key" class="flex-1 pr-4 text-center w-11/12">
+            <div v-for="col in ServicioColumns" :key="'header-' + col.key" class="flex-1 text-center w-full">
                     {{ col.label }}
             </div>
         </template>
