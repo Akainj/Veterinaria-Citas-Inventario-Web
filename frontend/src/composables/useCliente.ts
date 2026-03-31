@@ -38,6 +38,9 @@ export function useCliente() {
                 customMessage: 'Error cargando clientes'
             });
         }
+        finally {
+            loading.value = false;
+        }
     };
 
     const storeCliente = async (data:any, page: number = 1) => {

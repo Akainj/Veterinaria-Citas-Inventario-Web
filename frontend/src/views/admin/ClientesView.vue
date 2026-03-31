@@ -88,7 +88,8 @@ watch(clientes, () => {
       <template #content-cards>
         <UserCards v-for="(cliente, index) in clientes" :key="cliente.id" :item="cliente" 
             :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
-            :columnas="ColumnasCliente" :estado="cliente.user?.estado" :is-fetching="isLoading(cliente.id)"/>
+            :columnas="ColumnasCliente" :estado="cliente.user?.estado" :is-fetching="isLoading(cliente.id)"
+            :view="'clientes'"/>
       </template>
 
       <template #pagination>
