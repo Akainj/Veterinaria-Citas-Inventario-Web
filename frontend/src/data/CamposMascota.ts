@@ -27,14 +27,6 @@ export const camposMascota: CampoForm[] = [
         pattern: '^\\d+$'
     },
     {
-        label: 'Descripción',
-        modelKey: 'descripcion',
-        type: 'textarea',
-        rows: 5,
-        required: true,
-        placeholder: 'Descripcion de la mascota...'
-    },
-    {
         label: 'Fecha de nacimiento',
         modelKey: 'fecha_nacimiento',
         type: 'date',
@@ -78,4 +70,12 @@ export const camposMascota: CampoForm[] = [
             {label: 'invisible', value: 'invisible'}
         ]
     },
+    {
+        label: 'Descripción',
+        modelKey: 'descripcion',
+        type: 'textarea',
+        rows: 5,
+        required: true,
+        placeholder: 'Descripcion de la mascota...'
+    }
 ]
