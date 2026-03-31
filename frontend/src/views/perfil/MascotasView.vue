@@ -29,12 +29,12 @@ const camposFormulario = computed(() => {
       nuevoCampo.options = animalList.value.map(a => ({ label: a.nombre, value: a.id }));
     }
 
-    if (nuevoCampo.modelKey === 'cliente_id') {
+    /*if (nuevoCampo.modelKey === 'cliente_id') {
       nuevoCampo.options = clientesList.value.map(c => ({ 
         label: c.user?.nombre ?? c.nombre, 
         value: c.id 
       }));
-    }
+    }*/
 
     if (nuevoCampo.modelKey === 'raza_id') {
       nuevoCampo.filterFn = (animalId: any) =>
