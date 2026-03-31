@@ -66,7 +66,7 @@ const {
   getFullListRazas
 } = useMascota();
 
-const { clientesList, getClientes } = useCliente();
+const { /*clientesList,*/ getClientes } = useCliente();
 
 onMounted(async () => {
   await Promise.all([
