@@ -7,7 +7,7 @@ import GenericModal from '@/components/modals/GenericModal.vue';
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 import { MascotaColumns } from '@/data/ColumnasMascota';
 import { useMascota } from '@/composables/useMascota';
-import { useItemLoading } from '@/composables/loadingItem';
+import { useItemLoading } from '@/composables/loadingItem'; 
 import Pagination from '@/components/Pagination.vue';
 import CatalogosContainer from '@/components/CatalogosContainer.vue';
 import { useUserStore } from '@/stores/user';
