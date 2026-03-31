@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Columna } from '@/interfaces/CardColumn';
-import CatalogosCardBotones from './CatalogosCardBotones.vue';
+// import CatalogosCardBotones from './CatalogosCardBotones.vue';
 defineProps<{
     item: Record<string, any>;
     numero: number;
