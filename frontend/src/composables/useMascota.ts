@@ -1,37 +1,52 @@
 import { mascotaService } from "@/services/MascotaService";
 import { useToast } from './useToast';
 import { useRaza } from './useRaza';
-import { ref } from "vue";
+import { ref, watch } from "vue";
+import { useCliente } from "./useCliente";
 
 export function useMascota() {
-    const mascotas = ref<any>([]);
+    const mascotas = ref<any[]>([]);
     const loading = ref<boolean>(false);
-    const paginacion = ref<any>({
+
+    const paginacion = ref({
         current_page: 1,
         last_page: 1,
         per_page: 15,
         total: 0
     });
 
+    const filtros = ref<any>({});
+
     const { showToast, ToastStatus, showToastFromCode } = useToast();
     const { razaList, animalList, getFullListRazas, getFullList } = useRaza();
+    const { clientesList, getFullClientes } = useCliente();
 
     const filtrarRazas = (animalId: any) => {
         if (!animalId) return [];
         return razaList.value.filter((r: any) => Number(r.animal_id) === Number(animalId));
     };
 
-    const obtenerMascotas = async (page: number = 1) => {
+    const obtenerMascotas = async (pageParam?: number) => {
+        const page = pageParam ?? paginacion.value.current_page;
+
         try {
             loading.value = true;
-            const { data } = await mascotaService.getMascotas(page);
 
-            mascotas.value = data.value?.data?.data ?? [];
-            paginacion.value = data.value?.data ?? { current_page: 1, last_page: 1, total: 0 };
+            const { data } = await mascotaService.getMascotas(filtros.value, page);
 
-            if(mascotas.value.length === 0 && paginacion.value.current_page > 1){
+            const response = data.value?.data;
+
+            mascotas.value = response?.data ?? [];
+
+            paginacion.value.current_page = response?.current_page ?? 1;
+            paginacion.value.last_page = response?.last_page ?? 1;
+            paginacion.value.per_page = response?.per_page ?? 15;
+            paginacion.value.total = response?.total ?? 0;
+
+            if (mascotas.value.length === 0 && paginacion.value.current_page > 1) {
                 await obtenerMascotas(paginacion.value.current_page - 1);
             }
+
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
@@ -42,12 +57,19 @@ export function useMascota() {
         }
     };
 
+    watch(filtros, () => {
+        obtenerMascotas(1); 
+    });
+
     const storeMascota = async (data: any, page: number = 1) => {
         try {
             const { response } = await mascotaService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'mascota');
-            if (response.value?.ok) await obtenerMascotas(page);
-        } catch (e) {
+
+            if (response.value?.ok) {
+                await obtenerMascotas(page);
+            }
+        } catch {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error creando mascota'
@@ -59,8 +81,11 @@ export function useMascota() {
         try {
             const { response } = await mascotaService.update(id, data);
             showToastFromCode(response.value?.status ?? 500, 'mascota');
-            if (response.value?.ok) await obtenerMascotas(page);
-        } catch (e) {
+
+            if (response.value?.ok) {
+                await obtenerMascotas(page);
+            }
+        } catch {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error actualizando mascota'
@@ -72,8 +97,11 @@ export function useMascota() {
         try {
             const { response } = await mascotaService.delete(id);
             showToastFromCode(response.value?.status ?? 500, 'mascota');
-            if (response.value?.ok) await obtenerMascotas(page);
-        } catch (e) {
+
+            if (response.value?.ok) {
+                await obtenerMascotas(page);
+            }
+        } catch {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error eliminando mascota'
@@ -84,16 +112,16 @@ export function useMascota() {
     const cambiarEstadoMascota = async (id: number, page: number = 1) => {
         try {
             const { response } = await mascotaService.cambiarEstado(id);
+
             if (response.value?.ok) {
                 showToast({
                     status: ToastStatus.STATUS_CHANGED,
                     itemName: 'mascota'
                 });
+
                 await obtenerMascotas(page);
-            } else {
-                showToastFromCode(response.value?.status ?? 500, 'mascota');
             }
-        } catch (e) {
+        } catch {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error cambiando estado'
@@ -104,16 +132,19 @@ export function useMascota() {
     return {
         mascotas,
         loading,
+        paginacion,
+        filtros,
+        clientesList,
         filtrarRazas,
         razaList,
         animalList,
-        paginacion,
         obtenerMascotas,
         storeMascota,
         editarMascota,
         eliminarMascota,
         cambiarEstadoMascota,
         getFullList,
-        getFullListRazas
+        getFullListRazas,
+        getFullClientes
     };
 }
