@@ -19,16 +19,16 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
     const valor = item[key];
 
     if (key === 'nombre') {
-        const user = item.user;
+        const user = item.user || item.usuario;
 
         if (typeof user === 'string') return user;
         if (typeof user === 'object') return user?.nombre;
 
         return '-';
     }
-    if (key === 'telefono') return item.user?.telefono ?? '-';
-    if (key === 'email') return item.user?.email ?? '-';
-    if (key === 'estado') return item.user?.estado ?? '-';
+    if (key === 'telefono') return (item.user?.telefono || item.usuario?.telefono) ?? '-';
+    if (key === 'email') return (item.user?.email || item.usuario?.email) ?? '-';
+    if (key === 'estado') return (item.user?.estado || item.usuario?.estado) ?? '-';
 
     if (valor === null || valor === undefined) return '-';
     if (typeof valor === 'object' && !Array.isArray(valor)) return valor.nombre;

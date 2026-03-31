@@ -12,6 +12,7 @@ const props_ = defineProps<{
 const emit = defineEmits<{
     (e:'cerrar'):void;
 }>();
+
 const response = ref<any>(null);
 const errors = ref<Record<string,string>>({});
 const formData = ref<Record<string,any>>({});
@@ -25,7 +26,6 @@ async function submit(){
   console.log(errors.value.email)
  if(result.isValid){
     const payload = {...formData.value};
-    console.log(props_.type)
     if(props_.type=="reclamar"){
          response.value = await useAuth().reclamarCuenta(payload);
     }else if(props_.type=="verificar"){
@@ -33,12 +33,10 @@ async function submit(){
     }else if(props_.type=="recuperar"){
         response.value = await useAuth().RecuperarPassword(payload);
     }
-
-    if(response.value.statusCode.value == 200){
+    if(response?.value?.statusCode?.value == 200){
         emit('cerrar');
     }else{
-      console.log(response.value.data.message);
-        (errors.value as any)['responseError']=response.value.data?.message
+        (errors.value as any)['responseError']=response?.value?.data?.message
     }
  }
 }

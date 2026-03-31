@@ -39,7 +39,7 @@ import {fetchWithoutVerifying, fetchWithVerifying} from './api2';
 
     },
     reclamarCuenta(payload:any){
-        return fetchWithVerifying('auth/reclamarcuenta').post(payload).json();
+        return fetchWithoutVerifying('auth/reclamarcuenta').post(payload).json();
     },
     setpassword(payload:any,token:string){
         return fetchWithoutVerifying('auth/setpassword',{

@@ -7,7 +7,8 @@ defineProps({
 <template>
     <button class="btn-void flex items-center text-sm gap-1 rounded-md px-4 py-1 border-2 font-extrabold cursor-pointer"> 
         <span class="px-1">{{ texto }}</span>
-        <slot name="icono"></slot>
+        <slot name="icono-button">
+        </slot>
     </button>
 </template>
 

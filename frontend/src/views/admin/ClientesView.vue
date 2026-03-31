@@ -31,7 +31,7 @@ const {
 
 onMounted(() => {
   getClientes();
-  console.log('clientes: ' + clientes.value);
+  //console.log('clientes: ' + clientes.value);
 });
 
 const abrirModal = (cliente?: Record<string, any>) => {
@@ -39,14 +39,16 @@ const abrirModal = (cliente?: Record<string, any>) => {
   showModal.value = true;
 };
 
-/*const handleEliminar = async (id: number) => {
+/*
+const handleEliminar = async (id: number) => {
     setLoading(id, true);
     try {
         //await eliminarCliente(id, paginacion.value.current_page);
     } finally {
         clearLoading(id);
     }
-};*/
+};
+*/
 
 const handleSave = async (data: Record<string, any>) => {
   const id = clienteSeleccionado.value?.id;

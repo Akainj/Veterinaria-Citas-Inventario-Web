@@ -142,7 +142,7 @@ function regex():boolean{
                     <form @submit.prevent="validator">
                         <div class="mb-4">
                             <label for="campo" class="block text-[#523013] mb-1 font-bold">Ingresa tu correo electrónico o número telefónico</label>
-    <p v-if="loginService?.data?.error" class="text-[#b51f1f] block text-sm">{{loginService?.data?.message}}</p>
+                            <p v-if="loginService?.data?.error" class="text-[#b51f1f] block text-sm">{{loginService?.data?.message}}</p>
                             <span v-if="CampoError" class="text-[#b51f1f] block font-bold text-sm">Telefono o correo electronico no validos</span>
                             <input class="w-full py-2 px-3 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] focus:outline-none" type="text" name="campo" v-model="campo" placeholder="example@example.com">
                         </div>

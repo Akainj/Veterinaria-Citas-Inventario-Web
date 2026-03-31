@@ -5,19 +5,38 @@ import { useToast } from '@/composables/useToast';
 export function useTrabajador() {
     const trabajadores = ref<any[]>([]);
     const { showToast, ToastStatus, showToastFromCode } = useToast();
+    const loading = ref<boolean>(false);
+    const paginacion = ref<any>({
+        current_page: 1,
+        last_page: 1,
+        per_page: 15,
+        total: 0
+    });
 
-    const obtenerTrabajadores = async () => {
+    const obtenerTrabajadores = async (page: number = 1) => {
         try {
-            const { data, response } = await TrabajadorService.getTrabajadores();
+            loading.value = true;
+            const { data } = await TrabajadorService.getTrabajadores(page);
             
-            if (response.value?.ok) {
-                trabajadores.value = data.value?.data ?? data.value ?? [];
-            } else {
-                showToastFromCode(response.value?.status ?? 500, 'trabajadores');
+            if(data.value?.status === 403){
+                showToast({
+                    status: ToastStatus.ERROR,
+                    customMessage: 'No tienes permiso para ver los trabajadores'
+                });
+            }
+
+            trabajadores.value = data.value?.data?.data ?? [];
+            paginacion.value = data.value?.data?.paginacion ?? { current_page: 1, last_page: 1 };
+
+            if(trabajadores.value.length === 0 && paginacion.value.current_page > 1) {
+                await obtenerTrabajadores(paginacion.value.current_page - 1);
             }
         } catch (error) {
             console.error(error);
             showToast({ status: ToastStatus.ERROR, customMessage: 'Error al cargar los trabajadores' });
+        }
+        finally {
+            loading.value = false;
         }
     }
 
@@ -78,6 +97,7 @@ export function useTrabajador() {
 
     return {
         trabajadores,
+        paginacion,
         obtenerTrabajadores,
         actualizarTrabajador,
         sincronizarHorarios,
