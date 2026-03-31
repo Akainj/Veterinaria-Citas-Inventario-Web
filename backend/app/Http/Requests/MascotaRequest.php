@@ -31,7 +31,6 @@ class MascotaRequest extends FormRequest
             'descripcion' => 'required|string',
             'fecha_nacimiento' => 'required|date',
             'raza_id' => 'required|exists:razas,id',
-            'cliente_id' => 'required|exists:clientes,id',
         ];
     }
 
