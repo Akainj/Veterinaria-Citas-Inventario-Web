@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use Exception;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Cliente;
 use App\Http\Requests\UserUpdateRequest;
 use App\Traits\ApiResponse;
+use PhpParser\Node\Stmt\TryCatch;
 class UserController extends Controller
 {
     use ApiResponse;
@@ -54,4 +56,16 @@ class UserController extends Controller
             200, 
         );
     }
+
+    public function fullClientes() {
+    try {
+        $clientes = Cliente::whereHas('user', function($query) {
+            $query->where('estado', 'registrado');
+        })->with('user')->get();
+        
+        return $this->Respuesta($clientes, 'Clientes registrados obtenidos correctamente', 200, null);
+    } catch (Exception $e) {
+        return $this->Respuesta(null, 'Error al obtener clientes: ' . $e->getMessage(), 500, null);
+    }
+}
 }

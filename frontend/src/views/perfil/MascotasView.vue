@@ -8,42 +8,11 @@ import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 import { MascotaColumns } from '@/data/ColumnasMascota';
 import { useMascota } from '@/composables/useMascota';
 import { useItemLoading } from '@/composables/loadingItem';
-import { useCliente } from '@/composables/useCliente';
 import Pagination from '@/components/Pagination.vue';
 import CatalogosContainer from '@/components/CatalogosContainer.vue';
 import { useUserStore } from '@/stores/user';
 const { showToast } = useToast();
 const { isLoading, setLoading, clearLoading } = useItemLoading();
-
-const userStore = useUserStore();
-const camposFormulario = computed(() => {
-  const camposFiltrados = camposMascota.filter(campo => {
-    if(userStore.isCliente() && campo.modelKey === 'cliente_id') return false;
-    return userStore.isAdmin() || userStore.isTrabajador() || userStore.isCliente();
-  });
-
-  return camposFiltrados.map(campo => {
-    const nuevoCampo = { ...campo }; 
-
-    if (nuevoCampo.modelKey === 'animal_id') {
-      nuevoCampo.options = animalList.value.map(a => ({ label: a.nombre, value: a.id }));
-    }
-
-    if (nuevoCampo.modelKey === 'cliente_id') {
-      nuevoCampo.options = clientesList.value.map(c => ({ 
-        label: c.user?.nombre ?? c.nombre, 
-        value: c.id 
-      }));
-    }
-
-    if (nuevoCampo.modelKey === 'raza_id') {
-      nuevoCampo.filterFn = (animalId: any) =>
-        filtrarRazas(animalId).map(r => ({ label: r.nombre, value: r.id }));
-    }
-
-    return nuevoCampo;
-  });
-});
 const showModal = ref(false);
 const mascotaSeleccionada = ref<any>(null);
 
@@ -54,26 +23,68 @@ const modalHeader = computed(() =>
 const {
   mascotas,
   animalList,
-  // razaList,
+  razaList,
   paginacion,
+  clientesList,
   filtrarRazas,
   obtenerMascotas,
   storeMascota,
   editarMascota,
   cambiarEstadoMascota,
-  eliminarMascota,
+  eliminarMascota,    
   getFullList,
-  getFullListRazas
+  getFullListRazas,
+  getFullClientes
 } = useMascota();
 
-const { clientesList, getClientes } = useCliente();
+
+const userStore = useUserStore();
+const camposFormulario = computed(() => {
+  void razaList.value;
+  void animalList.value;
+  void clientesList.value;
+
+  const camposFiltrados = camposMascota.filter(campo => {
+    if(userStore.isCliente() && campo.modelKey === 'cliente_id') return false;
+    return userStore.isAdmin() || userStore.isTrabajador() || userStore.isCliente();
+  });
+
+  return camposFiltrados.map(campo => {
+    const nuevoCampo: any = { ...campo }; 
+
+    if (nuevoCampo.modelKey === 'animal_id') {
+      nuevoCampo.options = animalList.value?.map((a: any) => ({ 
+        label: a.nombre, 
+        value: a.id 
+      })) || [];
+    }
+
+    if (nuevoCampo.modelKey === 'cliente_id') {
+      nuevoCampo.options = clientesList.value?.map((cli: any) => ({ 
+        label: cli.user?.nombre ?? cli.nombre, 
+        value: cli.id 
+      })) || [];
+    }
+
+    if (nuevoCampo.modelKey === 'raza_id') {
+      nuevoCampo.filterFn = (animalId: any) => {
+         return filtrarRazas(animalId).map((r: any) => ({ 
+           label: r.nombre, 
+           value: r.id 
+         }));
+      };
+    }
+
+    return nuevoCampo;
+  });
+});
 
 onMounted(async () => {
   await Promise.all([
     obtenerMascotas(),
     getFullList(),
     getFullListRazas(),
-    getClientes()
+    getFullClientes()
   ]);
 });
 

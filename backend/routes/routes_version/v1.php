@@ -40,6 +40,7 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
 //  tes
 Route::middleware('auth:sanctum')->prefix('user')->group(function(){
     Route::get('/index', [UserController::class, 'indexClientes']);
+    Route::get('/full', [UserController::class, 'fullClientes']);
 });
 
 //Rutas para pruebas
