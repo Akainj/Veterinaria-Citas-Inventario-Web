@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, computed } from 'vue';
+import { ref/*, watch*/, onMounted, computed } from 'vue';
 import { useToast } from '@/composables/useToast';
 import { camposMascota } from '@/data/CamposMascota';
 import CatalogosCard from '@/components/CatalogosCard.vue';
@@ -17,14 +17,31 @@ const { isLoading, setLoading, clearLoading } = useItemLoading();
 
 const userStore = useUserStore();
 const camposFormulario = computed(() => {
-  return camposMascota.filter(campo => {
-    if(userStore.isCliente() && campo.modelKey === 'cliente_id') {
-      return false;
+  const camposFiltrados = camposMascota.filter(campo => {
+    if(userStore.isCliente() && campo.modelKey === 'cliente_id') return false;
+    return userStore.isAdmin() || userStore.isTrabajador() || userStore.isCliente();
+  });
+
+  return camposFiltrados.map(campo => {
+    const nuevoCampo = { ...campo }; 
+
+    if (nuevoCampo.modelKey === 'animal_id') {
+      nuevoCampo.options = animalList.value.map(a => ({ label: a.nombre, value: a.id }));
     }
 
-    if(userStore.isAdmin() || userStore.isTrabajador() || userStore.isCliente()){
-      return true;
+    if (nuevoCampo.modelKey === 'cliente_id') {
+      nuevoCampo.options = clientesList.value.map(c => ({ 
+        label: c.user?.nombre ?? c.nombre, 
+        value: c.id 
+      }));
     }
+
+    if (nuevoCampo.modelKey === 'raza_id') {
+      nuevoCampo.filterFn = (animalId: any) =>
+        filtrarRazas(animalId).map(r => ({ label: r.nombre, value: r.id }));
+    }
+
+    return nuevoCampo;
   });
 });
 const showModal = ref(false);
@@ -37,7 +54,7 @@ const modalHeader = computed(() =>
 const {
   mascotas,
   animalList,
-  razaList,
+  // razaList,
   paginacion,
   filtrarRazas,
   obtenerMascotas,
@@ -95,7 +112,7 @@ const handleCambiarEstado = async (id: number) => {
   await cambiarEstadoMascota(id, paginacion.value.current_page);
   clearLoading(id);
 };
-
+/*
 watch(animalList, (val) => {
   const campo = camposFormulario.value.find(c => c.modelKey === 'animal_id');
   if (campo) {
@@ -125,7 +142,7 @@ watch(razaList, () => {
         value: r.id
       }));
   }
-}, { immediate: true });
+}, { immediate: true });*/
 
 </script>
 
