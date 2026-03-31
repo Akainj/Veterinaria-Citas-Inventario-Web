@@ -38,8 +38,20 @@ class UserController extends Controller
         */
         $clientes = Cliente::whereHas('user', function($query) {
             $query->where('rol_id', 1);
-        })->with('user')->get();
+        })->with('user')->paginate(15);
         
-        return $this->Respuesta($clientes, 'Clientes obtenidos', 200);
+        return $this->Respuesta(
+            [
+                'data' => $clientes->items(),
+                'paginacion' => [
+                    'current_page' => $clientes->currentPage(),
+                    'last_page' => $clientes->lastPage(),
+                    'per_page' => $clientes->perPage(),
+                    'total' => $clientes->total(),
+                ],
+            ],
+            'Clientes obtenidos correctamente',
+            200, 
+        );
     }
 }

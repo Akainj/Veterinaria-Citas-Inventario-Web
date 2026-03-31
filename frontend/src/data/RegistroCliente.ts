@@ -9,12 +9,55 @@ export function User(PasswordRequired:boolean):CampoForm[]{
             placeholder: 'Ingresa tu nombre'
         },
         {
+        label: 'Teléfono',
+            modelKey: 'telefono',
+            type: 'text',
+            required: true,
+            placeholder: 'Ingresa tu telefono'
+        },
+        {
             label: 'Email',
             modelKey: 'email',
             type: 'email',
             required: true,
             placeholder: 'Ingresa tu email'
         },
+        {
+            label:'Municipio',
+            modelKey: 'municipio',
+            type: 'text',
+            required: true,
+            placeholder: 'Ingresa tu municipio',
+        },
+        {
+            label: 'Colonia',
+            modelKey: 'colonia',
+            type: 'text',
+            required: true,
+            placeholder: 'Ingresa tu colonia'
+        },
+        {
+            label:'Código postal',
+            modelKey: 'codigo_postal',
+            type: 'text',
+            required: true,
+            placeholder: 'Ingresa tu codigo postal',
+            min:5,
+            max:5
+        },
+        {
+            label: 'Calle',
+            modelKey: 'calle',
+            type: 'text',
+            required: true,
+            placeholder: 'Ingresa tu calle'
+        },{
+            label: 'Número exterior',
+            modelKey: 'numero_exterior',
+            type: 'text',
+            required: true,
+            placeholder: 'Ingresa tu número exterior'
+        },    
         {
             label: 'Contraseña',
             modelKey: 'password',
@@ -27,46 +70,6 @@ export function User(PasswordRequired:boolean):CampoForm[]{
             type: 'password',
             required: PasswordRequired,
             placeholder: 'Confirma tu contraseña'
-        },{
-            label: 'telefono',
-            modelKey: 'telefono',
-            type: 'text',
-            required: true,
-            placeholder: 'Ingresa tu telefono'
-        },{
-            label: 'colonia',
-            modelKey: 'colonia',
-            type: 'text',
-            required: true,
-            placeholder: 'Ingresa tu colonia'
-        },{
-            label: 'calle',
-            modelKey: 'calle',
-            type: 'text',
-            required: true,
-            placeholder: 'Ingresa tu calle'
-        },{
-            label: 'numero exterior',
-            modelKey: 'numero_exterior',
-            type: 'text',
-            required: true,
-            placeholder: 'Ingresa tu numero exterior'
         },
-        {
-            label:'municipio',
-            modelKey: 'municipio',
-            type: 'text',
-            required: true,
-            placeholder: 'Ingresa tu municipio',
-        },
-        {
-            label:'codigo postal',
-            modelKey: 'codigo_postal',
-            type: 'text',
-            required: true,
-            placeholder: 'Ingresa tu codigo postal',
-            min:5,
-            max:5
-        }
     ]
 }

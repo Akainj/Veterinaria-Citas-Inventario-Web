@@ -21,17 +21,17 @@ const navegarA = (nombreRuta) => {
 <template>
     <aside :class="[
             'h-screen bg-[#fce9d8] border-r-2 border-[#a07a58] transition-all duration-300 flex flex-col',
-            sidebarExpanded ? 'w-72' : 'w-20'
+            sidebarExpanded ? 'w-70' : 'w-15'
         ]">
         
-        <div class="flex py-2 px-5 items-center justify-center border-b-2  bg-[#523013] border-[#a07a58] h-16" 
+        <div class="flex py-2 px-5 items-center justify-center border-b-2  bg-[#523013] border-[#a07a58] h-12" 
             :class="sidebarExpanded ? 'justify-end' : 'justify-center'">
-            <span v-if="sidebarExpanded" class="font-extrabold text-[#fcf7f2] text-2xl tracking-wider mr-auto">
+            <span v-if="sidebarExpanded" class="font-extrabold text-[#fcf7f2] text-lg tracking-wider mr-auto">
                 VetApp
             </span>
             
             <button @click="toggleMenu" class="btn-expand text-[#fcf7f2] transition-transform cursor-pointer font-extrabold">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" 
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" 
                 class="size-6 transition-transform duration-400"
                 :class="sidebarExpanded ? 'rotate-180' : 'rotate-0'">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m5.25 4.5 7.5 7.5-7.5 7.5m6-15 7.5 7.5-7.5 7.5" />
@@ -213,7 +213,7 @@ const navegarA = (nombreRuta) => {
 @reference "tailwindcss";
 
 .btn-expand:hover {
-    @apply scale-150 text-[#dc7474];
+    @apply scale-110 text-[#dc7474];
 }
 </style>
 

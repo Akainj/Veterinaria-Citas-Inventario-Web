@@ -17,7 +17,7 @@ const emit = defineEmits(['select']);
         isSelected&&isExpanded ? 'pl-10' : ''
     ]" >
         <slot name="icono"></slot>
-        <span v-if="isExpanded" class="px-2 text-sm">{{ texto }}</span>
+        <span v-if="isExpanded" class="px-2 text-xs">{{ texto }}</span>
 
         <div v-if="isExpanded" class="flex-1 flex justify-end">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dot-icon lucide-dot"
