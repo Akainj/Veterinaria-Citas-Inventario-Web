@@ -86,6 +86,37 @@ class MascotaService{
         }catch(\Throwable $e){
             throw new CitaException('Error al crear la cita: '.$e->getMessage());
         }
+    }
 
+    public function index(Request $request)
+    {
+        $user = $request->user();
+        $query = Mascota::with(['raza.animal', 'cliente.user']);
+
+        if ($user->hasRol('cliente')) {
+            $query->where('cliente_id', $user->cliente->id);
+        }
+
+        // Filters
+        $query->when($request->visibilidad, function ($q, $v) {
+            $q->where('visibilidad', $v);
+        });
+        $query->when($request->cliente, function ($q, $c) {
+            $q->whereHas('cliente.user', function ($u) use ($c) {
+                $u->where('nombre', 'like', '%' . $c . '%');
+            });
+        });
+        $query->when($request->raza, function ($q, $r) {
+            $q->whereHas('raza', function ($rz) use ($r) {
+                $rz->where('nombre', 'like', '%' . $r . '%');
+            });
+        });
+        $query->when($request->animal, function ($q, $a) {
+            $q->whereHas('raza.animal', function ($an) use ($a) {
+                $an->where('nombre', 'like', '%' . $a . '%');
+            });
+        });
+
+        return $query->orderBy('updated_at', 'desc')->paginate(15);
     }
 }

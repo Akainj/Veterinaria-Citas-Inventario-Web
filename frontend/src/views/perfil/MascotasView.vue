@@ -11,9 +11,16 @@ import { useItemLoading } from '@/composables/loadingItem';
 import { useCliente } from '@/composables/useCliente';
 import Pagination from '@/components/Pagination.vue';
 import CatalogosContainer from '@/components/CatalogosContainer.vue';
+import FilterButtonCita from '@/components/FilterButtonCita.vue';
+import ToggleType from '@/components/ToggleType.vue';
+import { useUserStore } from '@/stores/user';
 
 const { showToast } = useToast();
 const { isLoading, setLoading, clearLoading } = useItemLoading();
+
+const user = useUserStore();
+const state = ref('Visible');
+const estadoVis = ref('visible');
 
 const camposFormulario = ref([...camposMascota]);
 const showModal = ref(false);
@@ -29,6 +36,8 @@ const {
   razaList,
   paginacion,
   filtrarRazas,
+  loading,
+  filtros,
   obtenerMascotas,
   storeMascota,
   editarMascota,
@@ -50,6 +59,25 @@ onMounted(async () => {
     getFullListRazas(),
     getClientes()
   ]);
+});
+
+const search = (payload: any) => {
+  filtros.value = payload;
+};
+
+watch(state, () => {
+  switch (state.value) {
+    case 'Visible':
+      estadoVis.value = 'visible';
+      break;
+    case 'Ocultas':
+      estadoVis.value = 'invisible';
+      break;
+    case 'Todas':
+      estadoVis.value = '';
+      break;
+  }
+  filtros.value.visibilidad = estadoVis.value;
 });
 
 const abrirModal = (mascota?: Record<string, any>) => {
@@ -172,27 +200,51 @@ watch(mascotas, () => {
 </script>
 
 <template>
-  <CatalogosOptionbar titulo="Mascotas" texto="Mascota" @abrirModal="abrirModal" />
-  <GenericModal :header="modalHeader" :campos="camposFormulario" :show="showModal" :model-value="mascotaSeleccionada"
-    @close="handleClose" @accept="handleSave" @invalid="showToast({ status: 'warning', customMessage: $event })" />
-
-  <CatalogosContainer>
-    <template #headers>
-      <div v-for="col in MascotaColumns" :key="'header-' + col.key" class="flex-1 text-center text-lg">
-        {{ col.label }}
-      </div>
-    </template>
+  <div class="flex flex-col h-full">
+    <div class="sticky top-0 z-40 bg-[#eddcce] pt-3.5">
+      <h1 class="w-full z-50 bg-[#523013] rounded-md px-5 py-3.5 flex justify-start items-center text-[#fcf7f2] text-3xl font-extrabold border-2 border-[#523013]">
+        Mascotas
+      </h1>
+    </div>
     
-    <template #content-cards>
-      <CatalogosCard v-for="(mascota, index) in mascotas" :key="mascota.id" :item="mascota"
-        :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1" :columnas="MascotaColumns" :isVisible="mascota.visibilidad === 'visible'"
-        :is-fetching="isLoading(Number(mascota.id))" @cambiarEstado="handleCambiarEstado" @eliminar="handleEliminar"
-        @editar="abrirModal(mascota)" />
-    </template>
+    <div class="options-banner option-bar flex items-center justify-between py-2 w-full">
+      <FilterButtonCita :user="user" @search="search" />
+      <CatalogosOptionbar titulo="Mascotas" texto="Mascota" @abrirModal="abrirModal" />
+    </div>
+    
+    <div class="wrapper-toggle">
+      <ToggleType type="Visible" :selected="state" @selected="(val) => state = val" />
+      <ToggleType type="Ocultas" :selected="state" @selected="(val) => state = val" />
+      <ToggleType type="Todas" :selected="state" @selected="(val) => state = val" />
+    </div>
 
-    <template #pagination>
-      <Pagination :pages="paginacion.last_page" v-model="paginacion.current_page"
-          @update:modelValue="obtenerMascotas" />
-    </template>
-  </CatalogosContainer>  
+    <GenericModal :header="modalHeader" :campos="camposFormulario" :show="showModal" :model-value="mascotaSeleccionada"
+      @close="handleClose" @accept="handleSave" @invalid="showToast({ status: 'warning', customMessage: $event })" />
+
+    <div v-if="loading" class="flex justify-center items-center h-64">
+      <p>Cargando mascotas...</p>
+    </div>
+    <div v-else-if="mascotas.length === 0" class="w-full h-full flex flex-col items-center justify-center p-8">
+      <p class="text-[#523013] font-bold text-xl mb-4">No se encontraron mascotas</p>
+      <img width="200" height="200" src="https://cdni.iconscout.com/illustration/premium/thumb/no-data-found-2029941-1703363.png" alt="No hay mascotas">
+    </div>
+    <CatalogosContainer v-else>
+      <template #headers>
+        <div v-for="col in MascotaColumns" :key="'header-' + col.key" class="flex-1 text-center text-lg">
+          {{ col.label }}
+        </div>
+      </template>
+      
+      <template #content-cards>
+        <CatalogosCard v-for="(mascota, index) in mascotas" :key="mascota.id" :item="mascota"
+          :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1" :columnas="MascotaColumns" :isVisible="mascota.visibilidad === 'visible'"
+          :is-fetching="isLoading(Number(mascota.id))" @cambiarEstado="handleCambiarEstado" @eliminar="handleEliminar"
+          @editar="abrirModal(mascota)" />
+      </template>
+
+      <template #pagination>
+        <Pagination :pages="paginacion.last_page" v-model="paginacion.current_page" @update:modelValue="(page) => obtenerMascotas(page)" />
+      </template>
+    </CatalogosContainer>
+  </div>
 </template>

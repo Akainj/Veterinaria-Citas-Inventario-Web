@@ -1,17 +1,20 @@
 import { mascotaService } from "@/services/MascotaService";
 import { useToast } from './useToast';
 import { useRaza } from './useRaza';
-import { ref } from "vue";
+import { ref, watch } from "vue";
 
 export function useMascota() {
     const mascotas = ref<any>([]);
     const loading = ref<boolean>(false);
-    const paginacion = ref<any>({
+const paginacion = ref<any>({
         current_page: 1,
         last_page: 1,
         per_page: 15,
         total: 0
     });
+
+    const filtros = ref<any>({});
+    const response = ref<any>(null);
 
     const { showToast, ToastStatus, showToastFromCode } = useToast();
     const { razaList, animalList, getFullListRazas, getFullList } = useRaza();
@@ -21,26 +24,37 @@ export function useMascota() {
         return razaList.value.filter((r: any) => Number(r.animal_id) === Number(animalId));
     };
 
-    const obtenerMascotas = async (page: number = 1) => {
+    const obtenerMascotas = async (pageParam: number = 1) => {
+        if (response.value?.controller) {
+            response.value.controller.abort();
+        }
+        response.value = { controller: new AbortController() };
         try {
             loading.value = true;
-            const { data } = await mascotaService.getMascotas(page);
+            const filters = { ...filtros.value };
+            const { data } = await mascotaService.getMascotas(filters, pageParam);
 
             mascotas.value = data.value?.data?.data ?? [];
-            paginacion.value = data.value?.data ?? { current_page: 1, last_page: 1, total: 0 };
+            paginacion.value = data.value ?? { current_page: 1, last_page: 1, total: 0 };
 
-            if(mascotas.value.length === 0 && paginacion.value.current_page > 1){
+            if (mascotas.value.length === 0 && paginacion.value.current_page > 1) {
                 await obtenerMascotas(paginacion.value.current_page - 1);
             }
-        } catch (e) {
-            showToast({
-                status: ToastStatus.ERROR,
-                customMessage: 'Error cargando las mascotas'
-            });
+        } catch (e: any) {
+            if (e.name !== 'AbortError') {
+                showToast({
+                    status: ToastStatus.ERROR,
+                    customMessage: 'Error cargando las mascotas'
+                });
+            }
         } finally {
             loading.value = false;
         }
     };
+
+    watch(filtros, () => {
+        obtenerMascotas(paginacion.value.current_page);
+    });
 
     const storeMascota = async (data: any, page: number = 1) => {
         try {
@@ -108,6 +122,8 @@ export function useMascota() {
         razaList,
         animalList,
         paginacion,
+        filtros,
+        response,
         obtenerMascotas,
         storeMascota,
         editarMascota,

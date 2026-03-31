@@ -1,9 +1,12 @@
 import {api} from './api';
 
 export const mascotaService = {
-    getMascotas(page: number = 1){
-        return api('/v1/mascotas?page=' + page).get().json();
+    getMascotas(filters: any = {}, page: number = 1){
+        const params = new URLSearchParams(filters);
+        params.append('page', page.toString());
+        return api('/v1/mascotas?' + params.toString()).get().json();
     },
+
     getMascotasVisibles(){
         return api('/v1/mascotas/visibles').get().json();
     },

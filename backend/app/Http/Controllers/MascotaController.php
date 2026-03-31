@@ -11,6 +11,7 @@ use App\Http\Requests\CreateClienteRequest;
 use Illuminate\Facades\DB;
 use App\Http\Resources\MascotaResource;
 use App\Models\Cliente;
+use App\Services\MascotaService;
 
 class MascotaController extends Controller
 {
@@ -24,15 +25,10 @@ class MascotaController extends Controller
         return response()->json($razas);
     }
     */
-    public function index()
+    public function index(Request $request)
     {
-        /*
-        $this->authorize('viewAny', Mascota::class);
-        $mascotas = Mascota::with(['raza', 'cliente'])->paginate(15);
-        return response()->json($mascotas, 200);
-        */
-
-        $mascotas = Mascota::with(['raza.animal', 'cliente.user'])->paginate(15);
+        $service = new MascotaService();
+        $mascotas = $service->index($request);
         return $this->respuesta($mascotas, '15 mascotas', 200);
     }
 
@@ -159,5 +155,10 @@ class MascotaController extends Controller
         $mascota = Mascota::findOrFail($id);
         $mascota->delete();
         return $this->respuesta($mascota, 'Mascota eliminada corectamente', 204);
+    }
+
+    public function search(Request $request, MascotaService $service)
+    {
+        return $this->respuesta($service->index($request), 'mascotas encontradas', 200);
     }
 }

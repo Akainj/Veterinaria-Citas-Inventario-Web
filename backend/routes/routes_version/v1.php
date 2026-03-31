@@ -93,6 +93,7 @@ Route::prefix('mascotas')
     Route::get('/', [MascotaController::class, 'index']);
     Route::get('/visibles', [MascotaController::class, 'indexVisibles']);
     Route::get('full-index', [MascotaController::class, 'fullIndex']);
+    Route::post('/search', [MascotaController::class, 'search']);
     Route::post('/', [MascotaController::class, 'store']);
     Route::get('/{id}', [MascotaController::class, 'show']);
     Route::put('/{id}', [MascotaController::class, 'update']);
