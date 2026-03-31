@@ -17,21 +17,17 @@ class MascotaPolicy
 
     public function viewAny(User $user): bool
     {
-        if($user->hasRol('trabajador') || $user->hasRol('administrador')){
-            return true;
-        }
-        if($user->hasRol('cliente')) {
-            return false;
-        }
-        return false;
+        return $user->hasRol('cliente')
+            || $user->hasRol('trabajador')
+            || $user->hasRol('administrador');
     }
 
     public function viewVisibles(User $user): bool
     {
-        if($user->hasRol('trabajador') || $user->hasRol('administrador')){
+        if ($user->hasRol('trabajador') || $user->hasRol('administrador')) {
             return true;
         }
-        if($user->hasRol('cliente')) {
+        if ($user->hasRol('cliente')) {
             return true;
         }
         return false;
@@ -42,10 +38,10 @@ class MascotaPolicy
      */
     public function view(User $user, Mascota $mascota): bool
     {
-        if($user->hasRol('cliente') && $mascota->cliente_id === $user->cliente->id){
+        if ($user->hasRol('cliente') && $mascota->cliente_id === $user->cliente->id) {
             return true;
         }
-        if($user->hasRol('trabajador') || $user->hasRol('administrador')){
+        if ($user->hasRol('trabajador') || $user->hasRol('administrador')) {
             return true;
         }
         return false;
@@ -53,24 +49,24 @@ class MascotaPolicy
 
 
     public function createCita(User $user, Mascota $mascota, Request $request): bool
-    {    
+    {
 
-        if(($user->hasRol('cliente'))){
+        if (($user->hasRol('cliente'))) {
             return true;
         }
-        if($user->hasRol('trabajador') || $user->hasRol('administrador')){
+        if ($user->hasRol('trabajador') || $user->hasRol('administrador')) {
             return true;
         }
-        throw new AuthorizationException('El usuario no tiene permisos para ejecutar esta accion',404);
+        return false;
     }
 
 
     public function update(User $user, Mascota $mascota): bool
     {
-        if($user->hasRol('cliente') && $mascota->cliente_id === $user->cliente->id){
+        if ($user->hasRol('cliente') && $mascota->cliente_id === $user->cliente->id) {
             return true;
         }
-        if($user->hasRol('trabajador') || $user->hasRol('administrador')){
+        if ($user->hasRol('trabajador') || $user->hasRol('administrador')) {
             return true;
         }
         return false;
@@ -79,10 +75,10 @@ class MascotaPolicy
 
     public function delete(User $user, Mascota $mascota): bool
     {
-        if($user->hasRol('trabajador') || $user->hasRol('administrador')){
+        if ($user->hasRol('trabajador') || $user->hasRol('administrador')) {
             return true;
         }
-        if($user->hasRol('cliente') && $mascota->cliente_id === $user->cliente->id){
+        if ($user->hasRol('cliente') && $mascota->cliente_id === $user->cliente->id) {
             return true;
         }
         return false;
@@ -90,10 +86,10 @@ class MascotaPolicy
 
     public function create(User $user, Cliente $clienteDestino): bool
     {
-        if($user->hasRol('trabajador') || $user->hasRol('administrador')){
+        if ($user->hasRol('trabajador') || $user->hasRol('administrador')) {
             return true;
         }
-        if($user->hasRol('cliente') && $user->cliente->id === $clienteDestino->id){
+        if ($user->hasRol('cliente') && $user->cliente->id === $clienteDestino->id) {
             return true;
         }
         return false;
@@ -101,10 +97,10 @@ class MascotaPolicy
 
     public function switchState(User $user, Mascota $mascota): bool
     {
-        if($user->hasRol('trabajador') || $user->hasRol('administrador')){
+        if ($user->hasRol('trabajador') || $user->hasRol('administrador')) {
             return true;
         }
-        if($user->hasRol('cliente')){
+        if ($user->hasRol('cliente')) {
             return false;
         }
         return false;
