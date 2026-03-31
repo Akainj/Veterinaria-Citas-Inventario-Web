@@ -75,13 +75,23 @@ class MascotaService
 
     public function store(array $data, $user)
     {
-        if ($user->hasRol('cliente')) {
-            $data['cliente_id'] = $user->cliente->id;
-        }
-
         if (!$user->hasRol('administrador') && !$user->hasRol('trabajador') && !$user->hasRol('cliente')) {
             throw new HttpException(403, 'No tienes permisos para crear mascotas');
         }
+
+        if ($user->hasRol('cliente')) {
+            if (!$user->cliente) {
+                throw new HttpException(422, 'El usuario tiene rol cliente pero no tiene un perfil de cliente creado.');
+            }
+            $data['cliente_id'] = $user->cliente->id;
+        }
+
+        if (!isset($data['cliente_id'])) {
+            throw new HttpException(422, 'Debes seleccionar un cliente para registrar la mascota.');
+        }
+
+        unset($data['animal_id']);
+
         return Mascota::create($data);
     }
 
