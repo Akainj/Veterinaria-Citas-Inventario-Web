@@ -26,9 +26,21 @@ const form = computed<any>(() => ({
     password: password.value
 }));
 
-
-
 onMounted(async () => {
+  const automaticLogin = await fetchWithVerifying('auth/user').get().json();
+
+  if (automaticLogin.statusCode.value == 200) {
+    const user = automaticLogin.data.value.data;
+
+    UserStore.setUser({
+      name: user.nombre,
+      rol: user.rol.nombre
+    });
+
+    router.push({ name: 'dashboard' });
+  }
+});
+/*onMounted(async () => {
   const automaticLogin= await fetchWithVerifying('auth/user').get().json();
     if(automaticLogin.statusCode.value==200){
         localStorage.setItem('user',JSON.stringify({
@@ -45,7 +57,7 @@ onMounted(async () => {
        // useUserStore.setUser(automaticLogin.data.value.data.nombre,automaticLogin.data.value.data.rol.nombre)
         router.push({name:'dashboard'});
     }
-});
+});*/
 
 const loginService = ref<any>(null);
 async function loginFuncion(){
