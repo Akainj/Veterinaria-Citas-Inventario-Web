@@ -74,7 +74,8 @@
     */
 
     function calcularSubtotal(producto:any,servicio:any){
-
+        console.log('Calculando subtotal')
+        console.log(producto.tipo_venta )
         if(!producto.tipo_venta || !producto.cantidad ||isNaN(producto.cantidad)){
             producto.subtotal = 0
         };
@@ -206,6 +207,8 @@
        console.log(respuesta.statusCode);
        if(respuesta.statusCode.value == 200){
         emit('creado');
+       }else{
+        
        }
        console.log(respuesta);
         //const {} = payload;
@@ -263,6 +266,10 @@
         })
         consultaobject.total = Number(consultaobject.total_servicios) + Number(consultaobject.total_producto);
     }
+    const deselected = (producto: ProductoWrapper, servicewrapper: serviceWrapper) => {
+        producto.tipo_venta = '';
+        calcularSubtotal(producto, servicewrapper);
+    }
     </script>
 
     <template>
@@ -270,7 +277,7 @@
         <div class="modal">
             <div class="wrapper-modal">
                 <form @submit.prevent>
-                <p >Consulta: {{mascota}}</p>
+                <p class="header-consulta">Consulta: {{mascota}}</p>
                 <div class="linea-separadora"></div>
                     <p class="text-color big-size-text" >Informacion General</p>
                     <div class="form-group">
@@ -318,6 +325,7 @@
                     :key="servicios.data?.data?.length"
                     :calculate-position=" withPopper"
                             append-to-body
+                    
                     @option:selected ='(selectedOption:any)=>cosaseleccionada(selectedOption)'
                     :getOptionLabel="(object:any)=>object.nombre"
                     placeholder="Añadir un nuevo servicio"
@@ -331,7 +339,7 @@
                                 <button type="button" class="btn-eliminar" @click="eliminarservicio(servicewrapper)"><svg viewBox="0 0 24 24" fill="none" width="30px" class="svg" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M10 12L14 16M14 12L10 16M18 6L17.1991 18.0129C17.129 19.065 17.0939 19.5911 16.8667 19.99C16.6666 20.3412 16.3648 20.6235 16.0011 20.7998C15.588 21 15.0607 21 14.0062 21H9.99377C8.93927 21 8.41202 21 7.99889 20.7998C7.63517 20.6235 7.33339 20.3412 7.13332 19.99C6.90607 19.5911 6.871 19.065 6.80086 18.0129L6 6M4 6H20M16 6L15.7294 5.18807C15.4671 4.40125 15.3359 4.00784 15.0927 3.71698C14.8779 3.46013 14.6021 3.26132 14.2905 3.13878C13.9376 3 13.523 3 12.6936 3H11.3064C10.477 3 10.0624 3 9.70951 3.13878C9.39792 3.26132 9.12208 3.46013 8.90729 3.71698C8.66405 4.00784 8.53292 4.40125 8.27064 5.18807L8 6"  stroke-width="0.8640000000000001" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></button>
                             </div>
                             <div>
-                                <button type="button" @click="servicewrapper.visibilidad = !servicewrapper.visibilidad">{{ servicewrapper.visibilidad ? 'Ocultar' : 'Mostrar' }}</button>
+                                <button  class="btn-ocultar"type="button" @click="servicewrapper.visibilidad = !servicewrapper.visibilidad">{{ servicewrapper.visibilidad ? 'Ocultar' : 'Mostrar' }}</button>
                             </div>
                     </div>
                     <div v-show="servicewrapper.visibilidad">
@@ -362,21 +370,24 @@
                         <div v-for="producto in servicewrapper.productos" class="grid-productos-content">
                             <p class="font-size-text">{{producto.producto.nombre}}</p>
                             <div>
+                                <p class="error">{{errores[`${servicewrapper.servicio_id} tipo_venta ${producto.producto_id}`]}}</p>
                                 <v-select
                                     :options="['Total','Fraccionado']"
                                     :searchable="false"
                                     :calculate-position=" withPopper"
                                     append-to-body
                                     @option:selected="calcularSubtotal(producto,servicewrapper)" 
+                                    @option:deselecting  ="console.log('deseleccionando')"
+                                    @option:deselected ="console.log('deseleccionado')"
                                     v-model="producto.tipo_venta"
                                     placeholder="Seleccione un tipo"
                                 />
-                                <p class="error">{{errores[`${servicewrapper.servicio_id} tipo_venta ${producto.producto_id}`]}}</p>
+                                
                             </div>
                             
                             <div>
-                                <input type="text" name=""  class="input-ficha"  v-model="producto.cantidad" placeholder="0"   @input="calcularSubtotal(producto,servicewrapper)">
                                 <p class="error">{{errores[`${servicewrapper.servicio_id} cantidad_usada ${producto.producto_id}`]}}</p>
+                                <input type="text" name=""  class="input-ficha"  v-model="producto.cantidad" placeholder="0"   @input="calcularSubtotal(producto,servicewrapper)">
                             </div>
                             <p class="p-subtotal font-size-text" >${{producto.subtotal}}</p>
                             <button type="button" class="btn-eliminar" @click="eliminarproducto(producto,servicewrapper)"><svg viewBox="0 0 24 24" fill="none" width="30px" class="svg" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M10 12L14 16M14 12L10 16M18 6L17.1991 18.0129C17.129 19.065 17.0939 19.5911 16.8667 19.99C16.6666 20.3412 16.3648 20.6235 16.0011 20.7998C15.588 21 15.0607 21 14.0062 21H9.99377C8.93927 21 8.41202 21 7.99889 20.7998C7.63517 20.6235 7.33339 20.3412 7.13332 19.99C6.90607 19.5911 6.871 19.065 6.80086 18.0129L6 6M4 6H20M16 6L15.7294 5.18807C15.4671 4.40125 15.3359 4.00784 15.0927 3.71698C14.8779 3.46013 14.6021 3.26132 14.2905 3.13878C13.9376 3 13.523 3 12.6936 3H11.3064C10.477 3 10.0624 3 9.70951 3.13878C9.39792 3.26132 9.12208 3.46013 8.90729 3.71698C8.66405 4.00784 8.53292 4.40125 8.27064 5.18807L8 6"  stroke-width="0.8640000000000001" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></button>  
@@ -390,7 +401,7 @@
                             </div >
                             <div class="form-group-wrapper">
                                 <p class="font-size-text">Total Producto</p>
-                                <p class="error">{{errores[`${servicewrapper.servicio_id} precio_producto`]}}</p>
+                                <p class="font-size-text">{{servicewrapper.precio_producto}}</p>
                             </div>
                             <div>
                                 <p class="font-size-text">Total</p>
@@ -403,21 +414,27 @@
                     <div class="linea-separadora"></div>
                     <div class="cita-final-total">
                        <div>
-                            <p>Total Servicios</p>
-                            <p class="self-align-text">{{consultaobject.total_servicios}}</p>
+                            <p class="font-size-text text-color">Total Servicios</p>
+                            <p class="self-align-text">${{consultaobject.total_servicios}}</p>
                        </div >
                        <div>
-                            <p>Total Producto</p>
-                            <p class="self-align-text">{{consultaobject.total_producto}}</p>
+                            <p class="font-size-text text-color">Total Producto</p>
+                            <p class="self-align-text">${{consultaobject.total_producto}}</p>
                        </div>
                        <div > 
-                            <p>Total</p>
-                            <p class="self-align-text">{{consultaobject.total}}</p>
+                            <p class="font-size-text text-color">Total</p>
+                            <p class="self-align-text color-red">${{consultaobject.total}}</p>
                        </div>
                     </div>
-                    <div>
-                        <button type="submit" @click="enviarDatos">Enviar</button>
-                        <button type="button" @click="emit('cerrar')">Cancelar</button>
+                    <div class="btn-wrapper">
+                    <button type="button"
+                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
+                        @click="enviarDatos">Enviar</button>
+                    <button type="button"
+                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
+                        @click="emit('cerrar')">Cancelar</button>
+                        <!--<button type="submit" @click="enviarDatos">Enviar</button>
+                        <button type="button" @click="emit('cerrar')">Cancelar</button>-->
                     </div>
 
                 </form>
@@ -426,10 +443,34 @@
     </template>
 
 <style scoped>
+.btn-wrapper{
+    margin-top:20px;
+        width:100%;
+        display:flex;
+        align-items:center;
+        justify-content: center;
+        gap: 10px;
+}
+.color-red{
+    color:#AE2448;
+}
+.header-consulta{
+    color:#4B2E2B;
+    font-size:20px;
+    font-weight:bold;
+}
 .header-text-service{
     font-size:18px;
     font-weight:semi-bold;
-    color:#2F1D01;
+    color:#4B2E2B;
+}
+.btn-ocultar{
+    color:#4B2E2B;
+}
+.btn-ocultar:hover{
+    font-size:16px;
+    cursor:pointer;
+    color:#C08552;
 }
 .subheader-servicios-buttons{
     display:flex;
@@ -660,11 +701,10 @@ textarea{
 }
 .subheader-producto{
     gap:10px;
-    margin-top:4px;
-    margin-bottom:4px;
+    margin-top:15px;
+    margin-bottom:15px;
+
 }
-.subheader-producto > .v-select {
-    width:200px;
-}
+
 
 </style>
