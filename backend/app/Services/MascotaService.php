@@ -79,9 +79,14 @@ class MascotaService
             $data['cliente_id'] = $user->cliente->id;
         }
 
+        if (!isset($data['cliente_id'])) {
+            throw new HttpException(422, 'El campo cliente es obligatorio para administradores.');
+        }
+
         if (!$user->hasRol('administrador') && !$user->hasRol('trabajador') && !$user->hasRol('cliente')) {
             throw new HttpException(403, 'No tienes permisos para crear mascotas');
         }
+
         return Mascota::create($data);
     }
 
