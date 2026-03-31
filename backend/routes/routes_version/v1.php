@@ -37,7 +37,7 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
     Route::delete('/delete/{id}',[ProductoController::class,'delete']);
 });
 
-// clientes
+//  tes
 Route::middleware('auth:sanctum')->prefix('user')->group(function(){
     Route::get('/index', [UserController::class, 'indexClientes']);
 });

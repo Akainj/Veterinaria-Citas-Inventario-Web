@@ -27,7 +27,7 @@ const clicked = () => {
         isDropped&&isExpanded ? 'pr-5 pl-10' : '',
     ]" >
         <slot name="icono"></slot>
-        <span v-if="isExpanded" class="px-2 text-sm">{{ texto }}</span>
+        <span v-if="isExpanded" class="px-2 text-xs">{{ texto }}</span>
 
         <div v-if="isExpanded" class="flex-1 flex justify-end">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="size-6"

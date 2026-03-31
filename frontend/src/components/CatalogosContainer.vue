@@ -1,7 +1,7 @@
 <script setup lang="ts"></script>
 
 <template>
-    <div class="content bg-[#52301338] py-1 px-5 mt-2 rounded-[20px] pr-2 h-[73vh] flex flex-col justify-center overflow-hidden">
+    <div class="content bg-[#52301338] py-1 px-5 mt-2 rounded-[20px] pr-2 h-[80vh] flex flex-col justify-center overflow-hidden">
         <div class="flex items-center w-full pr-1">
             <div class="flex items-center justify-center w-11/12 h-auto mr-2 bg-[#52301300] text-[#523013] text-lg font-extrabold shrink-0">
                 <div class="flex justify-center items-center h-full w-16">
