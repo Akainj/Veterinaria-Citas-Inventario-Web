@@ -84,14 +84,16 @@ class MascotaPolicy
         return false;
     }
 
-    public function create(User $user, Cliente $clienteDestino): bool
+    public function create(User $user): bool
     {
         if ($user->hasRol('trabajador') || $user->hasRol('administrador')) {
             return true;
         }
-        if ($user->hasRol('cliente') && $user->cliente->id === $clienteDestino->id) {
+
+        if ($user->hasRol('cliente') && isset($user->cliente)) {
             return true;
         }
+
         return false;
     }
 

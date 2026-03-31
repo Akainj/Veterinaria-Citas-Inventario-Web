@@ -40,10 +40,9 @@ class MascotaController extends Controller
     public function store(MascotaRequest $request)
     {
         $this->authorize('create', Mascota::class);
-
         $mascota = $this->service->store(
             $request->validated(),
-            $request->user()
+            $request->user() 
         );
 
         return $this->respuesta(

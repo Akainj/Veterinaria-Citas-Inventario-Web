@@ -69,6 +69,7 @@ const abrirModal = (m?: any) => {
 };
 
 const handleSave = async (data: any) => {
+  console.log(data);
   const id = mascotaSeleccionada.value?.id;
 
   if (id) {
