@@ -30,6 +30,10 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
     if (key === 'raza') return item.raza?.nombre ?? '-';
     if (key === 'user') return item.cliente?.user?.nombre ?? '-';
 
+    if(key === 'precio_compra' || key === 'precio_venta') {
+        return typeof valor === 'number' ? `$${valor.toFixed(2)}` : '-';
+    }
+
     if (valor === null || valor === undefined) return '-';
     if (typeof valor === 'object' && !Array.isArray(valor)) return valor.nombre;
     return valor;

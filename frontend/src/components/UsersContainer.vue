@@ -8,7 +8,7 @@
                     <span class="text-lg text-center">#</span>
                 </div>
 
-                <div class="flex flex-1 px-5 mr-4 py-2 h-full items-center">
+                <div class="flex flex-1 px-5 py-2 h-full items-center">
                     <slot name="headers"></slot>
                 </div>
             </div>

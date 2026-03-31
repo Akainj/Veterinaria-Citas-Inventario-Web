@@ -5,7 +5,12 @@ import { ref } from "vue";
 
 export function useProducto() {
     const productos = ref<any>([]);
-    const paginacion = ref<{ current_page: number; last_page: number; per_page: number; total: number; } | null>(null);
+    const paginacion = ref<any>({ 
+        current_page: 1, 
+        last_page: 1, 
+        per_page: 15, 
+        total: 0, 
+    });
     const loading = ref<boolean>(false);
     const { showToast, ToastStatus, showToastFromCode } = useToast();
 
@@ -14,23 +19,19 @@ export function useProducto() {
             loading.value = true;
             const { data } = await ProductoService.getProductos(page);
 
-            if (data.value && data.value.data) {
-                productos.value = data.value.data;
-            } else {
-                productos.value = [];
+            if(data.value?.status === 403){
+                showToast({
+                    status: ToastStatus.ERROR,
+                    customMessage: 'No tienes permiso para ver los clientes'
+                });
             }
 
-            if (data.value) {
-                paginacion.value = {
-                    current_page: data.value.current_page,
-                    last_page:    data.value.last_page,
-                    per_page:     data.value.per_page,
-                    total:        data.value.total,
-                };
-            } else {
-                paginacion.value = null;
-            }
+            productos.value = data.value?.data?.data ?? [];
+            paginacion.value = data.value?.data?.paginacion ?? { current_page: 1, last_page: 1 };
 
+            if(productos.value.length === 0 && paginacion.value.current_page > 1) {
+                await obtenerProductos(paginacion.value.current_page - 1);
+            }
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
