@@ -32,7 +32,7 @@ async function cerrarSesion(){
                     ¡Bienvenido!
                 </span>
                 <ButtonVoid texto="Mi Perfil" class="mr-2 bg-[#fcf7f2] border-[#fcf7f2] text-[#812c8f] shadow-2xl hover:bg-[#812c8f] hover:border-[#812c8f] hover:text-[#fcf7f2]">
-                    <template >
+                    <template>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                     </svg>

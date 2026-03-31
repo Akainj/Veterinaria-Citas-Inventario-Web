@@ -18,9 +18,19 @@ class TrabajadorController extends Controller
 
     public function index()
     {
-        $trabajadores = Trabajador::with(['user', 'horarios'])->get();
-        return $this->Respuesta(
-            TrabajadorResource::collection($trabajadores),'Lista de trabajadores',200,null);
+        $trabajadores = Trabajador::with(['user', 'horarios'])->paginate(15);
+        return $this->Respuesta([
+            'data' => TrabajadorResource::collection($trabajadores),
+            'paginacion' => [
+                    'current_page' => $trabajadores->currentPage(),
+                    'last_page' => $trabajadores->lastPage(),
+                    'per_page' => $trabajadores->perPage(),
+                    'total' => $trabajadores->total(),
+                ],
+            ],
+            'Trabajadores obtenidos correctamente',
+            200, 
+        );
     }
 
     public function show($id)
@@ -34,7 +44,7 @@ class TrabajadorController extends Controller
         return $this->Respuesta(new TrabajadorResource($trabajador),'Trabajador encontrado', 200, null);
     }
 
-/*    public function store(CreateTrabajadorRequest $request)
+    public function store(CreateTrabajadorRequest $request)
     {
         $data = DB::transaction(function () use ($request) {
             $user = User::create([
@@ -63,7 +73,7 @@ class TrabajadorController extends Controller
             201,
             null
         );
-    } */
+    } 
 
     public function update(UpdateTrabajadorRequest $request, $id)
     {

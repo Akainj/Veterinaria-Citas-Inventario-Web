@@ -178,7 +178,7 @@ watch(mascotas, () => {
 
   <CatalogosContainer>
     <template #headers>
-      <div v-for="col in MascotaColumns" :key="'header-' + col.key" class="flex-1 text-center text-lg">
+      <div v-for="col in MascotaColumns" :key="'header-' + col.key" class="flex-1 text-center w-full">
         {{ col.label }}
       </div>
     </template>

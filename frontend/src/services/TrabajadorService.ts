@@ -1,8 +1,8 @@
 import {api} from './api';
 
 export const TrabajadorService = {
-    getTrabajadores() {
-        return api('/v1/trabajador/trabajadores').get().json();
+    getTrabajadores(page: number = 1) {
+        return api('/v1/trabajador/trabajadores?page=' + page).get().json();
     },
 
     getTrabajador(id: number) {
