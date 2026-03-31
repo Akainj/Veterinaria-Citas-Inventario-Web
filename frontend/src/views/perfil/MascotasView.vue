@@ -22,7 +22,7 @@ const camposFormulario = computed(() => {
       return false;
     }
 
-    if(userStore.isAdmin() || userStore.isTrabajador()){
+    if(userStore.isAdmin() || userStore.isTrabajador() || userStore.isCliente()){
       return true;
     }
   });
