@@ -54,9 +54,9 @@ watch(() => props.show, (val) => {
         Object.assign(formData, props.modelValue);
 
         props.campos.forEach(c => {
-            if(c.type === 'select' && c.options?.length) {
-                formData[c.modelKey] = formData[c.modelKey] 
-                    || props.modelValue?.[c.modelKey] 
+            if (c.type === 'select' && c.options?.length) {
+                formData[c.modelKey] = formData[c.modelKey]
+                    || props.modelValue?.[c.modelKey]
                     || c.options[0].value;
             }
         });
@@ -66,7 +66,7 @@ watch(() => props.show, (val) => {
         resetModal();
 
         props.campos.forEach(c => {
-            if(c.type === 'select' && c.options?.length) {
+            if (c.type === 'select' && c.options?.length) {
                 formData[c.modelKey] = c.options[0].value;
             }
         });
@@ -130,6 +130,7 @@ const resetModal = () => {
                 'opacity-0 invisible': !isActive
 
             }" @click.stop>
+
             <div
                 class="modal-contenido rounded-[20px] p-5 bg-[#e2d2c4] shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex flex-col max-h-[90vh]">
                 <!-- Header -->
@@ -137,8 +138,8 @@ const resetModal = () => {
 
                 <!-- Contenedor scrolleable de campos por si se extiende mucho-->
                 <div class="flex-1 overflow-y-auto pr-2 -mr-2">
-                    <form class="flex flex-col gap-3">
-                        <div v-for="campo in campos" :key="campo.modelKey" class="campos-form">
+                     <form class="grid gap-x-3" :class="campos.length > 4 ? 'grid-cols-2' : 'grid-cols-1'">
+                        <div v-for="campo in campos" :key="campo.modelKey" class="campos-form" :class="{ 'col-span-2': campo.type === 'textarea' && campos.length > 4}">
                             <label class="block text-[#523013] mb-[6px] font-bold">
                                 {{ campo.label }}
                                 <span v-if="campo.required" class="text-[#b51f1f]">*</span>
