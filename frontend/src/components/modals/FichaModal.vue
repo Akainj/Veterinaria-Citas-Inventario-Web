@@ -5,6 +5,8 @@
     import 'vue-select/dist/vue-select.css';
     import { createPopper } from '@popperjs/core'
     import {useCita} from '@/composables/useCita.ts';
+    import {ConsultaValidator} from '@/validations/AuthValidation.ts';
+
     const props = defineProps<{
         cita:any
     }>();
@@ -22,22 +24,21 @@
         })
         return () => popper.destroy()
     }
-
     let arrayservicioselected:any=[];
     //let arrayproductosselected:any =[];
     const cita = useCita();
     const dueño = ref<string>(props.cita.mascota.cliente.user.nombre);
     const mascota = ref<string>(props.cita.mascota.nombre);
-  //  const animal = ref<string>(props.cita.mascota.raza.animal.perro)
+    //const animal = ref<string>(props.cita.mascota.raza.animal.perro)
    // const raza = ref<string>(props.cita.mascota.raza.nombre)
     const descripcion_consulta = ref<string>(props.cita.consulta.descripcion_consulta);
     const indicaciones = ref<string>('');
     const tipocita = ref<string>(props.cita.tipo)
-   // console.log(props.cita.pre_diagnostico);
+    const errores = reactive<Record<string,string>>({});
+    const fields = reactive<Record<string,string>>({});
     const prediagnostico = ref<string>(props.cita.consulta.pre_diagnostico);
     const productos = ref<any>(cita.consultaProductos());
     const servicios = ref<any>(cita.consultaServicios());
-   // console.log(productos.data?.data)
     const consultaobject = reactive<consultafinalInterface>({
         pre_diagnostico:prediagnostico.value,
         descripcion_consulta:descripcion_consulta.value,
@@ -53,8 +54,7 @@
         consultaobject.descripcion_consulta=descripcion_consulta.value
         consultaobject.indicaciones= indicaciones.value
 
-    // consultaobject?.servicios.
-    //  console.log(consultaobject);
+
     })
 
 
@@ -66,29 +66,30 @@
                 calcularSubtotal(producto)
             // servicio.precio_producto+=calcularSubtotal(producto)
             });
-            console.log(servicio);
+
         });
         
     },{deep:true})
     */
 
     function calcularSubtotal(producto:any,servicio:any){
-        console.log(producto);
-        if(!producto.tipo_venta || !producto.cantidad_usada ||isNaN(producto.cantidad_usada)){
+
+        if(!producto.tipo_venta || !producto.cantidad ||isNaN(producto.cantidad)){
             producto.subtotal = 0
         };
         if(producto.tipo_venta == 'Total'){
-            const subtotal = producto.cantidad_usada * producto.producto.precio_venta
+            const subtotal = producto.cantidad * producto.producto.precio_venta
             producto.subtotal = subtotal
         }
         else if(producto.tipo_venta == 'Fraccionado'){
-            const subtotal = (producto.cantidad_usada / producto.producto.cantidad) *  producto.producto.precio_venta
+            const subtotal = (producto.cantidad / producto.producto.cantidad) *  producto.producto.precio_venta
             producto.subtotal = subtotal
         }else{
             producto.subtotal=0;
         }
         servicio.precio_producto = servicio.productos.reduce((sum:any,p:any)=>sum+p.subtotal,0)
         servicio.total = Number(servicio.precio_producto ) + Number(servicio.precio_Servicio);
+        calcularTotal()
     }
     //myserviceobject?.productos.push(myproductobject)
     //consultaobject?.servicios.push(myserviceobject)
@@ -106,18 +107,18 @@
             productos: []
         });
         consultaobject?.servicios.push(myserviceobject)
-        console.log(consultaobject);
     }
 
     function TotalProductos(servicio:any){
         servicio.total = (Number(servicio.precio_Servicio) + Number(servicio.precio_producto));
+        calcularTotal();
     }
 
     function añadirProducto(product:any,servicio:any){
         const myproductobject = reactive<ProductoWrapper>({
             producto:product,
             producto_id:product.id,
-            cantidad_usada:0,
+            cantidad:0,
             tipo_venta:"",
             subtotal:0
         }); 
@@ -126,7 +127,7 @@
         })
         servicio.productos.push(myproductobject);
         servicio.productList.splice(index,1);
-        console.log(servicio.productList)
+
         /*productos.value.data = {
             data: productos.value.data.data,
             message: productos.value.data.message,
@@ -137,9 +138,10 @@
         const index:number =  servicios.value.data.data.findIndex((element:any)=>{
             return element.id == awa.id
         })
+
         servicios.value.data.data.splice(index,1);
         const mynewarraylist = servicios.value.data.data;
-        console.log(mynewarraylist)
+
         const mynewdata = {
             data: mynewarraylist,
             message: servicios.value.data.message,
@@ -147,14 +149,107 @@
         }
         servicios.value.data = mynewdata;
         arrayservicioselected.push(awa)
-        console.log(arrayservicioselected);
+
         addproducto(awa)
     }
 
 
 
     function enviarDatos(){
-        console.log('TODO');
+
+        fields['servicios']=consultaobject.servicios.length.toString();
+        fields['prediagnostico'] = consultaobject.pre_diagnostico;
+        fields['indicaciones']=consultaobject.indicaciones
+        fields['descripcion']=consultaobject.descripcion_consulta 
+        consultaobject.servicios.forEach(service => {
+            if(service.precio_Servicio && service.detalles_servicio){
+                fields[`${service.servicio_id} precio_Servicio`] = service?.precio_Servicio.toString()
+                fields[`${service.servicio_id} detalles_servicio`] = service?.detalles_servicio.toString()
+            }
+            
+            service.productos.forEach(product => {
+                if(product.tipo_venta && product.cantidad){
+                    fields[`${service.servicio_id} cantidad_usada ${product.producto_id}`] = product?.cantidad.toString()
+                    fields[`${service.servicio_id} tipo_venta ${product.producto_id}`] = product?.tipo_venta.toString()
+                }
+                
+            });
+        //errores.value = Object.assign(`${service.servicio_id} detalles_servicio`,service.detalles_servicio)
+        });
+        Object.keys(errores).forEach(key => {
+            delete errores[key];
+        });
+        const result = ConsultaValidator(fields);
+        Object.assign(errores,result.errors);
+        if(result.isValid){
+            const newobjet = consultaobject;
+            const obj={
+                ...newobjet,
+                cita_id:props.cita.id,
+                servicios:newobjet.servicios.map((service)=>{
+                    const {productList,servicio,...resto} = service
+                    const productos = service.productos.map((product)=>{
+                        const {producto,...total} = product;
+                        return total;
+                    })
+                    return {...resto,productos};
+                })
+            }
+        cita.consultaUpdate(props.cita.consulta.id,obj)
+        //const {} = payload;
+      }
+    }
+
+    function eliminarservicio(serviceWrapper: serviceWrapper){
+       const index =  consultaobject.servicios.findIndex((element)=>{
+            return serviceWrapper.servicio_id === element.servicio_id
+        })
+      const servicio =  consultaobject.servicios.splice(index,1);
+      const newlist = Array.from(servicios.value.data.data);
+      (servicio)
+      newlist.push(servicio[0].servicio);
+      newlist.sort((a:any,b:any)=>{
+        return a.nombre.localeCompare(b.nombre,"es")
+      })
+
+      servicios.value.data = {
+        data: newlist,
+        message: servicios.value.data.message,
+        error:servicios.value.data.error
+      }
+
+    }
+
+    function eliminarproducto(producto: ProductoWrapper,servicio: serviceWrapper){
+        const index = servicio.productos.findIndex((e)=>{
+            return e.producto.id === producto.producto_id
+        })
+        const product = servicio.productos.splice(index,1);
+        servicio?.productList.push(product?.[0].producto) ?? 0;
+        if(servicio.precio_producto){
+            servicio.precio_producto  -= product?.[0].subtotal ?? 0;
+        }
+        
+         TotalProductos(servicio)
+        servicio.productList.sort((a,b)=>{
+            return a.nombre.localeCompare(b.nombre);
+        })
+       /* newArrayProducts.push(product);
+        newArrayProducts.sort((a,b)=>{
+        return a.nombre.localeCompare(b.nombre);
+        })
+        const */
+    }
+
+    function calcularTotal(){
+        consultaobject.total_servicios = 0;
+        consultaobject. total_producto = 0;
+        consultaobject.total = 0;
+        consultaobject.servicios.forEach((servicio)=>{
+        consultaobject.total_servicios += Number(servicio.precio_Servicio);
+        consultaobject.total_producto += Number(servicio.precio_producto);
+        })
+        consultaobject.total = Number(consultaobject.total_servicios) + Number(consultaobject.total_producto);
     }
     </script>
 
@@ -183,28 +278,25 @@
                     </div>
                     <div>
                         <p>indicaciones</p>
+                        <p>{{errores['indicaciones']}}</p>
                         <textarea rows="2" cols="60" v-model="indicaciones" class="description-text-tarea" :placeholder="'ingrese el diagnostico'"></textarea>
                     </div>
                     <div>
                         <p>prediagnostico</p>
+                        <p>{{errores['prediagnostico']}}</p>
                         <textarea rows="2" cols="60" v-model="prediagnostico" class="description-text-tarea" :placeholder="'ingrese el diagnostico'"></textarea>
                     </div>
                     <div>
                         <p>descripcion de la consulta</p>
+                        <p>{{errores['descripcion']}}</p>
                         <textarea rows="2" cols="60" v-model ="descripcion_consulta" class="description-text-tarea" :placeholder="'ingrese una descripcion breve de la consulta'"></textarea>
                     </div>
-                <!-- <div v-for="producto in productos.data?.data">
-                        <p>{{producto.nombre}}</p>
-                    </div>-->
-
-                    <!--<div v-for="servicio in servicios.data?.data">
-                        <p>{{servicio.nombre}}</p>
-                    </div>-->
+                    <p>{{errores['servicios']}}</p>
                     <div class="producto-row">
                     <!--<button type="" @click="addproducto">+</button>-->
                     <v-select
                     :options="servicios.data?.data??[]"
-                    :key="servicios.data?.data.length"
+                    :key="servicios.data?.data?.length"
                     :calculate-position=" withPopper"
                             append-to-body
                     @option:selected ='(selectedOption:any)=>cosaseleccionada(selectedOption)'
@@ -214,7 +306,9 @@
                     </div>
                     <div v-for="servicewrapper in consultaobject.servicios">
                     <p>{{servicewrapper.servicio.nombre}}</p>
-                        <p>Detalles del servicio</p>
+                        <p>Detalles del servicio</p> 
+                        <button type="button" style="background-color:red; padding:4px;" @click="eliminarservicio(servicewrapper)">eliminar xd</button>
+                        <p> {{ errores[`${servicewrapper.servicio_id} detalles_servicio`]}}</p>
                         <textarea rows="2" cols="64" v-model=servicewrapper.detalles_servicio></textarea>
                         <div>
                             <div>
@@ -229,10 +323,14 @@
                             />
                             </div>
                             <div v-for="producto in servicewrapper.productos" class="cita-final-wrapper productos">
+                           <p style="width:300px;">{{`${servicewrapper.servicio_id} tipo_venta  ${producto.producto_id}`}}</p>
+                           <button type="button" style="background-color:red; padding:4px;" @click="eliminarproducto(producto,servicewrapper)">eliminar xd</button>
                             <p>Producto: {{producto.producto.nombre}}</p>
                                 <p>Cantidad usada</p>
-                                <input type="text" name=""  pattern="[0-9]*" v-model="producto.cantidad_usada" placeholder="0"   @input="calcularSubtotal(producto,servicewrapper)">
+                                <p>{{errores[`${servicewrapper.servicio_id} cantidad_usada ${producto.producto_id}`]}}</p>
+                                <input type="text" name=""   v-model="producto.cantidad" placeholder="0"   @input="calcularSubtotal(producto,servicewrapper)">
                                 <p>Tipo de venta</p>
+                                <p>{{errores[`${servicewrapper.servicio_id} tipo_venta ${producto.producto_id}`]}}</p>
                                 <v-select
                                 :options="['Total','Fraccionado']"
                                 :searchable="false"
@@ -249,6 +347,7 @@
                     <div clasS="cita-final-wrapper servicio">
                             <div>
                                 <p>Precio del servicio</p>
+                                <p>{{errores[`${servicewrapper.servicio_id} precio_Servicio`]}}</p>
                                 <input type="" name=""  v-model="servicewrapper.precio_Servicio" @input="TotalProductos(servicewrapper)">
                             </div>
                             <div>
@@ -260,6 +359,11 @@
                                 <p>{{servicewrapper.total}}</p>
                             </div>
                     </div>
+                    </div>
+                    <div>
+                       <p>{{consultaobject.total_servicios}}</p>
+                       <p>{{consultaobject.total_producto}}</p>
+                       <p>{{consultaobject.total}}</p>
                     </div>
                     <div>
                         <button type="submit" @click="enviarDatos">Enviar</button>

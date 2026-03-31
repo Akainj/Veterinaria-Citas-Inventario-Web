@@ -6,6 +6,7 @@ import CalendarComponent from "@/components/CalendarComponent.vue";
 import vSelect from "vue-select";
 import { createPopper } from '@popperjs/core'
 import 'vue-select/dist/vue-select.css'; 
+
 /*
 onMounted(() => document.addEventListener('click', handleClickOutside))
 onUnmounted(() => document.removeEventListener('click', handleClickOutside))
@@ -192,8 +193,10 @@ function enviarDatos(){
 <template>
     <div class="modal">
         <div class="wrapper-modal">
-            <form @submit.prevent>
-                <div v-if="pinia.getUser.rol != 'cliente'">
+            <form @submit.prevent >
+                <div class="form">
+                    <div>
+                    <div v-if="pinia.getUser.rol != 'cliente'">
                     <p>Dueño</p>
                         <v-select
                             :options="clientes??[]"
@@ -219,12 +222,11 @@ function enviarDatos(){
                             <template #selected-option="option:any">
                                 {{ option.nombre }}
                             </template>
-                        </v-select>
-                        
-                </div>
-                <div>
-                    <p>Mascota</p>
-                    <v-select
+                        </v-select>    
+                    </div>
+                    <div>
+                        <p>Mascota</p>
+                        <v-select
                             :options="mascota?.data?.mascotas??[]"
                             label="nombre"
                             v-model="mascotaselected"
@@ -234,58 +236,72 @@ function enviarDatos(){
                             :loading="loadingMascotas"
                             :disabled="mascotaDisabled">
                             <template #no-options>0 resultados</template>
-                    </v-select>
-                </div>
-                <div>
-                    <p>Tipo de cita</p>
-                    <v-select
+                        </v-select>
+                    </div>
+                    <div>
+                        <p>Tipo de cita</p>
+                        <v-select
                             :options="[`medico`,`estetico`,'mixto']"
                             label="tipo"
                             v-model="tipocita"
                             :searchable="false"
                             placeholder="seleccione un tipo de cita."
                             :disabled="mascotaDisabled"/>
-                </div>
-                <div>
-                    <p>calendario</p>
-                    <CalendarComponent :allow-future="true" :isForAppointment="true" v-model:modelValue="fechaCita"   />
-                   <!-- <input type="date" name="" value="" v-model="fechaCita">-->
-                </div>
-                <div v-if="pinia.getUser.rol != 'trabajador'">
-                    <p>Trabajador</p>
-                    <v-select
+                    </div>
+                    <div v-if="pinia.getUser.rol != 'trabajador'">
+                        <p>Trabajador</p>
+                        <v-select
                             :options="trabajador??[]"
                             :searchable="false"
                             :loading="loadingTrabajadores"
                             :getOptionLabel="(option:any)=>option.user?.nombre"
                             v-model="trabajadorselected"
+                            :calculate-position=" withPopper"
+                            append-to-body
                             placeholder="seleccione un trabajador"
+                            
                         />
+                    </div>
+                    <div >
+                        <p>Horario</p>
+                        <v-select 
+                            :options="Hora??[]"
+                            :getOptionLabel="(option:any)=>option.horario?.inicio_hora"
+                            v-model="horaselected"
+                            :loading="loadingHoras"
+                            :searchable="false"
+                            :disabled="horaDisabled"
+                            :calculate-position=" withPopper"
+                            append-to-body
+                            placeholder="seleccione una hora...">
+                            <<template #no-options>
+                                0 resultados
+                            </template>
+                        </v-select>
+                    </div>
                 </div>
-                <div >
-                    <p>Horario</p>
-                    <v-select 
-                        :options="Hora??[]"
-                        :getOptionLabel="(option:any)=>option.horario?.inicio_hora"
-                        v-model="horaselected"
-                        :loading="loadingHoras"
-                        :searchable="false"
-                        :disabled="horaDisabled"
-                         :calculate-position=" withPopper"
-                         append-to-body
-                        placeholder="seleccione una hora...">
-                        <<template #no-options>
-                            0 resultados
-                        </template>
-                    </v-select>
+                <div>
+                <div>
+                    <p>calendario</p>
+                    <CalendarComponent :allow-future="true" :isForAppointment="true" v-model:modelValue="fechaCita"   />
+                   <!-- <input type="date" name="" value="" v-model="fechaCita">-->
                 </div>
+                
                 <div>
                     <p>descripcion</p>
-                    <textarea rows="2" cols="60" v-model="descripcion"></textarea>
+                    <textarea class="texttarea-tx"  v-model="descripcion"></textarea>
                 </div>
-                <div>
-                    <button type="submit" @click="enviarDatos">Enviar</button>
-                    <button type="button" @click="emit('cerrar')">Cancelar</button>
+                </div> 
+                </div>
+                   
+               
+                <div class="buttons-wrapper">
+                <button type="button"
+                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
+                        @click="emit('cerrar')">Cerrar</button>
+                    <button type="button"
+                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
+                        @click="enviarDatos">Agendar</button>
                 </div>
             </form>
         </div>
@@ -293,9 +309,27 @@ function enviarDatos(){
 </template>
 
 <style scoped>
+    .buttons-wrapper{
+        width:100%;
+        display:flex;
+        align-items:center;
+        justify-content: center;
+        gap: 10px;
+    }
+    .texttarea-tx{
+        width:280px;
+         resize: none;
+    }
+    .form{
+        gap:1rem;
+        width:100%;
+        height:100%;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+    }
     :deep(.vs__dropdown-toggle) {
         width:200px;
-  background-color: #F5EBE0;
+  background-color: #fcf7f2;
   border: 0.5px solid #D4B8A0;
   border-radius: 8px;
   padding: 4px 8px;
@@ -309,7 +343,7 @@ function enviarDatos(){
     width:200px;
     max-height:200px;
 margin-top:4px;
-  background-color: #F5EBE0;
+  background-color: #fcf7f2;
   border: 0.5px solid #D4B8A0;
 }
 :depp(.vs_no-options){
@@ -332,7 +366,6 @@ margin-top:4px;
 }
 .searcher-input{
     width:200px;
-    background-color: blue;
     }
 .wrapper-results{
         width:clamp(150px,100%,300px);
@@ -364,7 +397,7 @@ margin-top:4px;
         right: 0;
         bottom: 0;
         background-color:rgba(78, 78, 78, 0.05);
-        blur: 3px;
+        /* blur: 3px;*/ 
         backdrop-filter: blur(1px);
     }
     .wrapper-modal{
@@ -373,9 +406,10 @@ margin-top:4px;
         top: 50%;
         left: 50%;
         transform: translate(-50%,-50%);
-        background-color: #F9F5F0;
-        width: clamp(200px, 80%, 1200px);
+        background-color: #e2d2c4;
         padding: 10px 20px;
         height:clamp(200px, 80%, 1200px);
+        border-radius: 10px;
+        
     }
 </style>

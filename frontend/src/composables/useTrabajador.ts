@@ -21,7 +21,6 @@ export function useTrabajador() {
         }
     }
 
-    // AQUI ESTÁ LA FUNCIÓN QUE FALTABA
     const crearTrabajador = async (dataFormulario: any) => {
         try {
             const { response } = await TrabajadorService.store(dataFormulario);
@@ -82,7 +81,7 @@ export function useTrabajador() {
         obtenerTrabajadores,
         actualizarTrabajador,
         sincronizarHorarios,
-        crearTrabajador, // Ahora sí, ya existe y se exporta bien
+        crearTrabajador, 
         desactivarTrabajador,
         activarTrabajador
     }
