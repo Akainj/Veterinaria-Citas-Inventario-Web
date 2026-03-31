@@ -97,24 +97,12 @@ class MascotaService{
             $query->where('cliente_id', $user->cliente->id);
         }
 
-        // Filters
-        $query->when($request->visibilidad, function ($q, $v) {
-            $q->where('visibilidad', $v);
-        });
-        $query->when($request->cliente, function ($q, $c) {
-            $q->whereHas('cliente.user', function ($u) use ($c) {
-                $u->where('nombre', 'like', '%' . $c . '%');
-            });
-        });
-        $query->when($request->raza, function ($q, $r) {
-            $q->whereHas('raza', function ($rz) use ($r) {
-                $rz->where('nombre', 'like', '%' . $r . '%');
-            });
-        });
-        $query->when($request->animal, function ($q, $a) {
-            $q->whereHas('raza.animal', function ($an) use ($a) {
-                $an->where('nombre', 'like', '%' . $a . '%');
-            });
+        // Simple filter by name (mascota.nombre or cliente.nombre)
+        $query->when($request->nombre, function ($q, $n) {
+            $q->where('nombre', 'like', '%' . $n . '%')
+              ->orWhereHas('cliente.user', function ($u) use ($n) {
+                $u->where('nombre', 'like', '%' . $n . '%');
+              });
         });
 
         return $query->orderBy('updated_at', 'desc')->paginate(15);
