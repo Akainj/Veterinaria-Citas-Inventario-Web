@@ -5,6 +5,7 @@ import { useToast } from './useToast';
 export function useCliente() {
     const clientes = ref<any>([]);  
     const clientesList = ref<any>([]);
+
     const { showToast, ToastStatus, showToastFromCode } = useToast();
     const loading = ref<boolean>(false);
     const paginacion = ref<any>({
@@ -13,6 +14,18 @@ export function useCliente() {
         per_page: 15,
         total: 0
     });
+
+    const getFullClientes = async () => {
+        try{
+            const {data} = await clienteService.getFullClientes();
+            clientesList.value = data.value?.data ?? [];
+        }catch(e: any){
+            showToast({
+                status: ToastStatus.ERROR,
+                customMessage: e.getMessage()
+            });
+        }
+    };
 
     const getClientes = async (page: number = 1) => {
         try {
@@ -65,5 +78,6 @@ export function useCliente() {
         paginacion,
         getClientes,
         storeCliente,
+        getFullClientes
     };
 }

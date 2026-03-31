@@ -2,6 +2,7 @@ import { mascotaService } from "@/services/MascotaService";
 import { useToast } from './useToast';
 import { useRaza } from './useRaza';
 import { ref, watch } from "vue";
+import { useCliente } from "./useCliente";
 
 export function useMascota() {
     const mascotas = ref<any[]>([]);
@@ -18,6 +19,7 @@ export function useMascota() {
 
     const { showToast, ToastStatus, showToastFromCode } = useToast();
     const { razaList, animalList, getFullListRazas, getFullList } = useRaza();
+    const { clientesList, getFullClientes } = useCliente();
 
     const filtrarRazas = (animalId: any) => {
         if (!animalId) return [];
@@ -132,6 +134,7 @@ export function useMascota() {
         loading,
         paginacion,
         filtros,
+        clientesList,
         filtrarRazas,
         razaList,
         animalList,
@@ -141,6 +144,7 @@ export function useMascota() {
         eliminarMascota,
         cambiarEstadoMascota,
         getFullList,
-        getFullListRazas
+        getFullListRazas,
+        getFullClientes
     };
 }
