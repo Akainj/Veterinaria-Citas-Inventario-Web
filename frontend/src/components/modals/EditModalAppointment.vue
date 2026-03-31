@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import {useUserStore} from "@/stores/user";
-import {ref,watch,computed} from "vue";
+import {ref,watch,computed,reactive} from "vue";
 import {useCita} from "@/composables/useCita";
 import CalendarComponent from "@/components/CalendarComponent.vue";
 import vSelect from "vue-select";
 import { createPopper } from '@popperjs/core';
 import 'vue-select/dist/vue-select.css'; 
+import {AppointMentValidator} from '@/validations/AuthValidation.ts';
 /*
 onMounted(() => document.addEventListener('click', handleClickOutside))
 onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 */
 
 const emit = defineEmits<{
-    (e:'cerrar'):void
+    (e:'cerrar'):void,
+    (e:'enviado',message:string):void
 }>()
 
 const props = defineProps<{
@@ -39,16 +41,13 @@ const prefetching = ref<any>(null);
 //const showOwner = ref<boolean>(false);
 if(pinia.getUser.rol!='cliente'){
     console.log('entro')
-    const {data:fetching}= useCita().prefetchingEditCita(props.cita.id);
-    watch(fetching,(nuevovalor)=>{
+    const {data:value}= useCita().prefetchingEditCita(props.cita.id);
+    watch(value,(nuevovalor)=>{
         prefetching.value = nuevovalor;
         //console.log(nuevovalor)
     })
 }
-watch(prefetching,(nuevovalor)=>{
-    console.log('cambio el fetching');
-    console.log(nuevovalor.data.trabajadores);
-})
+
 const clientes = ref<any>(null);
 const mascota = ref<any>(null);
 const trabajador = ref<any>(null);
@@ -61,18 +60,14 @@ const horaselected = ref<any>(props.cita.horario_trabajador);
 console.log(trabajadorselected.value)
 //const veterinario = ref<any>(null);
 const Hora = ref<any>(null);
-/*
-const handleClickOutside = (event: MouseEvent) => {
-  if (ownerRef.value && !ownerRef.value.contains(event.target as Node)) {
-    showOwner.value = false
-  }
-}
-*/
+const fetching = ref<boolean>(false);
 const descripcion = ref<string>(props.cita.descripcion);
 const mascotaselected = ref<any>(props.cita.mascota);
 console.log(mascotaselected.value)
 /*disabled */
 /*search */
+const errores = reactive<Record<string,string>>({});
+const fields = reactive<Record<string,string>>({});
 const loadingMascotas = ref<boolean>(false);
 const loadingHoras = ref<boolean>(false);
 //const shouldBounce = ref<boolean>(false);
@@ -108,10 +103,34 @@ watch(prefetching, (nuevoValor) => {
     //loadingTrabajadores.value = false;
   }
   if(nuevoValor.data.horarios){
+    console.log(horaselected.value)
     Hora.value = nuevoValor.data.horarios;
+   // Hora.value.push(props.cita.horario_trabajador);
+   validarHora()
+    console.log(Hora.value);
   }
 })
-
+function validarHora(){
+    console.log(props.cita.fecha);
+    const fecha= props.cita.fecha.split('T')[0];
+    console.log(props.cita.horario_trabajador.horario.inicio_hora)
+    const time = new Date(`${fecha}T${props.cita.horario_trabajador.horario.inicio_hora}`).getTime();
+    const time2 = new Date().getTime();
+    if(time>time2){
+        const index = Hora.value.findIndex((i)=>{
+            return props.cita.horario_trabajador.horario.inicio_hora<i.horario.inicio_hora
+        });
+        if(index == -1){
+            Hora.value.push(props.cita.horario_trabajador);
+        }else{
+            Hora.value.splice(index,0,props.cita.horario_trabajador);
+            console.log('no entro al index -1')
+        }
+        console.log(index);
+       // Hora.value.push(props.cita.horario_trabajador);
+    }
+    console.log(time2);
+}
 watch([fechaCita,trabajadorselected],([fecha,trabajador])=>{
     Hora.value =null;
         abortable.value?.();
@@ -136,20 +155,48 @@ watch([fechaCita,trabajadorselected],([fecha,trabajador])=>{
 /*loaders */
 
 
+function assignField(){
+    if(pinia.getUser.rol!='trabajador'){
+        fields['trabajador'] = trabajadorselected.value?.id
+    }
+    fields['fecha'] = CitaInterface.value?.fecha
+    fields['tipo'] = CitaInterface.value?.tipo
+    fields['horario'] = CitaInterface.value?.horario_trabajador_id
+    fields['mascota'] = CitaInterface.value?.mascota_id
+    fields['descripcion'] = CitaInterface.value?.descripcion
+}
+async function enviarDatos(){
+    assignField()
+    Object.keys(errores).forEach(key => {
+            delete errores[key];
+        });
+    const result = AppointMentValidator(fields);
+    Object.assign(errores,result.errors)
+    if(result.isValid){
+        console.log('hola');
+        fetching.value = true;
+        const {data,statusCode} = await useCita().updateCita(props.cita.id,CitaInterface.value);
+        fetching.value = false;
+        console.log(statusCode);
+        if(statusCode.value == 200){
+            emit('enviado',data.value?.message)
+        }
 
+    }
 
+}
+/*
 function enviarDatos(){
 
    const {data}= useCita().updateCita(props.cita.id,CitaInterface.value);
     console.log(CitaInterface.value);
     console.log(data.value);
 }
+*/
 const dissable = ()=>{
     if(pinia.getUser.rol =='cliente'){
-        console.log('entro el dissable en true')
         return true;
     }else{
-        console.log('entro el dissable en false')
         return false;
     }
 }
@@ -159,7 +206,9 @@ const dissable = ()=>{
     <div class="modal">
         <div class="wrapper-modal">
             <form @submit.prevent>
-                <div v-if="pinia.getUser.rol != 'cliente'">
+                <div class="form">
+                    <div>
+                        <div v-if="pinia.getUser.rol != 'cliente'">
                     <p>Dueño</p>
                         <v-select
                             :disabled="true"
@@ -184,9 +233,10 @@ const dissable = ()=>{
                             </template>
                         </v-select>
                         
-                </div>
-                <div>
+                    </div>
+                    <div>
                     <p>Mascota</p>
+                    <span class="error"> {{errores?.['mascota']}}</span>
                     <v-select
                             :options="mascota?.data?.mascotas??[]"
                             label="nombre"
@@ -197,9 +247,10 @@ const dissable = ()=>{
                             :disabled="dissable()">
                             <template #no-options>0 resultados</template>
                     </v-select>
-                </div>
-                <div>
+                    </div>
+                    <div>
                     <p>Tipo de cita</p>
+                    <span class="error">{{errores?.['tipo']}}</span>
                     <v-select
                             :options="[`medico`,`estetico`,'mixto']"
                             label="tipo"
@@ -207,14 +258,11 @@ const dissable = ()=>{
                             :searchable="false"
                             placeholder="seleccione un tipo de cita."
                             :disabled="dissable()"/>
-                </div>
-                <div>
-                    <p>calendario</p>
-                    <CalendarComponent :allow-future="true" :isForAppointment="true" v-model:modelValue="fechaCita " :shouldBeClienteDissable="true" />
-                   <!-- <input type="date" name="" value="" v-model="fechaCita">-->
-                </div>
-                <div v-if="pinia.getUser.rol != 'trabajador'">
+                    </div>
+
+                    <div v-if="pinia.getUser.rol != 'trabajador'">
                     <p>Trabajador</p>
+                    <span class="error"> {{errores?.['trabajador']}}</span>
                     <v-select
                             :options="trabajador??[]"
                             :getOptionLabel="(option:any)=>option.user.nombre"
@@ -224,9 +272,10 @@ const dissable = ()=>{
                             v-model="trabajadorselected"
                             placeholder="seleccione un trabajador"
                         />
-                </div>
-                <div >
+                    </div>
+                    <div >
                     <p>Horario</p>
+                    <span class="error">{{errores?.['horario']}}</span>
                     <v-select 
                         :options="Hora??[]"
                         :getOptionLabel="(option:any)=>option.horario?.inicio_hora"
@@ -242,21 +291,63 @@ const dissable = ()=>{
                             0 resultados
                         </template>
                     </v-select>
+                    </div>
+                    </div>
+        <!--aqui divide-->
+                    <div>
+                        <div>
+                    <p>calendario</p>
+                    <span class="error">{{errores?.['fecha']}}</span>
+                    <CalendarComponent :allow-future="true" :isForAppointment="true" v-model:modelValue="fechaCita " :shouldBeClienteDissable="true" />
+                   <!-- <input type="date" name="" value="" v-model="fechaCita">-->
                 </div>
+                
+                
                 <div>
                     <p>descripcion</p>
-                    <textarea rows="2" cols="60" v-model="descripcion"></textarea>
+                    <span class="error">{{errores?.['descripcion']}}</span>
+                    <textarea class="texttarea-tx" v-model="descripcion"></textarea>
                 </div>
-                <div>
-                    <button type="submit" @click="enviarDatos">Enviar</button>
-                    <button type="button" @click="emit('cerrar')">Cancelar</button>
+                    </div>
                 </div>
+
+                <div class="buttons-wrapper">
+                <button type="button"
+                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
+                        @click="enviarDatos">Enviar</button>
+                <button type="button"
+                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
+                        @click="emit('cerrar')">Cancelar</button>
+                </div>
+
             </form>
         </div>
     </div>
 </template>
 
 <style scoped>
+ .buttons-wrapper{
+        margin-top:10px;
+        width:100%;
+        display:flex;
+        align-items:center;
+        justify-content: center;
+        gap: 10px;
+    }
+.texttarea-tx{
+        border:1px solid black;
+        border-radius:5px;
+        outline:none;
+        width:280px;
+        resize: none;
+    }
+.form{
+        gap:1rem;
+        width:100%;
+        height:100%;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+    }
     :deep(.vs__dropdown-toggle) {
         width:200px;
   background-color: #F5EBE0;
@@ -346,9 +437,10 @@ margin-top:4px;
         top: 50%;
         left: 50%;
         transform: translate(-50%,-50%);
-        background-color: #F9F5F0;
-        width: clamp(200px, 80%, 1200px);
+        background-color: #e2d2c4;
         padding: 10px 20px;
         height:clamp(200px, 80%, 1200px);
+        border-radius: 10px;
+        
     }
 </style>

@@ -20,6 +20,7 @@ export interface serviceWrapper{
     precio_producto?:number;
     total?:number;
     productos:ProductoWrapper[];
+    visibilidad?:boolean;
 }
 export interface ProductoWrapper{
     producto:any;

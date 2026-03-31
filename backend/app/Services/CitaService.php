@@ -237,7 +237,9 @@ class CitaService{
                 $query->where('tipo', $request->tipo);
             });
           //  ->paginate(15);
-    return $queryBuilder->orderByRaw('(select count(*) from consultas where consultas.cita_id = citas.id)Desc')->orderby('fecha')->paginate(15);
+    return $queryBuilder->orderByRaw('(select count(*) from consultas where consultas.cita_id = citas.id)Desc')
+       ->orderByRaw('(select inicio_hora from horarios inner join horario_trabajador on horario_trabajador.horario_id = horarios.id where horario_trabajador.id = citas.horario_trabajador_id limit 1) ASC')
+    ->orderby('fecha')->paginate(15);
 }
 
     public function CitaFetchingCreate(Request $request){
@@ -311,7 +313,7 @@ class CitaService{
          ->where(function($query){
             $query->where('estado','en_proceso')->orWhere('estado','agendada');
          });})
-         ->where('trabajador_id',$id)->get();
+         ->where('trabajador_id',$id)->where('asignado','asignado')->get();
          
          return [
             'horas'=>$horario
@@ -326,11 +328,16 @@ class CitaService{
         }
         $mascotas = Mascota::where('cliente_id',$cita->mascota->cliente_id)->get();
         $horario = HorarioTrabajador::withWhereHas('horario',function($query) use ($cita){
-            $fecha = Carbon::parse($cita->fecha)->format('Y-m-d');
+           /* $fecha = Carbon::parse($cita->fecha)->format('Y-m-d');
             $newfecha = Carbon::parse($fecha.' '.$cita->horarioTrabajador->horario->inicio_hora);
                 if($newfecha<Carbon::now()){
                     $query->where('inicio_hora','>',Carbon::now()->format('H:i:s'));
-                }
+                }*/
+             $fecha = Carbon::parse($cita->fecha)->format('Y-m-d');
+                if($fecha<=Carbon::now()){
+                    $query->where('inicio_hora','>',Carbon::now()->format('H:i:s'));
+                }        
+                
             $query->orderBy('inicio_hora');
         })->whereNotIn('id',function($query) use ($cita){
             $query->select('horario_trabajador_id')->from('citas')->where('fecha',$cita->fecha)
@@ -338,7 +345,7 @@ class CitaService{
                     $query->where('estado','en_proceso')->orWhere('estado','agendada');
                 });
         })
-        ->where('trabajador_id',$cita->horarioTrabajador->trabajador->id);
+        ->where('trabajador_id',$cita->horarioTrabajador->trabajador->id)->where('asignado','asignado');
 
         if($user->hasRol('trabajador')){
             return [
