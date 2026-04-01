@@ -30,6 +30,7 @@ Route::patch('/setpassword',[AuthController::class,'SetContraseña']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
+    Route::get('/index2',[ProductoController::class,'index2']);
     Route::get('/index',[ProductoController::class,'index']);
     Route::post('/store',[ProductoController::class,'store']);
     Route::patch('/update/{id}',[ProductoController::class,'update']);
@@ -111,6 +112,7 @@ Route::prefix('consulta')->middleware('auth:sanctum')->group(function () {
 
 //Servicio
 Route::middleware('auth:sanctum')->prefix('servicio')->group(function () {
+    Route::get('/index2', [ServiciosController::class, 'index2']);
     Route::get('/index', [ServiciosController::class, 'index']);
     Route::post('/store', [ServiciosController::class, 'store']);
     Route::patch('/update/{id}', [ServiciosController::class, 'update']);
