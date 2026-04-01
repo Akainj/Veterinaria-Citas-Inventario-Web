@@ -15,6 +15,19 @@ class ServiciosController extends Controller
 {
     use ApiResponse,AuthorizesRequests;
 
+    public function index2(Request $request)
+    {
+        
+     //  $this->authorize('viewAny',Servicios::class);
+       $servicios = Servicios::orderBy('nombre')->get();
+         if($servicios->isEmpty()){
+            return $this->Respuesta(null,'No se encontraron servicios',404,'servicios no encontrados');
+        }
+        return $this->Respuesta(ServicioResource::collection($servicios),'15 servicios',200,null);
+        
+    }
+
+
     public function index(Request $request)
     {
         

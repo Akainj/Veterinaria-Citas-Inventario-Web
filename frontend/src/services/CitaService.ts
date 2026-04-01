@@ -34,10 +34,10 @@ const CitaService = {
         return fetchWithVerifying('consulta/update/'+id).patch(payload).json();
     },
     consultaProductos(){
-        return fetchWithVerifying('producto/index').get().json();
+        return fetchWithVerifying('producto/index2').get().json();
     },
     consultaServicios(){
-        return fetchWithVerifying('servicio/index').get().json();
+        return fetchWithVerifying('servicio/index2').get().json();
     }
 }
 export default {CitaService}

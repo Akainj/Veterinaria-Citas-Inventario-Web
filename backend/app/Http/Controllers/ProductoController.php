@@ -13,6 +13,19 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 class ProductoController extends Controller
 {
     use ApiResponse, AuthorizesRequests;
+
+     public function index2(Request $request){
+
+        $this->authorize('viewAny',Productos::class);
+        $productos = Productos::orderBy('nombre')->get();
+        if($productos->isEmpty()){
+            return $this->Respuesta(null,'No se encontraron productos',404,'productos no encontrados');
+        }
+        return $this->Respuesta(ProductoResource::collection($productos),'todos los productos',200,null);
+    }
+
+
+
     public function index(Request $request){
 
         $this->authorize('viewAny',Productos::class);
