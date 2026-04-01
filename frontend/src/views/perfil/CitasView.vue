@@ -9,10 +9,12 @@ import CitaCard from '@/components/CitaCard.vue';
 import { ref,watch,computed,onMounted } from 'vue';
 import  {useCita} from '@/composables/useCita';
 import {useUserStore} from '@/stores/user';
+import { useToast } from '@/composables/useToast';
+const { showToast } = useToast();
 import {CitaInterface} from '@/interfaces/CitaForm';
 import AppointMentModalAdd from '@/components/modals/AppointmentModalAdd.vue';
 import EditModalAppointment from '@/components/modals/EditModalAppointment.vue';
-
+import LoadingCitasCard from '@/components/LoadingCitasCard.vue';
 const showModalEdit = ref<boolean>(false);
 const state = ref<string>('Agendadas');
 const estado = ref<string>('agendada');
@@ -30,7 +32,7 @@ onMounted(()=>{
 const search = (payload2:CitaInterface)=>{
     filtros.value = payload2;
 };
-
+const data = ref<any>(null);
 watch(state,()=>{
     switch (state.value) {
         case 'Agendadas':
@@ -52,21 +54,81 @@ watch(state,()=>{
 
 watch(payload,()=>{
     response.value.abort();
-    
+    data.value = [];
     response.value =  useCita().ObtenerCita(payload)
-});
 
+});
+const pagination = ref<any>(null);
+watch(()=>response.value?.data?.data?.data,()=>{
+    if(response.value?.data?.data?.data){
+        pagination.value = response.value?.data?.data;
+        data.value = response.value.data?.data?.data;
+    }
+})
 function editModal(cita:any){
-    console.log(cita);
     selectedCita.value = cita;
     showModalEdit.value =true;
 }
+function enviado(message:string){
+    showmodal.value = false;
+    if(state.value == 'Agendadas'){
+        data.value = [];
+        response.value =  useCita().ObtenerCita(payload)
+    }
+    showToast({status:'created',customMessage:message})
+}
+function updated(message:string){
+    showModalEdit.value = false;
+    showToast({status:'updated',customMessage:message})
+}
+function quitCard(cita:any){
+    showToast({status:'status_changed',customMessage:'El estado de la cita ha sido cambiado'})
+    data.value = data.value.filter((item:any)=>item.id !== cita.id)
+    //response.value.data.value.data.data = response.value.data.value.data.data.filter((item:any)=>item.id !== cita.id)
+}
+function createdFicha(cita:any){
+    console.log(cita);
+    showToast({status:'created',customMessage:'La ficha medica ha sido creada'})
+    data.value = data.value.filter((item:any)=>item.id !== cita.id)
+}
+function createdConsulta(cita:any,payload:any){
+    console.log(payload);
+    showToast({status:'created',customMessage:'La consulta ha sido creada'})
+    const indexCita = data.value.findIndex((item:any)=>item.id === cita.id);
+    data.value[indexCita].consulta = payload;
+    const CitaFecha = cita.fecha.split('T')[0];
+    const time = new Date(`${CitaFecha}T${cita.horario_trabajador.horario.inicio_hora}`).getTime();
+    const newIndexCita = data.value.findIndex((item:any,index:number,array:any[])=>{
+        const itemFecha = item.fecha.split('T')[0];
+        const itemTime = new Date(`${itemFecha}T${item.horario_trabajador.horario.inicio_hora}`).getTime();
+        
+        if(item.consulta==null){
+            return true
+        }
+        if(time<itemTime){
+            return true
+        }
+        const index1 = index+1;
+        if(!array[index1]){
+            return true;
+        }
+        return false;
+    })
+    const myNewCita = data.value[indexCita] 
+    data.value.splice(indexCita,1);
+    if(newIndexCita==-1){
+        data.value.splice(0,0,myNewCita )
+    }else{
+        data.value.splice(newIndexCita,0,myNewCita )
+    }
 
+   // data.value = data.value.filter((item:any)=>item.id !== cita.id)
+}
 const selectedCita = ref<any>(null);
 </script>
 
 <template>
-<EditModalAppointment v-if="showModalEdit" :cita="selectedCita" @cerrar="showModalEdit=false"/>
+<EditModalAppointment v-if="showModalEdit" :cita="selectedCita" @cerrar="showModalEdit=false" @enviado="(message)=>updated(message)"/>
 <div class="flex flex-col h-full">
     <div class="sticky top-0 z-40 bg-[#eddcce] pt-3.5">
         <h1 class="w-full z-50 bg-[#523013] rounded-md px-5 py-3.5 flex justify-start items-center text-[#fcf7f2] text-3xl font-extrabold border-2 border-[#523013]">
@@ -88,14 +150,21 @@ const selectedCita = ref<any>(null);
     </div>
     <div class="cita-card-wrapper">
        <!-- <MiComponeteCita v-if="response.isLoading"/>-->
-        <CitaCard v-for="cita in response?.data?.data?.data" :key="cita.id" :cita="cita" @editModal="editModal($event)"/>
-        <div v-if="response?.data?.data?.data.length === 0" class="w-full h-full flex flex-col items-center justify-center">
+         <LoadingCitasCard v-if="response?.isFetching"/>
+        <CitaCard v-for="cita in data" :key="cita.id" :cita="cita" 
+        @editModal="editModal($event)" 
+        @eliminado="(cita:any)=>quitCard(cita)" 
+        @creado="(cita :any)=>createdFicha(cita)" 
+        @onFail="(message :any)=>showToast({status:'error',customMessage:message??'Error al crear la consulta'})"
+        @creadoConsulta="(cita :any,payload:any)=>createdConsulta(cita,payload)"
+        />
+        <div v-if="data?.length === 0 && !response?.isFetching" class="w-full h-full flex flex-col items-center justify-center">
             <p class="text-[#523013] font-bold text-xl">No se encontraron citas</p>
             <img width="200px" height="200px" src="https://cdni.iconscout.com/illustration/premium/thumb/gato-de-tablero-en-la-pagina-web-illustration-svg-download-png-10163670.png" alt="No hay citas">
         </div>
     </div>
 </div>
-    <AppointMentModalAdd v-if="showmodal" @cerrar="showmodal=false"/>
+    <AppointMentModalAdd v-if="showmodal" @cerrar="showmodal=false" @enviado="(message)=>enviado(message)"/>
 </template>
 
 <style scoped>

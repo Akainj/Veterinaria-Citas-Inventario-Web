@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::create('consultas', function (Blueprint $table) {
             $table->id();
             $table->text('pre_diagnostico')->nullable();
-            $table->text('descripcion_consulta');
+            $table->text('descripcion_consulta')->nullable();
             $table->text('indicaciones')->nullable();
             $table->unsignedBigInteger('cita_id');
             $table->double('total_servicios')->nullable();
