@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import {useUserStore} from "@/stores/user";
-    import {ref,watch,computed,reactive,watchEffect} from "vue";
+    import {ref,watch,computed,reactive} from "vue";
     import {useCita} from "@/composables/useCita";
     import CalendarComponent from "@/components/CalendarComponent.vue";
     import vSelect from "vue-select";

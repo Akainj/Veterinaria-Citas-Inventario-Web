@@ -21,7 +21,9 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e:'editModal',citaselected:any):void,
     (e:'eliminado',cita:any):void,
-    (e:'creado',cita:any):void
+    (e:'creado',cita:any):void,
+    (e:'onFail',message?:string):void,
+    (e:'creadoConsulta',cita:any,payload:any):void
 }>();
 function enventHandlernav(event :MouseEvent){
     if(Nav.value && !Nav.value.contains(event.target as Node)){
@@ -79,7 +81,7 @@ function createdficha(){
 
 <template>
 
-<ConsultaModal v-if="showConsultaModal":cita="cita" @cerrar="showConsultaModal=false"/>
+<ConsultaModal v-if="showConsultaModal":cita="cita" @cerrar="showConsultaModal=false" @creadoConsulta="(payload)=>{showConsultaModal=false;emit('creadoConsulta',props.cita,payload)}" @onFail="(message)=>emit('onFail',message)"/>
 <FichaModal v-if="showFichaModal":cita="cita" @cerrar="showFichaModal=false" @creado="createdficha()"/>
 <ChangeStateModal v-if="visibilityModal" :state="state":id="cita.id" @cerrar="visibilityModal=false" @aceptar="quitCard()"/>
     <div class="card-wrapper" @click="console.log(cita)">

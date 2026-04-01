@@ -13,7 +13,9 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    (e:'cerrar'):void
+    (e:'cerrar'):void,
+    (e:'onFail',message:string):void,
+    (e:'creadoConsulta',payload:any):void
 }>();
 console.log(props.cita);
 
@@ -40,25 +42,31 @@ const enviarDatos = ()=>{
     Object.keys(errores).forEach(key => {
             delete errores[key];
         });
+        fields['prediagnostico'] = prediagnostico.value;
         console.log(fields);
     const result = PreconsutaValidator(fields);
     console.log(result);
     Object.assign(errores,result.errors);
-    if(result.valid){
-        console.log('datos validos');
-    }else{
-        console.log('datos invalidos');
-        return;
+    if(!result.isValid){
+        return;   
     }
+
     const data = {
         ...payload.value,
         cita_id:props.cita.id
     }
+    console.log('llego')
     const citaStore=  useCita().consultaStore(data);
-    watch(citaStore.statusCode, () => {
+    watch([citaStore.statusCode,citaStore.data], () => {
         console.log(citaStore.statusCode.value);
-        if(citaStore.statusCode.value == 201){
-            emit('cerrar');
+        if(citaStore.statusCode.value == 201 && citaStore.data.value){
+            console.log('entro al true del code 201')
+            console.log(citaStore.data);
+            emit('creadoConsulta', citaStore.data.value.data);
+        }else if(citaStore.statusCode.value && citaStore.data.value){
+            emit('onFail',citaStore?.data?.value?.message);
+        }else{
+            console.error('algo muy raro acaba de pasar')
         }
     });
     watch(citaStore.isFetching, () => {

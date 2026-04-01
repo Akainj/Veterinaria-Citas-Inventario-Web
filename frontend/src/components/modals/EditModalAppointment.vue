@@ -117,7 +117,7 @@ function validarHora(){
     const time = new Date(`${fecha}T${props.cita.horario_trabajador.horario.inicio_hora}`).getTime();
     const time2 = new Date().getTime();
     if(time>time2){
-        const index = Hora.value.findIndex((i)=>{
+        const index = Hora.value.findIndex((i:any)=>{
             return props.cita.horario_trabajador.horario.inicio_hora<i.horario.inicio_hora
         });
         if(index == -1){

@@ -1,5 +1,5 @@
     <script setup lang='ts'>
-    import {ref,reactive,watchEffect,watch} from 'vue';
+    import {ref,reactive} from 'vue';
     import type {consultafinalInterface,ProductoWrapper,serviceWrapper} from '@/interfaces/CitaForm.ts';
     import vSelect from 'vue-select';
     import 'vue-select/dist/vue-select.css';
@@ -34,7 +34,7 @@
    // const raza = ref<string>(props.cita.mascota.raza.nombre)
     const descripcion_consulta = ref<string>(props.cita.consulta.descripcion_consulta);
     const indicaciones = ref<string>('');
-    const tipocita = ref<string>(props.cita.tipo)
+   // const tipocita = ref<string>(props.cita.tipo)
     const errores = reactive<Record<string,string>>({});
     const fields = reactive<Record<string,string>>({});
     const prediagnostico = ref<string>(props.cita.consulta.pre_diagnostico);
@@ -49,7 +49,7 @@
         total: 0, //->cambiar esto a un computable
         servicios: []
     });
-    
+    /*
     watchEffect(()=>{
         consultaobject.pre_diagnostico = prediagnostico.value
         consultaobject.descripcion_consulta=descripcion_consulta.value
@@ -57,7 +57,7 @@
 
 
     })
-
+*/
 
     /*
     watch(()=>consultaobject.servicios,(servicios)=>{
@@ -74,11 +74,6 @@
     */
 
     function calcularSubtotal(producto:any,servicio:any){
-        console.log('Calculando subtotal')
-        console.log(producto)
-        console.log(producto.tipo_venta )
-        console.log(JSON.parse(JSON.stringify(producto))) // snapshot real
-console.log(producto.tipo_venta)
         if(!producto.tipo_venta || !producto.cantidad ||isNaN(producto.cantidad)){
             producto.subtotal = 0
         };
@@ -162,27 +157,26 @@ console.log(producto.tipo_venta)
 
 
     async function enviarDatos(){
+
+        consultaobject.pre_diagnostico = prediagnostico.value
+        consultaobject.descripcion_consulta=descripcion_consulta.value
+        consultaobject.indicaciones= indicaciones.value
         Object.keys(errores).forEach(key => {
             delete errores[key];
         });
-        console.log(consultaobject);
         fields['servicios']=consultaobject.servicios.length.toString();
         fields['prediagnostico'] = consultaobject.pre_diagnostico;
         fields['indicaciones']=consultaobject.indicaciones
         fields['descripcion']=consultaobject.descripcion_consulta 
         consultaobject.servicios.forEach(service => {
-            console.log('no entro al if del service')
             if(service.precio_Servicio!=undefined && service.detalles_servicio!=undefined){
-                console.log('entre al if del servicio')
                 fields[`${service.servicio_id} precio_Servicio`] = service?.precio_Servicio.toString()
                 fields[`${service.servicio_id} detalles_servicio`] = service?.detalles_servicio.toString() 
             }
             
             service.productos.forEach(product => {
-                console.log('no entro al if del producto')
                 
                 if(product.tipo_venta!=undefined && product.cantidad!=undefined){
-                    console.log('entre al if del producto')
                     fields[`${service.servicio_id} cantidad_usada ${product.producto_id}`] = product?.cantidad.toString()
                     fields[`${service.servicio_id} tipo_venta ${product.producto_id}`] = product?.tipo_venta.toString() ?? ""
                 }else{
@@ -192,7 +186,6 @@ console.log(producto.tipo_venta)
             });
         //errores.value = Object.assign(`${service.servicio_id} detalles_servicio`,service.detalles_servicio)
         });
-        console.log(fields);
         Object.keys(errores).forEach(key => {
             delete errores[key];
         });
@@ -213,13 +206,11 @@ console.log(producto.tipo_venta)
                 })
             }
        const respuesta = await cita.consultaUpdate(props.cita.consulta.id,obj)
-       console.log(respuesta.statusCode);
        if(respuesta.statusCode.value == 200){
         emit('creado');
        }else{
         
        }
-       console.log(respuesta);
         //const {} = payload;
       }
     }
@@ -230,7 +221,6 @@ console.log(producto.tipo_venta)
         })
       const servicio =  consultaobject.servicios.splice(index,1);
       const newlist = Array.from(servicios.value.data.data);
-      (servicio)
       newlist.push(servicio[0].servicio);
       newlist.sort((a:any,b:any)=>{
         return a.nombre.localeCompare(b.nombre,"es")
@@ -279,9 +269,7 @@ console.log(producto.tipo_venta)
         producto.tipo_venta = '';
         calcularSubtotal(producto, servicewrapper);
     }
-    function isSelect(producto: ProductoWrapper, servicewrapper: serviceWrapper){
-        calcularSubtotal(producto, servicewrapper);
-    }
+
     </script>
 
     <template>
@@ -388,7 +376,8 @@ console.log(producto.tipo_venta)
                                     :searchable="false"
                                     :calculate-position=" withPopper"
                                     append-to-body
-                                    :selected="calcularSubtotal(producto,servicewrapper)"
+                                    @option:selected="()=>calcularSubtotal(producto,servicewrapper)"
+                                     @update:modelValue="(val:any) => {val ? calcularSubtotal(producto,servicewrapper):deselected(producto,servicewrapper)}"
                                     v-model="producto.tipo_venta"
                                     placeholder="Seleccione un tipo"
                                 />

@@ -1,5 +1,5 @@
 import rules, { validate } from '@/validations/rules';
-import { error } from 'node:console';
+
 
 
 
@@ -15,7 +15,6 @@ export function registerValidator(formData:Record<string,string>){
         errors[key]=result.error;
        }
     });
-    //console.log(errors);
     return {
         isValid: Object.keys(errors).length === 0,
         errors:errors
@@ -28,13 +27,9 @@ export function ConsultaValidator(input: Record<string,string>){
     const errors:Record<string,string> = { };
     Object.entries(input).forEach(([key,value])=>{
         const result = validate(value,getConsultaRules(key));
-        console.log(result);
-        console.log(key);
-        console.log(value);
         if(!result.isValid){
             errors[key]=result.error
         }
-        console.log(value);
     });
     return {
         isValid: Object.keys(errors).length===0,
@@ -50,7 +45,6 @@ export function PreconsutaValidator(input: Record<string,string>){
         if(!result.isValid){
             errors[key]=result.error
         }
-        console.log(value);
     });
     return {
         isValid: Object.keys(errors).length===0,
