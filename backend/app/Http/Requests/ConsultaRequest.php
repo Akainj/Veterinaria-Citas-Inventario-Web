@@ -15,7 +15,7 @@ class ConsultaRequest extends FormRequest
     {
         return [
             'pre_diagnostico' => 'nullable|string|max:255',
-            'descripcion_consulta' => 'required|string',
+            'descripcion_consulta' => 'nullable|string',
             'indicaciones' => 'nullable|string',
             'cita_id' => 'required|exists:citas,id',
             'total_servicios' => 'nullable|numeric|min:0',

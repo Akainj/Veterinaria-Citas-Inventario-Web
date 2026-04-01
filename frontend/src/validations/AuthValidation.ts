@@ -28,6 +28,9 @@ export function ConsultaValidator(input: Record<string,string>){
     const errors:Record<string,string> = { };
     Object.entries(input).forEach(([key,value])=>{
         const result = validate(value,getConsultaRules(key));
+        console.log(result);
+        console.log(key);
+        console.log(value);
         if(!result.isValid){
             errors[key]=result.error
         }
@@ -38,10 +41,40 @@ export function ConsultaValidator(input: Record<string,string>){
         errors:errors
     }
 }
+
+export function PreconsutaValidator(input: Record<string,string>){
+    const errors:Record<string,string> = { };
+    Object.entries(input).forEach(([key,value])=>{
+        const result = validate(value,getPreconsultaRules(key));
+        
+        if(!result.isValid){
+            errors[key]=result.error
+        }
+        console.log(value);
+    });
+    return {
+        isValid: Object.keys(errors).length===0,
+        errors:errors
+    }
+}
+
+function getPreconsultaRules(input:string){
+    switch(input){
+        case 'descripcion':
+            return [rules.rules.required]
+        case 'indicaciones':
+            return [rules.rules.required]    
+        case 'prediagnostico':
+            return [rules.rules.required]
+    }
+    return [];
+}
+
 export function AppointMentValidator(input: Record<string,string>){
     const errors: Record<string,string> = {};
     Object.entries(input).forEach(([key,value])=>{
         const result = validate(value,getAppointMentRules(key));
+        
         if(!result.isValid){
             errors[key]=result.error;
         }

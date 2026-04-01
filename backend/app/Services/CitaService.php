@@ -237,9 +237,8 @@ class CitaService{
                 $query->where('tipo', $request->tipo);
             });
           //  ->paginate(15);
-    return $queryBuilder->orderByRaw('(select count(*) from consultas where consultas.cita_id = citas.id)Desc')
-       ->orderByRaw('(select inicio_hora from horarios inner join horario_trabajador on horario_trabajador.horario_id = horarios.id where horario_trabajador.id = citas.horario_trabajador_id limit 1) ASC')
-    ->orderby('fecha')->paginate(15);
+    return $queryBuilder->orderByRaw('(select count(*) from consultas where consultas.cita_id = citas.id)Desc')->orderby('fecha')
+       ->orderByRaw('(select inicio_hora from horarios inner join horario_trabajador on horario_trabajador.horario_id = horarios.id where horario_trabajador.id = citas.horario_trabajador_id limit 1) ASC')->paginate(15);
 }
 
     public function CitaFetchingCreate(Request $request){

@@ -49,7 +49,7 @@
         total: 0, //->cambiar esto a un computable
         servicios: []
     });
-
+    
     watchEffect(()=>{
         consultaobject.pre_diagnostico = prediagnostico.value
         consultaobject.descripcion_consulta=descripcion_consulta.value
@@ -75,7 +75,10 @@
 
     function calcularSubtotal(producto:any,servicio:any){
         console.log('Calculando subtotal')
+        console.log(producto)
         console.log(producto.tipo_venta )
+        console.log(JSON.parse(JSON.stringify(producto))) // snapshot real
+console.log(producto.tipo_venta)
         if(!producto.tipo_venta || !producto.cantidad ||isNaN(producto.cantidad)){
             producto.subtotal = 0
         };
@@ -159,7 +162,10 @@
 
 
     async function enviarDatos(){
-
+        Object.keys(errores).forEach(key => {
+            delete errores[key];
+        });
+        console.log(consultaobject);
         fields['servicios']=consultaobject.servicios.length.toString();
         fields['prediagnostico'] = consultaobject.pre_diagnostico;
         fields['indicaciones']=consultaobject.indicaciones
@@ -169,15 +175,18 @@
             if(service.precio_Servicio!=undefined && service.detalles_servicio!=undefined){
                 console.log('entre al if del servicio')
                 fields[`${service.servicio_id} precio_Servicio`] = service?.precio_Servicio.toString()
-                fields[`${service.servicio_id} detalles_servicio`] = service?.detalles_servicio.toString()
+                fields[`${service.servicio_id} detalles_servicio`] = service?.detalles_servicio.toString() 
             }
             
             service.productos.forEach(product => {
                 console.log('no entro al if del producto')
+                
                 if(product.tipo_venta!=undefined && product.cantidad!=undefined){
                     console.log('entre al if del producto')
                     fields[`${service.servicio_id} cantidad_usada ${product.producto_id}`] = product?.cantidad.toString()
-                    fields[`${service.servicio_id} tipo_venta ${product.producto_id}`] = product?.tipo_venta.toString()
+                    fields[`${service.servicio_id} tipo_venta ${product.producto_id}`] = product?.tipo_venta.toString() ?? ""
+                }else{
+                    fields[`${service.servicio_id} tipo_venta ${product.producto_id}`] = ""
                 }
                 
             });
@@ -268,6 +277,9 @@
     }
     const deselected = (producto: ProductoWrapper, servicewrapper: serviceWrapper) => {
         producto.tipo_venta = '';
+        calcularSubtotal(producto, servicewrapper);
+    }
+    function isSelect(producto: ProductoWrapper, servicewrapper: serviceWrapper){
         calcularSubtotal(producto, servicewrapper);
     }
     </script>
@@ -376,9 +388,7 @@
                                     :searchable="false"
                                     :calculate-position=" withPopper"
                                     append-to-body
-                                    @option:selected="calcularSubtotal(producto,servicewrapper)" 
-                                    @option:deselecting  ="console.log('deseleccionando')"
-                                    @option:deselected ="console.log('deseleccionado')"
+                                    :selected="calcularSubtotal(producto,servicewrapper)"
                                     v-model="producto.tipo_venta"
                                     placeholder="Seleccione un tipo"
                                 />
