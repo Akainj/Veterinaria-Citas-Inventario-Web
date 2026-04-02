@@ -58,18 +58,21 @@ export function useAnimal() {
     }
 
     const eliminarAnimal = async (id: number, page: number = 1) => {
+        let success = false;
         try {
             const { response } = await animalService.delete(id);
             showToastFromCode(response.value?.status ?? 500, 'animal');
 
             if (response.value?.ok) {
-                await obtenerAnimales(page);
+                success = await obtenerAnimales(page);
             }
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error cargando los animales'
             });
+        } finally {
+            return success;
         }
     }
 
@@ -97,17 +100,20 @@ export function useAnimal() {
     }
 
     const storeAnimal = async (data: any, page: number = 1) => {
+        let success = false;
         try {
             const { response } = await animalService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'animal');
             if (response.value?.ok) {
-                await obtenerAnimales(page);
+                success = await obtenerAnimales(page);
             }
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error creando animal'
             });
+        } finally {
+            return success;
         }
     }
 

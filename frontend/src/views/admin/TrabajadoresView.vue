@@ -71,15 +71,21 @@ const abrirModal = (trabajador?: Record<string, any>) => {
 };
 
 const handleSave = async (data: Record<string, any>) => {
+    let result;
     const id = trabajadorSeleccionado.value?.id;
     if (id) {
         //await actualizarTrabajador(id, data);
     } else {
+        loaderState.value = 'loading';
         const payloadNuevoTrabajador = { ...data, horarios: [1] };
-        await crearTrabajador(payloadNuevoTrabajador);
+        result = await crearTrabajador(payloadNuevoTrabajador);
+        loaderState.value = result ? 'success' : 'error';
     }
     showModal.value = false;
     trabajadorSeleccionado.value = null;
+    window.setTimeout(() => {
+        loaderState.value = null;
+    }, 800);
 };
 
 /*
@@ -115,7 +121,10 @@ watch(trabajadores, () => {
         <div v-if="loaderState != null" class="w-full h-full flex justify-center items-center">
             <Loader :state="loaderState" />
         </div>
-
+        <div v-else-if="loaderState === null && trabajadores.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-question-mark-icon lucide-file-question-mark"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M12 17h.01"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/></svg>
+            <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Trabajadores. Intenta agregar uno.</p>
+        </div>
         <div v-else class="w-full h-full flex flex-col min-h-0">
             <CatalogosContainer>
                 <template #headers v-if="loaderState === null">
@@ -123,7 +132,7 @@ watch(trabajadores, () => {
                     {{ col.label }}
                     </div>
                 </template>
-
+                
                 <template #content-cards>
                     <UserCards v-for="(trabajador, index) in trabajadores" :key="trabajador.id" :item="trabajador" 
                         :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"

@@ -59,17 +59,20 @@ export function useCliente() {
     };
 
     const storeCliente = async (data:any, page: number = 1) => {
+        let success = false;
         try {
             const { response } = await clienteService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'cliente');
             if(response.value?.ok){
-                await getClientes(page);
+                success = await getClientes(page);
             }
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error almacenando cliente'
             });
+        } finally {
+            return success;
         }
     }
 
