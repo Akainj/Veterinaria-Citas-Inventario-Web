@@ -44,11 +44,13 @@ export function useServicio() {
             if (servicios.value.length === 0 && paginacion.value.current_page > 1) {
                 await obtenerServicios(paginacion.value.current_page - 1);
             }
+            return true;
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error cargando los servicios'
             });
+            return false;
         } finally {
             loading.value = false;
         }
