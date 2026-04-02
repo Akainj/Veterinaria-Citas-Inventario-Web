@@ -37,6 +37,24 @@ class RazaController extends Controller
         }
     }
 
+    public function fullAndroid(){
+        try {
+            $razas = Raza::with('animal')->get();
+            return $this->Respuesta(
+                RazaResource::collection($razas),
+                'Razas obtenidas correctamente',
+                200
+            );
+        } catch (Exception $e) {
+            return $this->Respuesta(
+                null,
+                'Ocurrio un problema obteniendo las razas',
+                403,
+                $e->getMessage()
+            );
+        }
+    }
+
     public function index(Request $request)
     {
         try {
@@ -62,7 +80,6 @@ class RazaController extends Controller
                 $query->orderBy('id', 'asc');
             }
 
-            // Paginación simple
             $razas = $query->paginate(15)->withQueryString();
 
             return $this->Respuesta(
