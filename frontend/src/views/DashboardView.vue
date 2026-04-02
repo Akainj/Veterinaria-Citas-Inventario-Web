@@ -16,7 +16,7 @@ const route = useRoute()
 watch(() => route.path, (newPath) => {
     console.log(newPath)
 })
-//createSocket()
+createSocket()
 
 const UserStore = useUserStore()
 
