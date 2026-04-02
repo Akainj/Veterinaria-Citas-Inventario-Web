@@ -14,12 +14,12 @@ RUN composer install --no-dev --optimize-autoloader
 
 RUN chown -R www-data:www-data /var/www \
     && chmod -R 775 storage bootstrap/cache
-
+# me quiero matar
 # nginx config
-COPY docker/nginx.conf /etc/nginx/sites-available/default
+COPY backend/docker/nginx.conf /etc/nginx/sites-available/default
 
 # supervisor config
-COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY backend/docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
 EXPOSE 10000
 
