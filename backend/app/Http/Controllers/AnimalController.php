@@ -17,9 +17,9 @@ class AnimalController extends Controller
 
     public function fullAndroid(){
         try {
-            
+            // no lo vuelvo a poner
             $razas = Animales::all();
-            $this->authorize('viewAny', Animales::class);
+            // $this->authorize('viewAny', Animales::class);
             return $this->Respuesta(
                 AnimalResource::collection($razas),
                 'Razas obtenidas correctamente',
