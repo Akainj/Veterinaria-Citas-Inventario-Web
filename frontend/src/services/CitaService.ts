@@ -1,7 +1,7 @@
 import {fetchWithVerifying} from './api2';
 const CitaService = {
     searchWithoutHistory(payload:any){
-        return fetchWithVerifying('cita/search?page=1').post(payload).json();
+        return fetchWithVerifying(`cita/search/${0}?page=1`).post(payload).json();
     },
     prefetchingCita(){
         return fetchWithVerifying('cita/prefetching-cita').get().json();
@@ -23,6 +23,9 @@ const CitaService = {
     },
     prefetchingEditCita(id:number){
         return fetchWithVerifying('cita/prefetchingeditcita/'+id).get().json();
+    },
+    cancelCita(id:number){
+        return fetchWithVerifying('cita/cancel/'+id).patch().json();
     },
     updateCita(id:number,payload:any){
         return fetchWithVerifying('cita/update/'+id).patch(payload).json();

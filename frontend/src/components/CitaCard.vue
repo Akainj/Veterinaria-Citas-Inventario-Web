@@ -39,7 +39,7 @@ const myNewDate = new Date(MyDay)
     const utc2 = new Date(myNewDate.getFullYear(), myNewDate.getMonth(), myNewDate.getDate());
     const diference = utc2.getTime()-utc1.getTime();
     const diffInDays = diference /(1000 * 60 * 60 * 24);
-    if((diffInDays>=1 && pinia.getUser.rol=="cliente") || (pinia.getUser.rol!='cliente')){
+    if((diffInDays>=1 && pinia.getUser.rol=="cliente" && props.cita.estado=="agendada") || (pinia.getUser.rol!='cliente')){
          canBeShown.value=true;
     }
 
@@ -91,7 +91,7 @@ function createdficha(){
                 <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)" class="option-subnav">
                     Editar
                 </div>
-                <div v-if="cita.estado!='agendada'" @click="changeStatus('agendada')" class="option-subnav">
+                <div v-if="cita.estado!='agendada' " @click="changeStatus('agendada')" class="option-subnav">
                     cambiar estado
                 </div>
                 <div v-if="cita.estado!='en_proceso'" @click="changeStatus('cancelada')" class="option-subnav">

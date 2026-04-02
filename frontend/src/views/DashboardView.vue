@@ -6,7 +6,88 @@ import {fetchWithVerifying} from '@/services/api2';
 import router from '@/router';
 //import {token} from '@/stores/auth';
 import {useUserStore} from '@/stores/user';
-const UserStore = useUserStore();
+//import {token} from '@/stores/auth';
+import {onMounted,onUnmounted,ref,watch} from 'vue';
+import {computePosition, shift, flip} from '@floating-ui/dom';
+import {createSocket,adminConnection,userConnection,leaveConnection} from '@/services/broadcastingService.ts';
+
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+watch(() => route.path, (newPath) => {
+    console.log(newPath)
+})
+createSocket()
+
+
+
+
+
+
+
+const UserStore = useUserStore()
+
+const notifications = ref<any[]>([]);
+
+const button = ref<any>(null);
+const notwrapper = ref<any>(null);
+const notifyme = ref<boolean>(false);
+
+
+watch(notifications,()=>{
+    console.log(notifications);
+})
+
+
+
+onMounted(() => {
+    const updatePosition = ()=>{
+        computePosition(button.value,notwrapper.value,{
+             placement: 'bottom-start',
+            middleware: [
+        flip(), // cambia de lado si no cabe
+        shift({ padding: 8 }) // lo mueve para que no se salga
+    ]}).then(({x,y})=>{
+        Object.assign(notwrapper.value?.style,{
+            left:`${x}px`,
+            top:`${y}px`
+        });
+    });
+    }
+    updatePosition()
+    window.addEventListener('resize', updatePosition)
+   if(!window.Echo){
+    console.error('no connection available');
+    return;
+   }
+    if(UserStore.getUser?.rol=='administrador'){
+       adminConnection((e)=>{
+        console.log(e);
+        notifications.value.push(e);
+        console.log(notifications.value)
+       })
+    }
+
+    if(UserStore.getUser?.rol=='cliente'|| UserStore.getUser?.rol=='trabajador'){
+       userConnection((e)=>{
+            console.log(e);
+            notifications.value.push(e)
+            //notifications.value.push(e);
+       })
+    }
+
+});
+
+onUnmounted(() => {
+    if(!window.Echo){
+    console.error('no connection available');
+    return;
+   }    
+    const connectionName = UserStore.getUser?.rol == 'administrador' ? `App.Appointment.Admin.${UserStore.getUser.id}` : `App.Appointment.User.${UserStore.getUser.id}`;
+    leaveConnection(connectionName);
+});
+
+
 //const authStore = token();
 async function cerrarSesion(){
     const response = await fetchWithVerifying('auth/logout').post().json();
@@ -22,6 +103,31 @@ async function cerrarSesion(){
 </script>
 
 <template>
+    <div :class="['wrapper-notis', { visible: notifyme }]" id="wrapper-not" ref="notwrapper">
+     <div class="text-wrapper" v-for="notification in notifications" >
+        <!--<div class="circle">
+        </div>-->
+        <div>
+            
+            <p style="overflow-wrap: break-word; font-size:13px;">{{notification.cita.mascota.nombre}}</p>
+            <div v-if="notification?.action=='estado'">
+                <div style="display:flex; align-items:center; ">
+                    <span  :class="notification.data.antiguo" >{{notification.data.antiguo.replace('_', ' ')}}</span>
+                    <span> → </span>
+                    <span  :class="notification.data.nuevo"  >{{notification.data.nuevo.replace('_', ' ')}}</span>
+                </div>
+                <p class="name-noti">por {{notification.sendBy.nombre}}</p>
+            </div> 
+
+            <div v-if="notification?.action=='modificacion'">
+                <div style="display:flex; align-items:center; ">
+                    <span  class="modificacion" >Cita actualizada</span>
+                </div>
+                <p class="name-noti">por {{notification.sendBy.nombre}}</p>
+            </div>   
+        </div>
+     </div>
+    </div>
     <div class = "dashboard-layout flex w-full h-screen">
         <Sidebar/> 
         
@@ -31,6 +137,10 @@ async function cerrarSesion(){
                 <span class="mr-auto font-extrabold text-[#fcf7f2] text-lg">
                     ¡Bienvenido!
                 </span>
+                <div ref="button"  @click="notifyme=!notifyme" style="position:relative; margin-right:10px;">
+                    <p class="notification-number" v-if="notifications.length > 0" >{{notifications.length}}</p>
+                    <svg class="svg-bell" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g clip-path="url(#clip0_15_159)"> <rect width="24" height="24"></rect> <path d="M9.5 19C8.89555 19 7.01237 19 5.61714 19C4.87375 19 4.39116 18.2177 4.72361 17.5528L5.57771 15.8446C5.85542 15.2892 6 14.6774 6 14.0564C6 13.2867 6 12.1434 6 11C6 9 7 5 12 5C17 5 18 9 18 11C18 12.1434 18 13.2867 18 14.0564C18 14.6774 18.1446 15.2892 18.4223 15.8446L19.2764 17.5528C19.6088 18.2177 19.1253 19 18.382 19H14.5M9.5 19C9.5 21 10.5 22 12 22C13.5 22 14.5 21 14.5 19M9.5 19C11.0621 19 14.5 19 14.5 19" stroke="currentColor " stroke-linejoin="round"></path> <path d="M12 5V3" stroke="currentColor " stroke-linecap="round" stroke-linejoin="round"></path> </g> <defs> <clipPath id="clip0_15_159"> <rect width="24" height="24" fill="white"></rect> </clipPath> </defs> </g></svg>
+                </div>
                 <ButtonVoid texto="Mi Perfil" class="mr-2 bg-[#fcf7f2] border-[#fcf7f2] text-[#812c8f] shadow-2xl hover:bg-[#812c8f] hover:border-[#812c8f] hover:text-[#fcf7f2]">
                     <template #icono-button>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6" aria-hidden="true">
@@ -67,8 +177,128 @@ async function cerrarSesion(){
 </template>
 
 <style scoped>
+    
     @reference "tailwindcss";
     .dashboard-layout {
         background: #eddcce;
+    }
+    .noti{
+        background-color:gray;
+    }
+    .circle{
+        border-radius:50%;
+        background-color:gray;
+        width:30px;
+        height:30px;
+    }
+    .noti:hover{
+        cursor:pointer;
+    }
+    .wrapper-notis{
+        border-radius:8px;
+        background-color:#f0e6da;
+        display:flex;
+        flex-direction:column;  
+        gap:10px;
+        margin-top:10px;
+        max-width:350px;
+        max-height:250px;
+        overflow-y:auto;
+        position:absolute;
+        width: max-content;
+        top: 0;
+        left: 0;
+        z-index:1000;
+        visibility: hidden;
+    }
+    .visible{
+        visibility:visible;
+    }
+    .text-wrapper{
+        padding:10px;
+        width:100%;
+        display:flex;
+
+    }
+    .text-wrapper:hover{
+        background-color:#e2d2c4;
+        cursor:pointer;
+        
+    }
+    .agendada{
+        overflow-wrap: break-word;
+        border-radius: 10px;
+        padding: 2px 4px;
+        background-color:#f1efe8;
+        color: #BE570D;
+        font-weight: bold;
+        font-size: 9px;
+    }
+    .en_proceso{
+        overflow-wrap: break-word;
+        border-radius: 10px;
+        padding: 2px 4px;
+        background-color:#e1f5ee;
+        color: #2F1D01;
+        font-weight: bold;
+        font-size: 9px;
+    }
+    .cancelada{
+        overflow-wrap: break-word;
+        border-radius: 10px;
+        padding: 2px 4px;
+        background-color:#eecdcd;
+        color: #a32d2d;
+        font-weight: bold;
+        font-size: 9px;
+    }
+    .consulta{
+        overflow-wrap: break-word;
+        border-radius: 10px;
+        padding: 2px 4px;
+        background-color:#dcdcdc;
+        color: #000000;
+        font-weight: bold;
+        font-size: 9px;
+    }
+    .realizada{
+        overflow-wrap: break-word;
+        border-radius: 10px;
+        padding: 2px 4px;
+        background-color:#c8e6c9;
+        color: #256029;
+        font-weight: bold;
+        font-size: 9px;
+    }
+    .name-noti{
+        overflow-wrap: break-word; font-size:9px;
+    }
+    .modificacion{
+        overflow-wrap: break-word;
+        border-radius: 10px;
+        padding: 2px 4px;
+        background-color:#dcdcdc;
+        color: #000000;
+        font-weight: bold;
+        font-size: 9px;
+    }
+    .svg-bell{
+        width:30px;
+        color: #fcf7f2;
+    }
+    .svg-bell:hover{
+        cursor:pointer;
+        width:30px;
+        color: #000000;
+    }
+    .notification-number{
+        cursor:pointer;
+        position:absolute; 
+        bottom:-5px; right:0;
+        font-size:10px;
+        background-color:#a32d2d;
+        color:#f0e6da;
+        padding: 0px 4px;
+        border-radius:50%;
     }
 </style>
