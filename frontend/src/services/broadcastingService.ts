@@ -13,7 +13,7 @@ export const createSocket = ()=>{
     wsHost: import.meta.env.VITE_REVERB_HOST,
     wsPort: import.meta.env.VITE_REVERB_PORT,
    // wssPort: 8080,
-    forceTLS: true,//(import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
+   // forceTLS: false,//(import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
     enabledTransports: ['ws', 'wss'],
     authEndpoint:import.meta.env.VITE_AUTH_ENDPOINT,auth: {
         headers: {
