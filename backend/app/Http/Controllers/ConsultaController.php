@@ -42,7 +42,7 @@ class ConsultaController extends Controller
 
             $consulta = Consulta::create([
                 'pre_diagnostico' => $datos['pre_diagnostico'] ?? null,
-                'descripcion_consulta' => $datos['descripcion_consulta'],
+                'descripcion_consulta' => $datos['descripcion_consulta'] ?? null,
                 'indicaciones' => $datos['indicaciones'] ?? null,
                 'cita_id' => $datos['cita_id'],
                 'total_servicios' => $datos['total_servicios'] ?? 0,

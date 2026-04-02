@@ -1,112 +1,98 @@
 <script setup lang="ts">
-import {useUserStore} from "@/stores/user";
-import {ref,watch,computed} from "vue";
-import {useCita} from "@/composables/useCita";
-import CalendarComponent from "@/components/CalendarComponent.vue";
-import vSelect from "vue-select";
-import { createPopper } from '@popperjs/core'
-import 'vue-select/dist/vue-select.css'; 
+    import {useUserStore} from "@/stores/user";
+    import {ref,watch,computed,reactive} from "vue";
+    import {useCita} from "@/composables/useCita";
+    import CalendarComponent from "@/components/CalendarComponent.vue";
+    import vSelect from "vue-select";
+    import { createPopper } from '@popperjs/core'
+    import 'vue-select/dist/vue-select.css'; 
+    import {AppointMentValidator} from '@/validations/AuthValidation.ts';
 
 /*
 onMounted(() => document.addEventListener('click', handleClickOutside))
 onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 */
-const emit = defineEmits<{
-    (e:'cerrar'):void
-}>()
-const pinia = useUserStore();
-const  clienteSeleccionado = ref<any>('');
+    const emit = defineEmits<{
+        (e:'cerrar'):void,
+        (e:'enviado',message:string):void
+    }>()
+    const pinia = useUserStore();
+    const  clienteSeleccionado = ref<any>('');
 
-function withPopper(dropdownList:any, component:any, { width}:any) {
-    dropdownList.style.width = width
-    const popper = createPopper(component.$refs.toggle, dropdownList, {
-        placement: 'top', 
-        modifiers: [
+    function withPopper(dropdownList:any, component:any, { width}:any) {
+        dropdownList.style.width = width
+        const popper = createPopper(component.$refs.toggle, dropdownList, {
+            placement: 'top', 
+            modifiers: [
             { name: 'offset', options: { offset: [0, -1] } }
-        ]
+            ]
+        })
+        return () => popper.destroy()
+    }
+    const errores = reactive<Record<string,string>>({});
+    const fields = reactive<Record<string,string>>({});
+    const {data:prefetching}= useCita().ObtenerPrefetchingCita();
+    const clientes = ref<any>(null);
+    const mascota = ref<any>(null);
+    const trabajador = ref<any>(null);
+    const trabajadorselected = ref<any>(null);
+    const Hora = ref<any>(null);
+    const mascotaselected = ref<any>(null);
+    const ClienteSearch = ref<string>('');
+    const loadingClientes = ref<boolean>(true);
+    const loadingMascotas = ref<boolean>(false);
+    const loadingTrabajadores = ref<boolean>(true);
+    const loadingHoras = ref<boolean>(false);
+    const shouldBounce = ref<boolean>(false);
+    const permanente = ref<any>(null);
+    const horaselected = ref<any>(null);
+    const mascotaDisabled = ref<boolean>(pinia.getUser.rol != 'cliente');
+    const horaDisabled = ref<boolean>(true);
+    const tipocita = ref<string>('');
+    const fechaCita = ref<string>('');
+    const abortable = ref<(()=>void)|null>(null);
+    let timmer2:any = null;
+    const descripcion = ref<string>('');
+    const fetching = ref<boolean>(false);
+/*asignacion de los campos del field */
+
+    const CitaInterface = computed<any>(()=>({
+        fecha:fechaCita.value,
+        tipo:tipocita.value,
+        horario_trabajador_id:horaselected.value?.id,
+        mascota_id:mascotaselected.value?.id,
+        descripcion:descripcion.value
+    }));
+
+    if(pinia.getUser.rol=='cliente'){
+        loadingMascotas.value = true;
+    }
+
+    watch(prefetching, (nuevoValor) => {
+        if (nuevoValor.data.clientes) {
+            clientes.value = nuevoValor.data.clientes;
+            loadingClientes.value = false
+            permanente.value = nuevoValor.data.clientes;
+        }
+        if (nuevoValor.data.mascotas) {
+            mascota.value = nuevoValor
+            loadingMascotas.value = false
+        }
+        if(nuevoValor.data.trabajadores){
+            trabajador.value = nuevoValor.data.trabajadores
+            loadingTrabajadores.value = false;
+        }
+        if(nuevoValor.data.trabajador){
+            trabajadorselected.value = nuevoValor.data.trabajador;
+        }
     })
-    return () => popper.destroy()
-}
 
-//const showOwner = ref<boolean>(false);
-const {data:prefetching}= useCita().ObtenerPrefetchingCita();
-const clientes = ref<any>(null);
-const mascota = ref<any>(null);
-const trabajador = ref<any>(null);
-//editar tr
-const trabajadorselected = ref<any>(null);
-//const veterinario = ref<any>(null);
-const Hora = ref<any>(null);
-/*
-const handleClickOutside = (event: MouseEvent) => {
-  if (ownerRef.value && !ownerRef.value.contains(event.target as Node)) {
-    showOwner.value = false
-  }
-}
-*/
-const mascotaselected = ref<any>(null);
-/*disabled */
-/*search */
-const ClienteSearch = ref<string>('');
-const loadingClientes = ref<boolean>(true);
-const loadingMascotas = ref<boolean>(false);
-const loadingTrabajadores = ref<boolean>(true);
-const loadingHoras = ref<boolean>(false);
-const shouldBounce = ref<boolean>(false);
-/*permanentes*/
-const permanente = ref<any>(null);
-//const timmmer = ref<number|null>(null);
-const horaselected = ref<any>(null);
-const mascotaDisabled = ref<boolean>(pinia.getUser.rol != 'cliente');
-//const veterinarioDisabled = ref<boolean>(true);
-const horaDisabled = ref<boolean>(true);
-//const mascotafetch = ref<any>(null);
-const tipocita = ref<string>('');
-const fechaCita = ref<string>('');
-const abortable = ref<(()=>void)|null>(null);
-
-const descripcion = ref<string>('');
-const CitaInterface = computed<any>(()=>({
-    fecha:fechaCita.value,
-    tipo:tipocita.value,
-    horario_trabajador_id:horaselected.value?.id,
-    mascota_id:mascotaselected.value?.id,
-    descripcion:descripcion.value
-}));
-
-if(pinia.getUser.rol=='cliente'){
-    loadingMascotas.value = true;
-}
-
-watch(prefetching, (nuevoValor) => {
-  if (nuevoValor.data.clientes) {
-    clientes.value = nuevoValor.data.clientes;
-    loadingClientes.value = false
-    console.log(nuevoValor.data.clientes)
-    permanente.value = nuevoValor.data.clientes;
-  }
-  if (nuevoValor.data.mascotas) {
-    mascota.value = nuevoValor
-    loadingMascotas.value = false
-  }
-  if(nuevoValor.data.trabajadores){
-    console.log('entro al trabajador')
-    trabajador.value = nuevoValor.data.trabajadores
-    console.log(trabajador.value)
-    loadingTrabajadores.value = false;
-  }
-  if(nuevoValor.data.trabajador){
-    trabajadorselected.value = nuevoValor.data.trabajador;
-    console.log(trabajadorselected.value)
-  }
-})
-
-watch([fechaCita,trabajadorselected],([fecha,trabajador])=>{
-    Hora.value =null;
+    watch([fechaCita,trabajadorselected],([fecha,trabajador])=>{
+        Hora.value =null;
         abortable.value?.();
-    horaselected.value = null;
-    horaDisabled.value = true;
-    if(fecha && trabajador){
+        horaselected.value = null;
+        horaDisabled.value = true;
+        if(fecha && trabajador){
             loadingHoras.value = true
             const {data,abort} = useCita().getDisponibilidadHora(trabajador.id,fecha);
             abortable.value = abort
@@ -115,13 +101,10 @@ watch([fechaCita,trabajadorselected],([fecha,trabajador])=>{
                 loadingHoras.value = false;
                 Hora.value = nuevadata.data.horas
            })
-    }
-})
+        }
+    })
 
-watch(clienteSeleccionado,(nuevoValor)=>{
-    console.log(nuevoValor);
-    if(nuevoValor){}
-})
+
 
 watch(clienteSeleccionado, (nuevoValor) => {
     mascotaselected.value = null;
@@ -134,7 +117,6 @@ watch(clienteSeleccionado, (nuevoValor) => {
         watch(data,(result)=>{
             mascota.value = result;
             loadingMascotas.value=false;
-            console.log(mascota.value.mascotas)
         })
     }else{
         loadingMascotas.value=false;
@@ -142,24 +124,9 @@ watch(clienteSeleccionado, (nuevoValor) => {
     }
 })
 
-/*loaders */
-
-
-let timmer2:any = null;
-/*
-function timmer(){
-    shouldBounce.value = false
-    clearTimeout(timmer2);
-     timmer2= setTimeout(() => {
-        shouldBounce.value = true
-    }, 2000);
-}
-*/
 function buscarClientes(value:string){
-    console.log(permanente.value)
     shouldBounce.value = false
      clientes.value = permanente.value
-     console.log('permanente');
     ClienteSearch.value = value
 
     clearTimeout(timmer2);
@@ -181,11 +148,36 @@ function filtros(option:any,label:string,search:string){
     label.toLowerCase().includes(query) || option.telefono?.toString().includes(query) 
     )
 }
+function assignField(){
+    if(pinia.getUser.rol!='cliente'){
+        fields['cliente'] = clienteSeleccionado.value?.id
+    }
+    if(pinia.getUser.rol!='trabajador'){
+        fields['trabajador'] = trabajadorselected.value?.id
+    }
+    fields['fecha'] = CitaInterface.value?.fecha
+    fields['tipo'] = CitaInterface.value?.tipo
+    fields['horario'] = CitaInterface.value?.horario_trabajador_id
+    fields['mascota'] = CitaInterface.value?.mascota_id
+    fields['descripcion'] = CitaInterface.value?.descripcion
+}
+async function enviarDatos(){
+    assignField()
+    Object.keys(errores).forEach(key => {
+            delete errores[key];
+        });
+    const result = AppointMentValidator(fields);
+    Object.assign(errores,result.errors)
+    if(result.isValid){
+        fetching.value = true;
+        const {data,statusCode} = await useCita().citastore(CitaInterface.value);
+        fetching.value = false;
+        if(statusCode.value == 201){
+            emit('enviado',data.value?.message)
+        }
 
-function enviarDatos(){
-   const {data}= useCita().citastore(CitaInterface.value);
-    console.log(CitaInterface.value);
-    console.log(data.value);
+    }
+
 }
 
 </script>
@@ -198,6 +190,7 @@ function enviarDatos(){
                     <div>
                     <div v-if="pinia.getUser.rol != 'cliente'">
                     <p>Dueño</p>
+                    <span class="error">{{errores?.['cliente']}}</span>
                         <v-select
                             :options="clientes??[]"
                             label="nombre"
@@ -226,6 +219,7 @@ function enviarDatos(){
                     </div>
                     <div>
                         <p>Mascota</p>
+                        <span class="error"> {{errores?.['mascota']}}</span>
                         <v-select
                             :options="mascota?.data?.mascotas??[]"
                             label="nombre"
@@ -240,6 +234,7 @@ function enviarDatos(){
                     </div>
                     <div>
                         <p>Tipo de cita</p>
+                        <span class="error">{{errores?.['tipo']}}</span>
                         <v-select
                             :options="[`medico`,`estetico`,'mixto']"
                             label="tipo"
@@ -250,6 +245,7 @@ function enviarDatos(){
                     </div>
                     <div v-if="pinia.getUser.rol != 'trabajador'">
                         <p>Trabajador</p>
+                        <span class="error"> {{errores?.['trabajador']}}</span>
                         <v-select
                             :options="trabajador??[]"
                             :searchable="false"
@@ -264,6 +260,7 @@ function enviarDatos(){
                     </div>
                     <div >
                         <p>Horario</p>
+                        <span class="error">{{errores?.['horario']}}</span>
                         <v-select 
                             :options="Hora??[]"
                             :getOptionLabel="(option:any)=>option.horario?.inicio_hora"
@@ -283,12 +280,14 @@ function enviarDatos(){
                 <div>
                 <div>
                     <p>calendario</p>
+                    <span class="error">{{errores?.['fecha']}}</span>
                     <CalendarComponent :allow-future="true" :isForAppointment="true" v-model:modelValue="fechaCita"   />
                    <!-- <input type="date" name="" value="" v-model="fechaCita">-->
                 </div>
                 
                 <div>
                     <p>descripcion</p>
+                    <span class="error">{{errores?.['descripcion']}}</span>
                     <textarea class="texttarea-tx"  v-model="descripcion"></textarea>
                 </div>
                 </div> 
@@ -297,11 +296,12 @@ function enviarDatos(){
                
                 <div class="buttons-wrapper">
                 <button type="button"
-                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
-                        @click="emit('cerrar')">Cerrar</button>
-                    <button type="button"
                         class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
                         @click="enviarDatos">Agendar</button>
+                <button type="button"
+                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
+                        @click="emit('cerrar')">Cerrar</button>
+                    
                 </div>
             </form>
         </div>
@@ -309,7 +309,13 @@ function enviarDatos(){
 </template>
 
 <style scoped>
+    .error{
+        color:red;
+        font-size:12px;
+        font-weight:bold;
+    }
     .buttons-wrapper{
+        margin-top:10px;
         width:100%;
         display:flex;
         align-items:center;
@@ -317,8 +323,11 @@ function enviarDatos(){
         gap: 10px;
     }
     .texttarea-tx{
+        border:1px solid black;
+        border-radius:5px;
+        outline:none;
         width:280px;
-         resize: none;
+        resize: none;
     }
     .form{
         gap:1rem;
