@@ -23,4 +23,6 @@ COPY backend/docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
 EXPOSE 10000
 
+RUN php artisan key:generate --force
+
 CMD ["/usr/bin/supervisord"]
