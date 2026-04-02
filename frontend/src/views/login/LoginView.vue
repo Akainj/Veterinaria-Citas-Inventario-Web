@@ -66,7 +66,8 @@ async function loginFuncion(){
         authStore.setToken(loginService.value.data.data.token);
         UserStore.setUser({
             name:loginService.value.data.data.user.nombre,
-            rol:loginService.value.data.data.user.rol.nombre
+            rol:loginService.value.data.data.user.rol.nombre,
+            id:loginService.value.data.data.user.id
         })
         router.push({name:'dashboard'});
     }
