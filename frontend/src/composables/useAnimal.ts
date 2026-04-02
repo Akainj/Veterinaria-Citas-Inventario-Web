@@ -45,11 +45,13 @@ export function useAnimal() {
             if(animales.value.length === 0 && paginacion.value.current_page > 1){
                 await obtenerAnimales(paginacion.value.current_page - 1);
             }
+            return true;
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error cargando los animales'
             });
+            return false;
         } finally {
             loading.value = false;
         }

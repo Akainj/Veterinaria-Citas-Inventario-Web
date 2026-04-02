@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, ref, computed, watch } from 'vue';
 import { useToast } from '@/composables/useToast';
 import { useProducto } from '@/composables/useProducto';
 import { camposProducto } from '@/data/CamposProducto';
@@ -10,6 +10,7 @@ import CatalogosCard from '@/components/CatalogosCard.vue';
 import { useItemLoading } from '@/composables/loadingItem';
 import CatalogosContainer from '@/components/CatalogosContainer.vue';
 import Pagination from '@/components/Pagination.vue';
+import Loader from '@/components/Loader.vue';
 
 const { showToast, ToastStatus } = useToast();
 const showModal = ref<boolean>(false);
@@ -33,9 +34,27 @@ const {
 
 const paginaActual = ref(1);
 
-onMounted(() => {
-  obtenerProductos(paginaActual.value);
+const loaderState = ref<string | null>('loading');
+
+onMounted(async () => {
+    loaderState.value = 'loading';
+    const success = await obtenerProductos(paginaActual.value);
+    loaderState.value = success ? 'success' : 'error';
+
+    window.setTimeout(() => {
+        loaderState.value = null;
+    }, 800);
 });
+
+const cambiarPagina = async (page: number) => {
+  loaderState.value = 'loading';
+  const success = await obtenerProductos(page);
+  loaderState.value = success ? 'success' : 'error';
+
+  window.setTimeout(() => {
+      loaderState.value = null;
+  }, 800);
+}
 
 const abrirModal = (producto: Record<string, any> | null = null) => {
   if (producto) {
@@ -93,6 +112,12 @@ const handleSave = async (data: Record<string, any>) => {
     productoSeleccionado.value = null;
   }
 };
+
+const calculatedPage = ref(1); 
+
+watch(productos, () => {
+  calculatedPage.value = paginacion.value.current_page;
+});
 </script>
 
 <template>
@@ -106,33 +131,56 @@ const handleSave = async (data: Record<string, any>) => {
     @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })"
     @close="() => { showModal = false; productoSeleccionado = null; }" />
 
-    <CatalogosContainer>
-      <template #headers>
-        <div v-for="col in ProductoColumns" :key="'header-' + col.key" class="flex-1 text-center w-full">
-          {{ col.label }}
+    <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
+    :class="loaderState ? '': 'py-2 px-5'">
+        <Transition name="fade-tabla" mode="out-in">
+        <div v-if="loaderState != null" class="w-full h-full flex justify-center items-center">
+            <Loader :state="loaderState" />
         </div>
-      </template>
 
-      <template #content-cards>
-        <CatalogosCard 
-        v-for="(producto, index) in productos" 
-        :key="producto.id" 
-        :item="producto"
-        :numero="Number(index) + 1" 
-        :columnas="ProductoColumns" 
-        :isVisible="producto.visibilidad === 'visible'"
-        :is-fetching="isLoading(producto.id)"
-        @cambiarEstado="handleToggle" 
-        @eliminar="eliminarProducto"
-        @editar="abrirModal(producto)" 
-      />
-      </template>
+        <div v-else class="w-full h-full flex flex-col min-h-0">
+          <CatalogosContainer>
+            <template #headers v-if="loaderState === null">
+              <div v-for="col in ProductoColumns" :key="'header-' + col.key" class="flex-1 text-center w-full">
+                {{ col.label }}
+              </div>
+            </template>
 
-      <template #pagination>
-        <Pagination 
-          :pages="paginacion.last_page"
-          v-model="paginacion.current_page"
-          @update:modelValue="obtenerProductos" />
-      </template>
-    </CatalogosContainer>
+            <template #content-cards>
+              <CatalogosCard 
+              v-for="(producto, index) in productos" 
+              :key="producto.id" 
+              :item="producto"
+              :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1" 
+              :columnas="ProductoColumns" 
+              :isVisible="producto.visibilidad === 'visible'"
+              :is-fetching="isLoading(producto.id)"
+              @cambiarEstado="handleToggle" 
+              @eliminar="eliminarProducto"
+              @editar="abrirModal(producto)" 
+            />
+            </template>
+
+            <template #pagination>
+              <Pagination 
+                :pages="paginacion.last_page"
+                v-model="paginacion.current_page"
+                @update:modelValue="cambiarPagina" />
+            </template>
+          </CatalogosContainer>
+        </div>
+      </Transition>
+    </div>
 </template>
+
+<style scoped>
+.fade-tabla-enter-active,
+.fade-tabla-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-tabla-enter-from,
+.fade-tabla-leave-to {
+  opacity: 0;
+}
+</style>

@@ -31,6 +31,10 @@ export function useCita(){
         return Service.CitaService.prefetchingEditCita(id);
     }
 
+    const cancelCita = (id:number)=>{
+        return Service.CitaService.cancelCita(id);
+    }
+
     const updateCita = (id:number,payload:any)=>{
         return Service.CitaService.updateCita(id,payload);
     }
@@ -51,6 +55,6 @@ export function useCita(){
         return Service.CitaService.consultaServicios();
     }
     
-    return {ObtenerCita,ObtenerPrefetchingCita,getMascotasCitas,getClientesCitas, getDisponibilidadHora, citastore, changestatus, prefetchingEditCita, updateCita, consultaStore,consultaUpdate,consultaServicios,consultaProductos
+    return {ObtenerCita,cancelCita,ObtenerPrefetchingCita,getMascotasCitas,getClientesCitas, getDisponibilidadHora, citastore, changestatus, prefetchingEditCita, updateCita, consultaStore,consultaUpdate,consultaServicios,consultaProductos
     }
 }

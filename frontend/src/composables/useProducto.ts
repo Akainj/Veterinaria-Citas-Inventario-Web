@@ -32,11 +32,13 @@ export function useProducto() {
             if(productos.value.length === 0 && paginacion.value.current_page > 1) {
                 await obtenerProductos(paginacion.value.current_page - 1);
             }
+            return true;
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error cargando los productos'
             });
+            return false;
         } finally {
             loading.value = false;
         }

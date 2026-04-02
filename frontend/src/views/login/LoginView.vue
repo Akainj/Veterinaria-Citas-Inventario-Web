@@ -7,10 +7,12 @@ import {token} from '@/stores/auth';
 //import {loginForm} from '@/data/loginForm';
 //import AuthService from '@/services/AuthService';
 import {useUserStore} from '@/stores/user';
-import router from '@/router';
+// import router from '@/router';
+import { useRouter } from 'vue-router';
 import {fetchWithoutVerifying, fetchWithVerifying} from '@/services/api2';
+import Loader from '@/components/Loader.vue';
 
-
+const router = useRouter();
 
 const visibility = ref<boolean>(false);
 const type = ref<string>('');
@@ -26,18 +28,20 @@ const form = computed<any>(() => ({
     password: password.value
 }));
 
+const loaderState = ref<any>(null);
+
 onMounted(async () => {
   const automaticLogin = await fetchWithVerifying('auth/user').get().json();
 
   if (automaticLogin.statusCode.value == 200) {
+    loaderState.value = 'loading';
     const user = automaticLogin.data.value.data;
 
     UserStore.setUser({
       name: user.nombre,
       rol: user.rol.nombre
     });
-
-    router.push({ name: 'dashboard' });
+    router.push({ name: 'main' });
   }
 });
 /*onMounted(async () => {
@@ -63,10 +67,12 @@ const loginService = ref<any>(null);
 async function loginFuncion(){
     loginService.value = await fetchWithoutVerifying('auth/login').post(form).json();
     if(loginService.value.statusCode==200){
+        loaderState.value = 'loading';
         authStore.setToken(loginService.value.data.data.token);
         UserStore.setUser({
             name:loginService.value.data.data.user.nombre,
-            rol:loginService.value.data.data.user.rol.nombre
+            rol:loginService.value.data.data.user.rol.nombre,
+            id:loginService.value.data.data.user.id
         })
         router.push({name:'dashboard'});
     }
@@ -121,6 +127,10 @@ function regex():boolean{
 </script>
 
 <template>
+    <div v-if="loaderState !== null" class="modal-fondo fixed inset-0 bg-black/40 z-[999] backdrop-blur-sm transition-all duration-300 flex items-center justify-center">
+        <Loader :state="loaderState" />
+    </div>
+
     <div class="bg-[#eddcce] w-screen h-screen flex relative items-center justify-center">
         <div class="wrapper-login flex items-stretch justify-center drop-shadow-2xl"> 
             

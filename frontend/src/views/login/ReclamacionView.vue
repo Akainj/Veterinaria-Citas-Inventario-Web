@@ -19,19 +19,13 @@ onMounted(async () => {
 </script>
 
 <template>
-   <div class="wrapper-reclamacion">
-      <LoadingModalVerification v-if="data?.statusCode==null"/>
-      <SettingPasswordModal v-else-if="data?.statusCode==200 && !success" @success="success=true" @error="data.statusCode=404"/>
-      <OnAcceptedModalVerification v-else-if="success" :onAcceptedMessage="'Contraseña establecida'" :TextMessage="'La contraseña ya fue establecida, ya puedes cerrar esta ventana'"/> 
-      <OnErrorModalVerification v-else-if="data?.statusCode!=200" :onErrorMessage="data?.data.message"/>
+   <div class="modal-fondo fixed inset-0 bg-black/40 z-[999] backdrop-blur-sm transition-all duration-300 flex items-center justify-center">
+      <div class="wrapper-reclamacion bg-[#eddcce] rounded-[20px] px-5 py-4 shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex justify-center flex-col w-[60%] h-[60vh]">
+         <LoadingModalVerification v-if="data?.statusCode==null"/>
+         <SettingPasswordModal v-else-if="data?.statusCode==200 && !success" @success="success=true" @error="data.statusCode=404"/>
+         <OnAcceptedModalVerification v-else-if="success" :onAcceptedMessage="'Contraseña establecida'" :TextMessage="'La contraseña ya fue establecida, ya puedes cerrar esta ventana'"/> 
+         <OnErrorModalVerification v-else-if="data?.statusCode!=200" :onErrorMessage="data?.data.message"/>
+         <!-- terminar estilos de cositas modales --> 
+      </div>
    </div>
 </template>
-
-<style scoped>
-   .wrapper-reclamacion{
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      background-color: #F9F5F0;
-   }
-</style>
