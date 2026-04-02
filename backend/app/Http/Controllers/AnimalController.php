@@ -15,6 +15,26 @@ class AnimalController extends Controller
 {
     use ApiResponse, AuthorizesRequests;
 
+    public function fullAndroid(){
+        try {
+            
+            $razas = Animales::all();
+            $this->authorize('viewAny', Animales::class);
+            return $this->Respuesta(
+                AnimalResource::collection($razas),
+                'Razas obtenidas correctamente',
+                200
+            );
+        } catch (Exception $e) {
+            return $this->Respuesta(
+                null,
+                'Ocurrio un problema obteniendo las razas',
+                403,
+                $e->getMessage()
+            );
+        }
+    }
+
     public function fullList()
     {
         try {

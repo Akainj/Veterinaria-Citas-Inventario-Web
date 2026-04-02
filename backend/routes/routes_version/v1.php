@@ -44,14 +44,6 @@ Route::middleware('auth:sanctum')->prefix('user')->group(function(){
     Route::get('/full', [UserController::class, 'fullClientes']);
 });
 
-//Rutas para pruebas
-// -----------------------------------------------------------
-Route::get('animales/index', [AnimalController::class, 'index']);
-Route::post('animales/store', [AnimalController::class, 'store']);
-Route::patch('animales/update/{id}', [AnimalController::class, 'update']);
-Route::delete('animales/delete/{id}', [AnimalController::class, 'delete']);
-Route::put('animales/cambiar-estado/{id}', [AnimalController::class, 'switchState']);
-// -----------------------------------------------------------
 
 // manejo de animales
 Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
@@ -59,6 +51,7 @@ Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
     Route::Post('store', [AnimalController::class, 'store']);
     Route::Patch('/update/{id}', [AnimalController::class, 'update']);
     Route::get('full', [AnimalController::class, 'fullList']);
+    Route::get('fullAndroid', [AnimalController::class, 'fullListAndroid']);
     Route::post('/search', [AnimalController::class, 'search']);
     Route::delete('/delete/{id}', [AnimalController::class, 'delete']);
     Route::put('/cambiar-estado/{id}', [AnimalController::class, 'switchState']);
@@ -69,6 +62,7 @@ Route::prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
 Route::patch('cambiar-estado/{id}',[RazaController::class,'cambiarEstado']); 
 Route::get('full', [RazaController::class, 'fullList']);
+Route::get('fullAndroid', [RazaController::class, 'fullListAndroid']);
 })->middleware('auth:sanctum');
 
 

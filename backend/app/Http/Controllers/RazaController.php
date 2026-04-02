@@ -39,6 +39,7 @@ class RazaController extends Controller
 
     public function fullAndroid(){
         try {
+            // $this->authorize('viewAny', Raza::class);
             $razas = Raza::with('animal')->get();
             return $this->Respuesta(
                 RazaResource::collection($razas),
