@@ -173,7 +173,7 @@ class CitaService{
 
 
     if ($user->hasRol('administrador')) {
-
+   
         $queryBuilder ->when($request->mascota, function ($q) use ($request) {
                     $q->whereHas('mascota',function($m) use($request){
                         $m->where('nombre', 'like', '%' . $request->mascota . '%');
@@ -192,9 +192,11 @@ class CitaService{
     }
     if($user->hasRol('trabajador')){
             if(!$history){
+                
             $queryBuilder->whereHas('horarioTrabajador', function ($query) use ($request,$user) {
-               $query->where('trabajador_id','=',$user->trabajador->id);  
+                $query->where('trabajador_id','=',$user->trabajador->id);  
             }); 
+            //;
             }else{
             $queryBuilder->when($request->trabajador,function($query) use($request){
                 $query->whereHas('horarioTrabajador.trabajador.user',function($q) use($request){

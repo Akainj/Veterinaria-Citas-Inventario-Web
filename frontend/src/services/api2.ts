@@ -4,7 +4,7 @@ import {token} from '@/stores/auth';
 import router from '@/router';
 
 const baseUrl = 'https://vet-backend-mzyt.onrender.com/api/v1';
-//const baseUrl = 'http://localhost:8000/api/v1';
+// const baseUrl = 'http://localhost:8000/api/v1';
 export const fetchWithoutVerifying  = createFetch({
     baseUrl:baseUrl,
     combination: 'chain', 

@@ -15,12 +15,18 @@ const result = ref<any>(null);
 const loading = ref<any>(null);
 const code = ref<any>(null);
 function CambiarEstado(state:string){
-   const {isFetching,data,statusCode }= useCita().changestatus(props.id,{estado:state.toLowerCase()});
-   loading.value = isFetching;
-   console.log(loading.value)
-   result.value = data
-   code.value = statusCode
-   console.log(code.value);
+    if(props.state == 'cancelada'){
+        const {isFetching,data,statusCode }  = useCita().cancelCita(props.id);
+        loading.value = isFetching;
+        result.value = data
+        code.value = statusCode
+    }else{
+        const {isFetching,data,statusCode }= useCita().changestatus(props.id,{estado:state.toLowerCase()});
+        loading.value = isFetching;
+        result.value = data
+        code.value = statusCode
+    }
+   
 }
 watch(result, (nuevovalor)=>{
     if(nuevovalor){
@@ -34,7 +40,6 @@ watch(code,(nuevovalor)=>{
     if(nuevovalor.value==200){
         emit('aceptar')
     }
-    //if(nuevovalor.)
 },{deep:true})
 watch(loading,()=>{
     console.log('cargando')

@@ -56,11 +56,13 @@ export function useRaza() {
             if (razas.value.length === 0 && paginacion.value.current_page > 1) {
                 await obtenerRazas(paginacion.value.current_page - 1);
             }
+            return true;
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Ocurrió un error cargando las razas'
             });
+            return false;
         } finally {
             loading.value = false;
         }

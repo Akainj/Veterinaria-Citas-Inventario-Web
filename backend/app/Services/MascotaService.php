@@ -196,7 +196,10 @@ class MascotaService
             $request->horario_trabajador_id
         ]);
           $id = $cita[0]->id ?? throw new CitaException('No se pudo crear la cita');
-          return Cita::with(['mascota','horarioTrabajador'])->findOrFail($id);
+          return Cita::with([
+            'mascota.cliente.user',
+            'horarioTrabajador.horario',
+            'horarioTrabajador.trabajador.user'])->findOrFail($id);
         }catch(\Throwable $e){
             throw new CitaException('Error al crear la cita: '.$e->getMessage());
         }

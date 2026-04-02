@@ -31,9 +31,11 @@ export function useTrabajador() {
             if(trabajadores.value.length === 0 && paginacion.value.current_page > 1) {
                 await obtenerTrabajadores(paginacion.value.current_page - 1);
             }
+            return true;
         } catch (error) {
             console.error(error);
             showToast({ status: ToastStatus.ERROR, customMessage: 'Error al cargar los trabajadores' });
+            return false;
         }
         finally {
             loading.value = false;
