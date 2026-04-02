@@ -4,12 +4,14 @@ import { useToast } from '@/composables/useToast';
 import { useTrabajador } from '@/composables/useTrabajador';
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 import GenericModal from '@/components/modals/GenericModal.vue';
-import UsersContainer from '@/components/UsersContainer.vue';
+//import UsersContainer from '@/components/UsersContainer.vue';
 import { camposTrabajador } from '@/data/CamposTrabajador';
 import { ColumnasTrabajador } from '@/data/ColumnasTrabajador';
 import UserCards from '@/components/UserCards.vue';
 import { useItemLoading } from '@/composables/loadingItem';
 import Pagination from '@/components/Pagination.vue';
+import Loader from '@/components/Loader.vue';
+import CatalogosContainer from '@/components/CatalogosContainer.vue';
 
 const { showToast, ToastStatus } = useToast();
 const showModal = ref<boolean>(false);
@@ -32,10 +34,27 @@ const {
     //clearLoading
 } = useItemLoading();
 
-onMounted(() => {
-    obtenerTrabajadores();
-    console.log('trabajadores: ' + trabajadores.value);
+const loaderState = ref<string | null>('loading');
+
+onMounted(async () => {
+    loaderState.value = 'loading';
+    const success = await obtenerTrabajadores();
+    loaderState.value = success ? 'success' : 'error';
+
+    window.setTimeout(() => {
+        loaderState.value = null;
+    }, 800);
 });
+
+const cambiarPagina = async (page: number) => {
+    loaderState.value = 'loading';
+    const success = await obtenerTrabajadores(page);
+    loaderState.value = success ? 'success' : 'error';
+
+    window.setTimeout(() => {
+        loaderState.value = null;
+    }, 800);
+};
 
 const abrirModal = (trabajador?: Record<string, any>) => {
     if (trabajador) {
@@ -90,25 +109,48 @@ watch(trabajadores, () => {
         @close="() => { showModal = false; trabajadorSeleccionado = null; }" 
     />
 
-    <UsersContainer>
-        <template #headers>
-            <div v-for="col in ColumnasTrabajador" :key="'header-' + col.key" class="flex-1 text-center w-full">
-            {{ col.label }}
-            </div>
-        </template>
+    <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
+    :class="loaderState ? '': 'py-2 px-5'">
+      <Transition name="fade-tabla" mode="out-in">
+        <div v-if="loaderState != null" class="w-full h-full flex justify-center items-center">
+            <Loader :state="loaderState" />
+        </div>
 
-        <template #content-cards>
-            <UserCards v-for="(trabajador, index) in trabajadores" :key="trabajador.id" :item="trabajador" 
-                :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
-                :columnas="ColumnasTrabajador" :estado="trabajador.usuario?.estado" :is-fetching="isLoading(trabajador.id)"
-                :view="'trabajadores'"/>
-        </template>
+        <div v-else class="w-full h-full flex flex-col min-h-0">
+            <CatalogosContainer>
+                <template #headers v-if="loaderState === null">
+                    <div v-for="col in ColumnasTrabajador" :key="'header-' + col.key" class="flex-1 text-center w-full">
+                    {{ col.label }}
+                    </div>
+                </template>
 
-        <template #pagination>
-            <Pagination 
-            :pages="paginacion.last_page"
-            v-model="paginacion.current_page"
-            @update:modelValue="obtenerTrabajadores" />
-        </template>
-    </UsersContainer>
+                <template #content-cards>
+                    <UserCards v-for="(trabajador, index) in trabajadores" :key="trabajador.id" :item="trabajador" 
+                        :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
+                        :columnas="ColumnasTrabajador" :estado="trabajador.usuario?.estado" :is-fetching="isLoading(trabajador.id)"
+                        :view="'trabajadores'"/>
+                </template>
+
+                <template #pagination>
+                    <Pagination 
+                    :pages="paginacion.last_page"
+                    v-model="paginacion.current_page"
+                    @update:modelValue="cambiarPagina" />
+                </template>
+            </CatalogosContainer>
+        </div>
+        </Transition>
+    </div>
 </template>
+
+<style scoped>
+.fade-tabla-enter-active,
+.fade-tabla-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-tabla-enter-from,
+.fade-tabla-leave-to {
+  opacity: 0;
+}
+</style>

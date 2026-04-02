@@ -46,12 +46,14 @@ export function useMascota() {
             if (mascotas.value.length === 0 && paginacion.value.current_page > 1) {
                 await obtenerMascotas(paginacion.value.current_page - 1);
             }
+            return true;
 
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error cargando las mascotas'
             });
+            return false;
         } finally {
             loading.value = false;
         }
