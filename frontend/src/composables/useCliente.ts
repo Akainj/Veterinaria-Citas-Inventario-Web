@@ -45,11 +45,13 @@ export function useCliente() {
             if(clientes.value.length === 0 && paginacion.value.current_page > 1) {
                 await getClientes(paginacion.value.current_page - 1);
             }
+            return true;
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error cargando clientes'
             });
+            return false;
         }
         finally {
             loading.value = false;

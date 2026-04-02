@@ -23,9 +23,7 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<template>
-    <div class="content bg-[#52301338] py-1 px-5 mt-2 rounded-[20px] h-[80vh] flex flex-col justify-center overflow-hidden">
-        
+<template>        
         <div class="flex items-center w-full" :class="hasScrollbar ? 'pr-4' : 'pr-1'">
             
             <div class="flex items-center justify-center w-full h-auto mr-2 bg-[#52301300] text-[#523013] text-lg font-extrabold shrink-0">
@@ -39,10 +37,9 @@ onBeforeUnmount(() => {
             </div>
         </div>
 
-        <div ref="scrollContainer" class="flex flex-col gap-2 overflow-y-auto flex-1">
+        <div ref="scrollContainer" class="flex flex-col gap-2 overflow-y-auto flex-1 min-h-0 custom-scrollbar">
             <slot name="content-cards"></slot>
         </div>
 
         <slot name="pagination"></slot>
-    </div>
 </template>
