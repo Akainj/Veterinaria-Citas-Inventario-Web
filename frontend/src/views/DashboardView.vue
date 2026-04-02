@@ -1,4 +1,4 @@
-<script setup lang="ts">
+ <script setup lang="ts">
 
 import Sidebar from '@/components/Sidebar.vue';
 import ButtonVoid from '@/components/ButtonVoid.vue';
@@ -10,20 +10,13 @@ import {useUserStore} from '@/stores/user';
 import {onMounted,onUnmounted,ref,watch} from 'vue';
 import {computePosition, shift, flip} from '@floating-ui/dom';
 import {createSocket,adminConnection,userConnection,leaveConnection} from '@/services/broadcastingService.ts';
-
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
 watch(() => route.path, (newPath) => {
     console.log(newPath)
 })
-createSocket()
-
-
-
-
-
-
+//createSocket()
 
 const UserStore = useUserStore()
 
@@ -42,6 +35,7 @@ watch(notifications,()=>{
 
 onMounted(() => {
     const updatePosition = ()=>{
+        if (!button.value || !notwrapper.value) return;
         computePosition(button.value,notwrapper.value,{
              placement: 'bottom-start',
             middleware: [
