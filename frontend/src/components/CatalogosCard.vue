@@ -7,12 +7,14 @@ defineProps<{
     columnas: Columna[];
     isVisible: boolean;
     isFetching: boolean;
+    clickable?: boolean;
 }>();
 
 const emits = defineEmits<{
     (e: 'cambiarEstado', id: number): void
     (e: 'editar', id: number): void
     (e: 'eliminar', id: number): void
+    (e: 'modalData', id: number): void
 }>();
 
 const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
@@ -50,8 +52,11 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
             </div>
         </div>
         <div v-else class="flex items-center w-full h-16 rounded-md shadow-sm overflow-hidden"
-            :class="isVisible ? 'bg-[#fcf7f2] text-[#523013]' : 'bg-[#fcf7f290] text-[#523013b2]'">
-
+            :class="[
+                isVisible ? 'bg-[#fcf7f2] text-[#523013]' : 'bg-[#fcf7f290] text-[#523013b2]',
+                clickable ? 'hover:scale-97 hover:cursor-pointer' : ''
+            ]"
+            @click="clickable ? emits('modalData', item.id) : null">
             <div class="flex justify-center items-center h-full w-16 font-extrabold text-sm"
                 :class="isVisible ? 'bg-[#dc7474] text-[#fcf7f2]' : 'bg-[#812c8fb2] text-[#fcf7f290]'">
                 {{ numero }}

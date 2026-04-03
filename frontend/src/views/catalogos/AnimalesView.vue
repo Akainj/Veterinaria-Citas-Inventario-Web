@@ -112,7 +112,7 @@ watch(animales, () => {
 </script>
 
 <template>
-  <CatalogosOptionbar titulo="Animales" texto="Animal" @abrirModal="abrirModal" />
+  <CatalogosOptionbar titulo="Animales" texto="Animal" :advice="false" @abrirModal="abrirModal" />
   <GenericModal :header="animalSeleccionado?.id ? 'Editar animal' : 'Agregar animal'" :campos="camposAnimal"
     :show="showModal" :model-value="animalSeleccionado" @accept="handleSave"
     @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })"
@@ -125,7 +125,7 @@ watch(animales, () => {
         <Loader :state="loaderState" />
       </div>
       <div v-else-if="loaderState === null && animales.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
-            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-question-mark-icon lucide-file-question-mark"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M12 17h.01"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bone-icon lucide-bone"><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></svg>
             <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Animales. Intenta agregar uno.</p>
         </div>
       <div v-else class="w-full h-full flex flex-col min-h-0">

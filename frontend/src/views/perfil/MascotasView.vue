@@ -198,7 +198,7 @@ watch(mascotas, () => {
 </script>
 
 <template>
-  <CatalogosOptionbar titulo="Mascotas" texto="Mascota" @abrirModal="abrirModal" />
+  <CatalogosOptionbar titulo="Mascotas" texto="Mascota" :advice="true" @abrirModal="abrirModal" />
 
   <GenericModal
     :header="modalHeader"
@@ -217,7 +217,12 @@ watch(mascotas, () => {
         <Loader :state="loaderState" />
       </div>
       <div v-else-if="loaderState === null && mascotas.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
-            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-question-mark-icon lucide-file-question-mark"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M12 17h.01"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="size-6">
+                        <circle cx="11" cy="4" r="2" />
+                        <circle cx="18" cy="8" r="2" />
+                        <circle cx="20" cy="16" r="2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />
+                    </svg>
             <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Mascotas. Intenta agregar una.</p>
         </div>
       <div v-else class="w-full h-full flex flex-col min-h-0">
@@ -237,6 +242,7 @@ watch(mascotas, () => {
                   :columnas="MascotaColumns"
                   :isVisible="m.visibilidad === 'visible'"
                   :is-fetching="isLoading(m.id)"
+                  :clickable="true"
                   @cambiarEstado="handleCambiarEstado"
                   @eliminar="handleEliminar"
                   @editar="abrirModal(m)"
