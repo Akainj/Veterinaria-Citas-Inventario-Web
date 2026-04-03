@@ -7,7 +7,7 @@ window.Pusher  = Pusher;
 const UserStore = useUserStore();
 export const createSocket = ()=>{
     const AuthStore = token();
-    /*window.Echo = new Echo({
+    window.Echo = new Echo({
     broadcaster: import.meta.env.VITE_BROADCAST_CONNECTION,
     key: import.meta.env.VITE_REVERB_APP_KEY,
     wsHost: import.meta.env.VITE_REVERB_HOST,
@@ -20,7 +20,7 @@ export const createSocket = ()=>{
             Authorization: `Bearer ${AuthStore.getToken()}`
         }
     }
-});*/
+});
 }
 
 
