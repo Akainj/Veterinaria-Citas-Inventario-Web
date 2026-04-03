@@ -204,6 +204,7 @@ class AuthController extends Controller
 
     public function ReclamarCuenta(Request $request){
         $user = User::where('email','=',$request->email)->where('telefono','=',$request->telefono)->first();
+
         if(!$user){
             return $this->Respuesta(null,'error al generar el token',400,'user not found');
         }

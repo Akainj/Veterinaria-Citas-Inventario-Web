@@ -14,40 +14,47 @@ class MailjetClass
     protected $baseEmail;
     protected $baseName;
     protected $body = [];
-    protected $baseUrl = 'https://api.mailjet.com/v3.1/send';
-    public function __construct(String $apiKey, String $apiSecret,String $baseEmail,String $baseName)
+    protected $to =[];
+    protected $subject="";
+    protected $HTMLPart="";
+    protected $sender = [];
+    protected $baseUrl = 'https://api.brevo.com/v3/smtp/email';
+    public function __construct(String $apiKey, String $baseEmail,String $baseName)
     {
         $this->apiKey = $apiKey;
-        $this->apiSecret = $apiSecret;
+       // $this->apiSecret = $apiSecret;
         $this->baseEmail = $baseEmail;
         $this->baseName = $baseName;
     }
     
     public function from(){
-        $this->body['From']= [
-            'Email'=>$this->baseEmail,
-            'Name'=>$this->baseName
+        $this->sender = [
+            'email'=>$this->baseEmail,
+            'name'=>$this->baseName
         ];
         return $this;
     }
 
     public function to($recepetors){
-        $this->body['To'][]=$recepetors;
+        $this->to[]=$recepetors;
         return $this;
     }
     public function subject(String $topic){
-        $this->body['Subject']=$topic;
+        $this->subject=$topic;
         return $this;
     }
 
     public function htmlContent(String $content){
-        $this->body['HTMLPart']=$content;
+        $this->HTMLPart=$content;
         return $this;
     }
 
     public function send(){
-        return Http::retry(3, 300)->withBasicAuth($this->apiKey,$this->apiSecret)->post($this->baseUrl,[
-            'Messages'=>[$this->body]
+        return Http::retry(3, 300)->withHeaders(['api-key'=>$this->apiKey])->post($this->baseUrl,[
+           "sender"=>$this->sender,
+           "to"=>$this->to,
+           'subject'=>$this->subject,
+           "htmlContent"=>$this->HTMLPart
         ]);
     }
 
