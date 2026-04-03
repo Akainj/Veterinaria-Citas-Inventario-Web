@@ -130,7 +130,7 @@ watch(razas, () => {
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Razas" texto="Raza" @abrirModal="abrirModal"></CatalogosOptionbar>
+    <CatalogosOptionbar titulo="Razas" texto="Raza" :advice="false" @abrirModal="abrirModal"></CatalogosOptionbar>
     <GenericModal :header="razaSeleccionada?.id ? 'Editar raza' : 'Agregar raza'" :campos="camposFormulario"
         :show="showModal" :model-value="razaSeleccionada" @close="showModal = false" @accept="handleSave"
         @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })" />
@@ -142,7 +142,7 @@ watch(razas, () => {
             <Loader :state="loaderState" />
         </div>
         <div v-else-if="loaderState === null && razas.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
-            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-question-mark-icon lucide-file-question-mark"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M12 17h.01"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rat-icon lucide-rat"><path d="M13 22H4a2 2 0 0 1 0-4h12"/><path d="M13.236 18a3 3 0 0 0-2.2-5"/><path d="M16 9h.01"/><path d="M16.82 3.94a3 3 0 1 1 3.237 4.868l1.815 2.587a1.5 1.5 0 0 1-1.5 2.1l-2.872-.453a3 3 0 0 0-3.5 3"/><path d="M17 4.988a3 3 0 1 0-5.2 2.052A7 7 0 0 0 4 14.015 4 4 0 0 0 8 18"/></svg>
             <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Razas. Intenta agregar una.</p>
         </div>
         <div v-else class="w-full h-full flex flex-col min-h-0">
