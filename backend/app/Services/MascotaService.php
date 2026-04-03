@@ -23,13 +23,13 @@ class MascotaService
             $query->where('cliente_id', $user->cliente->id);
         }
 
-        if ($user->hasRol('trabajador')) {
+        /*if ($user->hasRol('trabajador')) {
             $query->whereHas('cliente', function ($q) use ($user) {
                 $q->whereHas('citas.horarioTrabajador', function ($q2) use ($user) {
                     $q2->where('trabajador_id', $user->trabajador->id);
                 });
             });
-        }
+        }*/
 
 
         if (!$user->hasRol('cliente') && !$user->hasRol('trabajador') && !$user->hasRol('administrador')) {

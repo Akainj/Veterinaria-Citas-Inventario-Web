@@ -6,7 +6,7 @@ import {useUserStore} from '@/stores/user.ts';
 import ConsultaModal from '@/components/modals/ConsultaModal.vue';
 import {onMounted,onUnmounted,ref} from 'vue';
 import FichaModal from '@/components/modals/FichaModal.vue';
-
+import CitaModal from '@/components/modals/CitaModal.vue';
 const Nav = ref<HTMLElement | null>(null)
 const isOpen = ref(false);
 onMounted(() =>document.addEventListener('click',enventHandlernav));
@@ -23,17 +23,21 @@ const emit = defineEmits<{
     (e:'eliminado',cita:any):void,
     (e:'creado',cita:any):void,
     (e:'onFail',message?:string):void,
-    (e:'creadoConsulta',cita:any,payload:any):void
+    (e:'creadoConsulta',cita:any,payload:any):void,
 }>();
+
+const citaModal = ref<boolean>(false);
+const Day:Date = new Date();
+const canBeShown = ref<boolean>(false)
+const MyDay  = props.cita?.fecha.slice(0,10);
+const myNewDate = new Date(MyDay)
+//const state = ref<any>(props.cita.estado);
 function enventHandlernav(event :MouseEvent){
     if(Nav.value && !Nav.value.contains(event.target as Node)){
         isOpen.value = false
     }
 }
-const Day:Date = new Date();
-const canBeShown = ref<boolean>(false)
-const MyDay  = props.cita?.fecha.slice(0,10);
-const myNewDate = new Date(MyDay)
+
  
     const utc1 = new Date(Day.getFullYear(), Day.getMonth(), Day.getDate());
     const utc2 = new Date(myNewDate.getFullYear(), myNewDate.getMonth(), myNewDate.getDate());
@@ -45,9 +49,10 @@ const myNewDate = new Date(MyDay)
 
 const visibilityModal = ref<boolean>(false);
 const state = ref<string>('')
-
+const citaState = ref<string>(props.cita.estado);
 function changeStatus(estado:string){
-    state.value = estado
+    console.log(state.value);
+    console.log(estado);
     visibilityModal.value = true;
 }
 const showConsultaModal = ref<boolean>(false);
@@ -77,15 +82,23 @@ function createdficha(){
     showFichaModal.value = false;
     emit('creado',props.cita);
 }
+function showModal(){
+
+    if(props.cita.consulta && props.cita.estado!='realizada'){
+        citaState.value = 'consulta'
+    }
+    citaModal.value=true
+}
+
 </script>
 
 <template>
-
+<CitaModal v-if="citaModal" :cita="cita" :type="citaState" @cerrar="citaModal=false"/>
 <ConsultaModal v-if="showConsultaModal":cita="cita" @cerrar="showConsultaModal=false" @creadoConsulta="(payload)=>{showConsultaModal=false;emit('creadoConsulta',props.cita,payload)}" @onFail="(message)=>emit('onFail',message)"/>
 <FichaModal v-if="showFichaModal":cita="cita" @cerrar="showFichaModal=false" @creado="createdficha()"/>
 <ChangeStateModal v-if="visibilityModal" :state="state":id="cita.id" @cerrar="visibilityModal=false" @aceptar="quitCard()"/>
-    <div class="card-wrapper" @click="console.log(cita)">
-        <div class="dots" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown)" ref="Nav"@click="isOpen=!isOpen">
+    <div class="card-wrapper" @click.stop="showModal()"> <!--esto es el dot-->
+        <div class="dots" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown)" ref="Nav"@click.stop="isOpen=!isOpen">
             <p class="dots-sub" >. . . </p>
             <div  class="state-subnav" v-if="isOpen">
                 <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)" class="option-subnav">
@@ -99,7 +112,7 @@ function createdficha(){
                 </div>
             </div>
         </div>
-            <div>
+        <div> <!--Esto es la cita-->
                 <p class="tittle">{{cita.mascota.nombre}}</p>
                 <div class="time-wrapper">
                     <p class="subtitle">Fecha: </p><span class="time-color">{{cita.fecha.slice(0,10).split('-').reverse().join('/')}}</span>
@@ -174,12 +187,16 @@ function createdficha(){
         font-size: 16px;
     }
     .card-wrapper{
+        cursor:pointer;
         position: relative;
         background-color: #edd9c8;
         box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.05);
         padding: 16px;
         border-radius: 10px;
         border: 1.5px solid #D7CCC8;
+    }
+    .card-wrapper:hover{
+        background-color:#e0c9b5;
     }
     .time-wrapper{
         display: flex;
@@ -196,4 +213,5 @@ function createdficha(){
         -webkit-line-clamp: 2; /* número de líneas */
         -webkit-box-orient: vertical;
     }
+   
 </style>

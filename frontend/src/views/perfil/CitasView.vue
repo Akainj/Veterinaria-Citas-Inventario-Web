@@ -15,6 +15,7 @@ import {CitaInterface} from '@/interfaces/CitaForm';
 import AppointMentModalAdd from '@/components/modals/AppointmentModalAdd.vue';
 import EditModalAppointment from '@/components/modals/EditModalAppointment.vue';
 import LoadingCitasCard from '@/components/LoadingCitasCard.vue';
+import { nextTick } from 'vue';
 const showModalEdit = ref<boolean>(false);
 const state = ref<string>('Agendadas');
 const estado = ref<string>('agendada');
@@ -52,8 +53,9 @@ watch(state,()=>{
     }
 })
 
-watch(payload,()=>{
+watch(payload, async ()=>{
     response.value.abort();
+     await nextTick();
     data.value = [];
     response.value =  useCita().ObtenerCita(payload)
 

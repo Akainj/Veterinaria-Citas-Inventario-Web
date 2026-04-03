@@ -68,15 +68,26 @@ const abrirModal = (trabajador?: Record<string, any>) => {
 };
 
 const handleSave = async (data: Record<string, any>) => {
+    let result;
     const id = trabajadorSeleccionado.value?.id;
     if (id) {
         await actualizarTrabajador(id, data);
     } else {
+<<<<<<< HEAD
         const payloadNuevoTrabajador = { ...data, horarios: [] };
         await crearTrabajador(payloadNuevoTrabajador);
+=======
+        loaderState.value = 'loading';
+        const payloadNuevoTrabajador = { ...data, horarios: [1] };
+        result = await crearTrabajador(payloadNuevoTrabajador);
+        loaderState.value = result ? 'success' : 'error';
+>>>>>>> 5a9869d36049e50840acf444794bc5a8ef1d52ce
     }
     showModal.value = false;
     trabajadorSeleccionado.value = null;
+    window.setTimeout(() => {
+        loaderState.value = null;
+    }, 800);
 };
 
 const abrirModalHorarios = (trabajador: any) => {
@@ -118,6 +129,7 @@ watch(trabajadores, () => {
     />
 
     <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
+<<<<<<< HEAD
         :class="loaderState ? '' : 'py-2 px-5'">
 
         <Transition name="fade-tabla" mode="out-in">
@@ -162,6 +174,31 @@ watch(trabajadores, () => {
 
                 </CatalogosContainer>
             </div>
+=======
+    :class="loaderState ? '': 'py-2 px-5'">
+      <Transition name="fade-tabla" mode="out-in">
+        <div v-if="loaderState != null" class="w-full h-full flex justify-center items-center">
+            <Loader :state="loaderState" />
+        </div>
+        <div v-else-if="loaderState === null && trabajadores.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-question-mark-icon lucide-file-question-mark"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M12 17h.01"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/></svg>
+            <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Trabajadores. Intenta agregar uno.</p>
+        </div>
+        <div v-else class="w-full h-full flex flex-col min-h-0">
+            <CatalogosContainer>
+                <template #headers v-if="loaderState === null">
+                    <div v-for="col in ColumnasTrabajador" :key="'header-' + col.key" class="flex-1 text-center w-full">
+                    {{ col.label }}
+                    </div>
+                </template>
+                
+                <template #content-cards>
+                    <UserCards v-for="(trabajador, index) in trabajadores" :key="trabajador.id" :item="trabajador" 
+                        :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
+                        :columnas="ColumnasTrabajador" :estado="trabajador.usuario?.estado" :is-fetching="isLoading(trabajador.id)"
+                        :view="'trabajadores'"/>
+                </template>
+>>>>>>> 5a9869d36049e50840acf444794bc5a8ef1d52ce
 
         </Transition>
     </div>

@@ -17,6 +17,7 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Auth\Access\AuthorizationException;
+use Pest\Support\Str;
 use Symfony\Contracts\EventDispatcher\Event;
 
 class CitaController extends Controller
@@ -78,7 +79,7 @@ class CitaController extends Controller
         $this->authorize('changeStatus',[$cita,$request]);
             $citaservice = new CitaService();
             $value = $citaservice->changeStatus($cita,$request);
-            Event(new AppointmentEvent(['antiguo' => $state, 'nuevo' => $request->estado],$value,$request->user(),'estado'));
+            Event(new AppointmentEvent(['antiguo' => $state, 'nuevo' => $request->estado,'uuid'=>Str::random(13)],$value,$request->user(),'estado'));
             return $this->Respuesta(new CitaResource($value),'cita actualizada',200,null);
         // Lógica para cambiar el estado de una cita a en proceso o a agendada
     }

@@ -31,13 +31,17 @@ export function useTrabajador() {
     };
 
     const crearTrabajador = async (dataFormulario: any) => {
+        let success = false;
         try {
             const { response } = await TrabajadorService.store(dataFormulario);
             showToastFromCode(response.value?.status ?? 500, 'trabajador');
-            if (response.value?.ok) await obtenerTrabajadores();
+            if (response.value?.ok) 
+                success = await obtenerTrabajadores();
         } catch (error) {
             console.error(error);
             showToast({ status: ToastStatus.ERROR, customMessage: 'Error al crear el trabajador' });
+        } finally {            
+            return success;
         }
     };
 
