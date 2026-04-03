@@ -3,15 +3,6 @@ import { token } from '@/stores/auth';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 window.Pusher  = Pusher;
-/*
-
-VITE_REVERB_APP_KEY="tsg8nsrjvsm4xlg9971c"
-VITE_REVERB_HOST="localhost"
-VITE_REVERB_PORT="8080"
-VITE_REVERB_SCHEME="http"
-VITE_BROADCAST_CONNECTION="reverb"
-VITE_AUTH_ENDPOINT="http://localhost:8000/broadcasting/auth"
-*/
 const channels = new Map<string,string>();
 const UserStore = useUserStore();
 export const createSocket = () => {
