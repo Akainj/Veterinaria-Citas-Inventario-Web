@@ -36,7 +36,9 @@ const visibilityHanddler = (event : MouseEvent)=>{
 
     }
 }
-
+onUnmounted(() => {
+    window.addEventListener('click', visibilityHanddler, true);
+}),
 
 onMounted(() => {
     const updatePosition = async ()=>{
@@ -57,7 +59,7 @@ onMounted(() => {
     }
     updatePosition()
     window.addEventListener('resize', updatePosition)
-    window.addEventListener('click',visibilityHanddler);
+    window.addEventListener('click', visibilityHanddler, true);
    if(!window.Echo){
     console.error('no connection available');
     return;
