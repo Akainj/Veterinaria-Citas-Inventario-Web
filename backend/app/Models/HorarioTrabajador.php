@@ -19,4 +19,7 @@ class HorarioTrabajador extends Pivot
     public function horario():BelongsTo{
         return $this->belongsTo(Horario::class);
     }
+    public function trabajador():BelongsTo{
+        return $this->belongsTo(Trabajador::class);
+    }
 }

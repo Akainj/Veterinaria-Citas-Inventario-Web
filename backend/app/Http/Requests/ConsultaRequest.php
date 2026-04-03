@@ -15,7 +15,7 @@ class ConsultaRequest extends FormRequest
     {
         return [
             'pre_diagnostico' => 'nullable|string|max:255',
-            'descripcion_consulta' => 'required|string',
+            'descripcion_consulta' => 'nullable|string',
             'indicaciones' => 'nullable|string',
             'cita_id' => 'required|exists:citas,id',
             'total_servicios' => 'nullable|numeric|min:0',
@@ -30,7 +30,7 @@ class ConsultaRequest extends FormRequest
             'servicios.*.total' => 'nullable|numeric|min:0',
             'servicios.*.productos' => 'nullable|array',
             'servicios.*.productos.*.producto_id' => 'nullable|exists:productos,id',
-            'servicios.*.productos.*.cantidad' => 'nullable|integer|min:1',
+            'servicios.*.productos.*.cantidad' => 'nullable|min:1',
             'servicios.*.productos.*.tipo_venta' => 'in:Total,Fraccionado',
             'servicios.*.productos.*.subtotal' => 'nullable|numeric|min:0',
         ];

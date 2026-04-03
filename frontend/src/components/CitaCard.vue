@@ -9,7 +9,6 @@ import FichaModal from '@/components/modals/FichaModal.vue';
 
 const Nav = ref<HTMLElement | null>(null)
 const isOpen = ref(false);
-console.log(isOpen);
 onMounted(() =>document.addEventListener('click',enventHandlernav));
 onUnmounted(()=>document.addEventListener('click',enventHandlernav));
 
@@ -20,7 +19,11 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    (e:'editModal',citaselected:any):void
+    (e:'editModal',citaselected:any):void,
+    (e:'eliminado',cita:any):void,
+    (e:'creado',cita:any):void,
+    (e:'onFail',message?:string):void,
+    (e:'creadoConsulta',cita:any,payload:any):void
 }>();
 function enventHandlernav(event :MouseEvent){
     if(Nav.value && !Nav.value.contains(event.target as Node)){
@@ -32,12 +35,11 @@ const canBeShown = ref<boolean>(false)
 const MyDay  = props.cita?.fecha.slice(0,10);
 const myNewDate = new Date(MyDay)
  
-// const suma = myNewDate?.getFullYear() - Day.getFullYear() + myNewDate?.getMonth() - Day.getMonth() +myNewDate?.getDate() - Day.getDate()
     const utc1 = new Date(Day.getFullYear(), Day.getMonth(), Day.getDate());
     const utc2 = new Date(myNewDate.getFullYear(), myNewDate.getMonth(), myNewDate.getDate());
     const diference = utc2.getTime()-utc1.getTime();
     const diffInDays = diference /(1000 * 60 * 60 * 24);
-    if((diffInDays>=1 && pinia.getUser.rol=="cliente") || (pinia.getUser.rol!='cliente')){
+    if((diffInDays>=1 && pinia.getUser.rol=="cliente" && props.cita.estado=="agendada") || (pinia.getUser.rol!='cliente')){
          canBeShown.value=true;
     }
 
@@ -51,7 +53,6 @@ function changeStatus(estado:string){
 const showConsultaModal = ref<boolean>(false);
 const showFichaModal = ref<boolean>(false);
 function modalestado(estado:string){
-    console.log('owow');
     switch (estado) {
         case 'en_proceso':
             showConsultaModal.value = true;
@@ -67,24 +68,33 @@ function modalestado(estado:string){
             break;
     }
 }
+function quitCard(){
+    visibilityModal.value = false;
+    emit('eliminado',props.cita)
+}
+
+function createdficha(){
+    showFichaModal.value = false;
+    emit('creado',props.cita);
+}
 </script>
 
 <template>
 
-<ConsultaModal v-if="showConsultaModal":cita="cita" @cerrar="showConsultaModal=false"/>
-<FichaModal v-if="showFichaModal":cita="cita" @cerrar="showFichaModal=false"/>
-<ChangeStateModal v-if="visibilityModal" :state="state":id="cita.id" @cerrar="visibilityModal=false"/>
-    <div class="card-wrapper">
+<ConsultaModal v-if="showConsultaModal":cita="cita" @cerrar="showConsultaModal=false" @creadoConsulta="(payload)=>{showConsultaModal=false;emit('creadoConsulta',props.cita,payload)}" @onFail="(message)=>emit('onFail',message)"/>
+<FichaModal v-if="showFichaModal":cita="cita" @cerrar="showFichaModal=false" @creado="createdficha()"/>
+<ChangeStateModal v-if="visibilityModal" :state="state":id="cita.id" @cerrar="visibilityModal=false" @aceptar="quitCard()"/>
+    <div class="card-wrapper" @click="console.log(cita)">
         <div class="dots" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown)" ref="Nav"@click="isOpen=!isOpen">
             <p class="dots-sub" >. . . </p>
             <div  class="state-subnav" v-if="isOpen">
-                <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)">
+                <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)" class="option-subnav">
                     Editar
                 </div>
-                <div v-if="cita.estado!='agendada'" @click="changeStatus('agendada')">
+                <div v-if="cita.estado!='agendada' " @click="changeStatus('agendada')" class="option-subnav">
                     cambiar estado
                 </div>
-                <div v-if="cita.estado!='en_proceso'" @click="changeStatus('cancelada')">
+                <div v-if="cita.estado!='en_proceso'" @click="changeStatus('cancelada')" class="option-subnav">
                     Cancelar
                 </div>
             </div>
@@ -101,7 +111,7 @@ function modalestado(estado:string){
                     <ButtonAccept v-if="cita.estado==='en_proceso' &&  pinia.getUser.rol!='cliente' && !cita.consulta" :message="'Iniciar consulta'" :state="'en_proceso'" :id="cita.id" @modal='(state:any)=>modalestado(state)'/>
                     <ButtonAccept v-else-if="cita.estado==='agendada' &&  pinia.getUser.rol!='cliente'" :message="'Aceptar'" :state="'agendada'" :id="cita.id" @modal='(state:any)=>modalestado(state)'/>
                     <ButtonAccept v-else-if="cita.estado==='realizada'" :message="'ver consulta'" :state="'Completada'" :id="cita.id"/>
-                    <ButtonAccept v-else-if="cita.estado==='en_proceso' && cita.consulta" :message="'Generar ficha medica'" :state="'Consulta'" :id="cita.id" @modal='(state:any)=>modalestado(state)'/>
+                    <ButtonAccept v-else-if="cita.estado==='en_proceso' && cita.consulta &&  pinia.getUser.rol!='cliente'"  :message="'Generar ficha medica'" :state="'Consulta'" :id="cita.id" @modal='(state:any)=>modalestado(state)'/>
                     <p v-else-if="cita.estado==='cancelada'" class="cancel-text">Cancelada</p>
                 </div>
         </div>
@@ -111,12 +121,26 @@ function modalestado(estado:string){
 
 <style scoped>
     .state-subnav{
-        background-color:#E0D0C6;
         padding:10px;
+        border: 1px solid #D7CCC8;
+        border-radius: 10px;
+        background-color:#e2d2c4;
         display:flex;
         flex-direction:column;
-        gap:3px;
+        
 
+    }
+    .option-subnav{
+        
+        box-sizing: border-box;
+        font-size: 14px;
+        color: #2F1D01;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+    }
+    .option-subnav:hover{
+        color: #BE570D;
     }
     .dots{
         display:flex;

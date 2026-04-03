@@ -30,6 +30,7 @@ Route::patch('/setpassword',[AuthController::class,'SetContraseña']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
+    Route::get('/index2',[ProductoController::class,'index2']);
     Route::get('/index',[ProductoController::class,'index']);
     Route::post('/store',[ProductoController::class,'store']);
     Route::patch('/update/{id}',[ProductoController::class,'update']);
@@ -40,6 +41,7 @@ Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
 //  tes
 Route::middleware('auth:sanctum')->prefix('user')->group(function(){
     Route::get('/index', [UserController::class, 'indexClientes']);
+    Route::get('/full', [UserController::class, 'fullClientes']);
 });
 
 //Rutas para pruebas
@@ -110,6 +112,7 @@ Route::prefix('consulta')->middleware('auth:sanctum')->group(function () {
 
 //Servicio
 Route::middleware('auth:sanctum')->prefix('servicio')->group(function () {
+    Route::get('/index2', [ServiciosController::class, 'index2']);
     Route::get('/index', [ServiciosController::class, 'index']);
     Route::post('/store', [ServiciosController::class, 'store']);
     Route::patch('/update/{id}', [ServiciosController::class, 'update']);
@@ -120,6 +123,7 @@ Route::middleware('auth:sanctum')->prefix('servicio')->group(function () {
 
 
 Route::prefix('trabajador')->group(function () {
+    Route::get('/horarios', [TrabajadorController::class, 'getHorarios']); 
     Route::get('/trabajadores', [TrabajadorController::class, 'index']);
     Route::get('/trabajadores/{id}', [TrabajadorController::class, 'show']);
     Route::put('/trabajadores/{id}', [TrabajadorController::class, 'update']);

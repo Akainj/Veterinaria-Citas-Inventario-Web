@@ -5,6 +5,7 @@ import rules, { validate } from '@/validations/rules';
 
 
 
+
 export function registerValidator(formData:Record<string,string>){
     const errors: Record<string,string>={};
     
@@ -14,7 +15,6 @@ export function registerValidator(formData:Record<string,string>){
         errors[key]=result.error;
        }
     });
-    //console.log(errors);
     return {
         isValid: Object.keys(errors).length === 0,
         errors:errors
@@ -23,19 +23,81 @@ export function registerValidator(formData:Record<string,string>){
 }
 
 export function ConsultaValidator(input: Record<string,string>){
-    console.log(input);
+
     const errors:Record<string,string> = { };
     Object.entries(input).forEach(([key,value])=>{
         const result = validate(value,getConsultaRules(key));
         if(!result.isValid){
             errors[key]=result.error
         }
-        console.log(value);
     });
     return {
         isValid: Object.keys(errors).length===0,
         errors:errors
     }
+}
+
+export function PreconsutaValidator(input: Record<string,string>){
+    const errors:Record<string,string> = { };
+    Object.entries(input).forEach(([key,value])=>{
+        const result = validate(value,getPreconsultaRules(key));
+        
+        if(!result.isValid){
+            errors[key]=result.error
+        }
+    });
+    return {
+        isValid: Object.keys(errors).length===0,
+        errors:errors
+    }
+}
+
+function getPreconsultaRules(input:string){
+    switch(input){
+        case 'descripcion':
+            return [rules.rules.required]
+        case 'indicaciones':
+            return [rules.rules.required]    
+        case 'prediagnostico':
+            return [rules.rules.required]
+    }
+    return [];
+}
+
+export function AppointMentValidator(input: Record<string,string>){
+    const errors: Record<string,string> = {};
+    Object.entries(input).forEach(([key,value])=>{
+        const result = validate(value,getAppointMentRules(key));
+        
+        if(!result.isValid){
+            errors[key]=result.error;
+        }
+    });
+
+    return{
+        isValid:Object.keys(errors).length===0,
+        errors:errors
+    }
+}
+
+function getAppointMentRules(input:string){
+    switch(input){
+        case 'cliente':
+            return[rules.rules.required]
+        case 'descripcion':
+            return[rules.rules.required]
+        case 'fecha':
+            return[rules.rules.required]
+        case 'horario':
+            return[rules.rules.required,rules.rules.number]
+        case 'mascota':
+            return[rules.rules.required,rules.rules.number]
+        case 'tipo':
+            return[rules.rules.required]
+        case 'trabajador':
+            return[rules.rules.required,rules.rules.number]
+    }
+    return [];
 }
 
 function getConsultaRules(input: string){
@@ -64,8 +126,6 @@ function getConsultaRules(input: string){
     }
     return []
 }
-
-
 
 function getRules(field: string,extraValues?:Record<string,any>){
     switch(field){

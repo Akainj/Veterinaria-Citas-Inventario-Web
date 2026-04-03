@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\AppointmentEvent;
 use App\Models\Consulta;
 use App\Http\Resources\ConsultaResource;
 use App\Http\Requests\ConsultaRequest;
@@ -12,6 +13,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\DB;
 use App\Models\Cita;
 use App\Models\Productos;
+use Symfony\Contracts\EventDispatcher\Event;
 
 class ConsultaController extends Controller
 {
@@ -42,7 +44,7 @@ class ConsultaController extends Controller
 
             $consulta = Consulta::create([
                 'pre_diagnostico' => $datos['pre_diagnostico'] ?? null,
-                'descripcion_consulta' => $datos['descripcion_consulta'],
+                'descripcion_consulta' => $datos['descripcion_consulta'] ?? null,
                 'indicaciones' => $datos['indicaciones'] ?? null,
                 'cita_id' => $datos['cita_id'],
                 'total_servicios' => $datos['total_servicios'] ?? 0,
@@ -80,7 +82,7 @@ class ConsultaController extends Controller
                 'consultaServicios.productos',
                 'consultaServicios.servicio'
             );
-
+            Event(new AppointmentEvent(['antiguo' => $consulta->cita->estado,'nuevo'=>'consulta'], $consulta->cita, $request->user(), 'estado'));
             return $this->Respuesta(
                 new ConsultaResource($consulta),
                 'Consulta creada correctamente',
@@ -250,6 +252,7 @@ class ConsultaController extends Controller
                 'consultaServicios.productos',
                 'consultaServicios.servicio'
             );
+            Event(new AppointmentEvent(['antiguo' => 'consulta','nuevo'=>'realizada'], $consulta->cita, $request->user(), 'estado'));
             return $this->Respuesta(
                 new ConsultaResource($consulta),
                 'Consulta actualizada correctamente',

@@ -30,35 +30,38 @@ class MascotaRequest extends FormRequest
             'descripcion' => 'required|string',
             'fecha_nacimiento' => 'required|date',
             'raza_id' => 'required|exists:razas,id',
+            'cliente_id' => 'sometimes|exists:clientes,id',
+            'visibilidad' => 'nullable|in:visible,invisible'
         ];
     }
 
-    public function messages(): array {
+    public function messages(): array
+    {
         return [
             'nombre.required' => 'El nombre es requerido',
             'nombre.string' => 'El nombre debe ser una cadena de texto',
         ];
     }
 
-    protected function failedValidation(Validator $validator) {
+    protected function failedValidation(Validator $validator)
+    {
         $errors = $validator->errors();
 
-        if($errors->has('nombre') && str_contains($errors->first('nombre'), 'registrado')) {
+        if ($errors->has('nombre') && str_contains($errors->first('nombre'), 'registrado')) {
             throw new HttpResponseException(
                 response()->json([
                     'data' => null,
                     'message' => $errors->first(),
                     'error' => null
-                ], 409) 
-            );
-
-            throw new HttpResponseException(
-                response()->json([
-                    'data' => null,
-                    'message' => $errors->first(),
-                    'error' => null
-                ], 422)
+                ], 409)
             );
         }
+        throw new HttpResponseException(
+            response()->json([
+                'data' => null,
+                'message' => $errors->first(),
+                'error' => null
+            ], 422)
+        );
     }
 }

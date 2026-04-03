@@ -11,16 +11,33 @@ use App\Models\User;
 use App\Traits\ApiResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Horario;
 
 class TrabajadorController extends Controller
 {
     use ApiResponse;
 
+    public function getHorarios()
+   {
+        $horarios = Horario::all();
+        return $this->Respuesta($horarios, 'Horarios obtenidos correctamente', 200, null);
+    }
+
     public function index()
     {
-        $trabajadores = Trabajador::with(['user', 'horarios'])->get();
-        return $this->Respuesta(
-            TrabajadorResource::collection($trabajadores),'Lista de trabajadores',200,null);
+        $trabajadores = Trabajador::with(['user', 'horarios'])->paginate(15);
+        return $this->Respuesta([
+            'data' => TrabajadorResource::collection($trabajadores),
+            'paginacion' => [
+                    'current_page' => $trabajadores->currentPage(),
+                    'last_page' => $trabajadores->lastPage(),
+                    'per_page' => $trabajadores->perPage(),
+                    'total' => $trabajadores->total(),
+                ],
+            ],
+            'Trabajadores obtenidos correctamente',
+            200, 
+        );
     }
 
     public function show($id)
@@ -34,7 +51,7 @@ class TrabajadorController extends Controller
         return $this->Respuesta(new TrabajadorResource($trabajador),'Trabajador encontrado', 200, null);
     }
 
-/*    public function store(CreateTrabajadorRequest $request)
+    public function store(CreateTrabajadorRequest $request)
     {
         $data = DB::transaction(function () use ($request) {
             $user = User::create([
@@ -63,7 +80,7 @@ class TrabajadorController extends Controller
             201,
             null
         );
-    } */
+    } 
 
     public function update(UpdateTrabajadorRequest $request, $id)
     {

@@ -4,4 +4,4 @@ export const HorarioService = {
     getHorarios() {
         return api('/v1/horarios').get().json();
     }
-}
+};

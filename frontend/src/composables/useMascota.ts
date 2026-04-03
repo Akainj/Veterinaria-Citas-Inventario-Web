@@ -2,6 +2,7 @@ import { mascotaService } from "@/services/MascotaService";
 import { useToast } from './useToast';
 import { useRaza } from './useRaza';
 import { ref, watch } from "vue";
+import { useCliente } from "./useCliente";
 
 export function useMascota() {
     const mascotas = ref<any[]>([]);
@@ -18,6 +19,7 @@ export function useMascota() {
 
     const { showToast, ToastStatus, showToastFromCode } = useToast();
     const { razaList, animalList, getFullListRazas, getFullList } = useRaza();
+    const { clientesList, getFullClientes } = useCliente();
 
     const filtrarRazas = (animalId: any) => {
         if (!animalId) return [];
@@ -44,12 +46,14 @@ export function useMascota() {
             if (mascotas.value.length === 0 && paginacion.value.current_page > 1) {
                 await obtenerMascotas(paginacion.value.current_page - 1);
             }
+            return true;
 
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error cargando las mascotas'
             });
+            return false;
         } finally {
             loading.value = false;
         }
@@ -132,6 +136,7 @@ export function useMascota() {
         loading,
         paginacion,
         filtros,
+        clientesList,
         filtrarRazas,
         razaList,
         animalList,
@@ -141,6 +146,7 @@ export function useMascota() {
         eliminarMascota,
         cambiarEstadoMascota,
         getFullList,
-        getFullListRazas
+        getFullListRazas,
+        getFullClientes
     };
 }

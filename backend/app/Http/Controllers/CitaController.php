@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\AppointmentEvent;
 use App\Http\Requests\CitaRequest;
 use App\Http\Resources\CitaResource;
 use Illuminate\Http\Request;
@@ -16,6 +17,8 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Auth\Access\AuthorizationException;
+use Symfony\Contracts\EventDispatcher\Event;
+
 class CitaController extends Controller
 {
     use ApiResponse, AuthorizesRequests;
@@ -33,21 +36,34 @@ class CitaController extends Controller
         }
         $this->authorize('createCita',[$mascota,$request]);
         $mascotaService = new MascotaService();
-        return $this->Respuesta(new CitaResource($mascotaService->createCita($mascota,$request)), 'Cita creada exitosamente', 201,null);
+        $value = $mascotaService->createCita($mascota,$request);
+        $user = $request->user();
+        if($user->hasRol('cliente')){
+            $user->load('cliente.mascotas','rol');
+        }else{
+            $user->load('rol');
+        }
+        event(new AppointmentEvent(['mensaje'=>'se ha agendado una cita'],$value,$user,'creation'));
+        return $this->Respuesta(new CitaResource($value), 'Cita creada exitosamente', 201,null);
     }
 
     public function update(CitaRequest $request, $id){
         $cita = Cita::With('mascota')->findOrFail($id);
         $this->authorize('update',[$cita,$request]);
         $citaservice = new CitaService();
-        return $this->Respuesta(new CitaResource($citaservice->updateCita($cita,$request)),'cita actualizada',200,null);
+        $event = $citaservice->updateCita($cita,$request);
+        Event(new AppointmentEvent(['modificacion'=>$cita],$event,$request->user(),'modificacion'));
+        return $this->Respuesta(new CitaResource($event),'cita actualizada',200,null);
     }
 
     public function cancel(Request $request,$id){
         $cita = Cita::findOrFail($id);
         $this->authorize('cancel',$cita);
         $citaservice = new CitaService();
-        return $this->Respuesta(new CitaResource($citaservice->CancelCita($cita,$request)),'cita cancelada',200,null);
+        $estado = $cita->estado;
+        $event = $citaservice->CancelCita($cita,$request);
+        Event(new AppointmentEvent(['antiguo' => $estado,'nuevo' => $event->estado],$event,$request->user(),'estado'));
+        return $this->Respuesta(new CitaResource($event),'cita cancelada',200,null);
     }
 
     public function changeStatus(Request $request, $id){
@@ -58,9 +74,12 @@ class CitaController extends Controller
             'estado.in' => 'El campo estado debe ser uno de los siguientes valores: agendada, en_proceso, realizada, cancelada.',
         ]);
         $cita = Cita::With('mascota')->findOrFail($id);
+        $state = $cita->estado;
         $this->authorize('changeStatus',[$cita,$request]);
             $citaservice = new CitaService();
-            return $this->Respuesta(new CitaResource($citaservice->changeStatus($cita,$request)),'cita actualizada',200,null);
+            $value = $citaservice->changeStatus($cita,$request);
+            Event(new AppointmentEvent(['antiguo' => $state, 'nuevo' => $request->estado],$value,$request->user(),'estado'));
+            return $this->Respuesta(new CitaResource($value),'cita actualizada',200,null);
         // Lógica para cambiar el estado de una cita a en proceso o a agendada
     }
 
