@@ -114,7 +114,7 @@ watch(servicios, () => {
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Servicios" texto="Servicio" @abrirModal="abrirModal" />
+    <CatalogosOptionbar titulo="Servicios" texto="Servicio" :advice="false" @abrirModal="abrirModal" />
     <GenericModal
         :header="servicioSeleccionado?.id ? 'Editar servicio' : 'Agregar servicio'"
         :campos="CamposServicios"
@@ -132,7 +132,7 @@ watch(servicios, () => {
             <Loader :state="loaderState" />
         </div>
         <div v-else-if="loaderState === null && servicios.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
-            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-question-mark-icon lucide-file-question-mark"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M12 17h.01"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shower-head-icon lucide-shower-head"><path d="m4 4 2.5 2.5"/><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7"/><path d="M15 5 5 15"/><path d="M14 17v.01"/><path d="M10 16v.01"/><path d="M13 13v.01"/><path d="M16 10v.01"/><path d="M11 20v.01"/><path d="M17 14v.01"/><path d="M20 11v.01"/></svg>
             <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Servicios. Intenta agregar uno.</p>
         </div>
         <div v-else class="w-full h-full flex flex-col min-h-0">

@@ -75,12 +75,11 @@ const guardar = () => {
                    shadow-[0_20px_60px_rgba(0,0,0,0.3)] flex flex-col">
 
             <!-- Título -->
-            <h2 class="text-2xl font-extrabold text-[#523013] mb-1">
-                Asignar Horarios
-            </h2>
-            <p class="text-[#523013a4] font-bold text-sm mb-5">
-                {{ nombreTrabajador }}
-            </p>
+             <div class="flex justify-center items-center w-full mb-6">
+                <h2 class="text-2xl font-extrabold text-[#523013]">
+                    Asignar Horarios - <span class="text-[#523013b2]">{{ nombreTrabajador }}</span>
+                </h2>
+            </div>
 
             <!-- Las dos columnas -->
             <div class="flex gap-4 flex-1 min-h-0">
@@ -92,7 +91,7 @@ const guardar = () => {
                     </h3>
 
                     <!-- Zona scrolleable -->
-                    <div class="bg-[#d4c0ae] rounded-[12px] p-3 flex-1 overflow-y-auto">
+                    <div class="bg-[#fcf7f2] rounded-[20px] p-3 flex-1 overflow-y-auto">
                         <draggable
                             v-model="noAsignados"
                             group="horarios"
@@ -101,12 +100,12 @@ const guardar = () => {
                             ghost-class="opacity-40">
 
                             <template #item="{ element }">
-                                <div class="bg-[#fcf7f2] text-[#523013] font-extrabold
+                                <div class="bg-[#e2d2c4] text-[#523013] font-extrabold
                                             py-3 px-2 rounded-md cursor-grab text-center text-sm
                                             shadow-sm select-none
                                             hover:shadow-md transition-shadow duration-200
                                             active:cursor-grabbing">
-                                    {{ element.inicio_hora }} — {{ element.final_hora }}
+                                    {{ element.inicio_hora }} - {{ element.final_hora }}
                                 </div>
                             </template>
 
@@ -121,8 +120,8 @@ const guardar = () => {
                 </div>
 
                 <!-- Flecha del centro -->
-                <div class="flex items-center justify-center text-[#523013a4] text-2xl font-bold flex-shrink-0">
-                    ⇄
+                <div class="flex items-center justify-center text-[#523013a4] text-lg font-bold flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left-right-icon lucide-arrow-left-right"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
                 </div>
 
                 <!-- ── Columna derecha: ASIGNADOS ── -->
@@ -131,7 +130,7 @@ const guardar = () => {
                         Asignados
                     </h3>
 
-                    <div class="bg-[#c9aed4] rounded-[12px] p-3 flex-1 overflow-y-auto">
+                    <div class="bg-[#fcf7f2] rounded-[20px] p-3 flex-1 overflow-y-auto">
                         <draggable
                             v-model="asignados"
                             group="horarios"
@@ -145,14 +144,14 @@ const guardar = () => {
                                             shadow-sm select-none
                                             hover:shadow-md transition-shadow duration-200
                                             active:cursor-grabbing">
-                                    {{ element.inicio_hora }} — {{ element.final_hora }}
+                                    {{ element.inicio_hora }} - {{ element.final_hora }}
                                 </div>
                             </template>
 
                             <template #footer>
                                 <div v-if="asignados.length === 0"
                                     class="col-span-2 text-[#812c8f] text-center font-bold text-sm py-6
-                                           border-2 border-dashed border-[#812c8f50] rounded-md">
+                                           border-2 border-dashed border-[#812c8f50] rounded-md h-full">
                                     Arrastra aquí para asignar
                                 </div>
                             </template>
@@ -166,7 +165,7 @@ const guardar = () => {
                 <button
                     class="flex-1 py-3 font-extrabold rounded-md cursor-pointer
                            bg-[#fcf7f2] text-[#b51f1f]
-                           hover:bg-[#b51f1f] hover:text-white
+                           hover:bg-[#b51f1f] hover:text-[#fcf7f2]
                            transition-all duration-200 hover:scale-105 hover:shadow-xl"
                     @click="cerrar">
                     Cerrar
@@ -174,7 +173,7 @@ const guardar = () => {
                 <button
                     class="flex-1 py-3 font-extrabold rounded-md cursor-pointer
                            bg-[#fcf7f2] text-[#812c8f]
-                           hover:bg-[#812c8f] hover:text-white
+                           hover:bg-[#812c8f] hover:text-[#fcf7f2]
                            transition-all duration-200 hover:scale-105 hover:shadow-xl"
                     @click="guardar">
                     Aceptar
