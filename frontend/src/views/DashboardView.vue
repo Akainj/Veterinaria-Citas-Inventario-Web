@@ -4,10 +4,8 @@ import Sidebar from '@/components/Sidebar.vue';
 import ButtonVoid from '@/components/ButtonVoid.vue';
 import {fetchWithVerifying} from '@/services/api2';
 import router from '@/router';
-//import {token} from '@/stores/auth';
 import {useUserStore} from '@/stores/user';
-//import {token} from '@/stores/auth';
-import {onMounted,onUnmounted,ref,watch} from 'vue';
+import {onMounted,onUnmounted,ref,watch, nextTick} from 'vue';
 import {computePosition, shift, flip} from '@floating-ui/dom';
 import {createSocket,adminConnection,userConnection,leaveConnection} from '@/services/broadcastingService.ts';
 import { useRoute } from 'vue-router'
@@ -41,8 +39,10 @@ const visibilityHanddler = (event : MouseEvent)=>{
 
 
 onMounted(() => {
-    const updatePosition = ()=>{
+    const updatePosition = async ()=>{
+        await nextTick();
         if (!button.value || !notwrapper.value) return;
+
         computePosition(button.value,notwrapper.value,{
              placement: 'bottom-start',
             middleware: [
@@ -173,7 +173,7 @@ function asRead(notification:any){
             <header class="topbar flex w-full h-12 items-center justify-center bg-[#dc7474] px-5 py-2 
             border-b-2 border-[#a07a58]">
                 <span class="mr-auto font-extrabold text-[#fcf7f2] text-lg">
-                    ¡Bienvenido!
+                    ¡Bienvenido, {{UserStore.getUser?.name || "Usuario"}}!
                 </span>
                 <div ref="button"  @click="notifyme=true" style="position:relative; margin-right:10px;">
                     <p class="notification-number" v-if="notifications.length > 0" >{{notifications.length}}</p>

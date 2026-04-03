@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
             
             
             HorarioSeeder::class,
-            HorariosSeeder::class,
+            //HorariosSeeder::class,
             
             ProductosSeeder::class,
             ServiciosSeeder::class,
