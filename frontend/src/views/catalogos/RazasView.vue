@@ -43,7 +43,7 @@ onMounted(async () => {
 
     window.setTimeout(() => {
         loaderState.value = null;
-    }, 1100);
+    }, 800);
 });
 
 const cambiarPagina = async (page: number) => {
@@ -53,7 +53,7 @@ const cambiarPagina = async (page: number) => {
 
   window.setTimeout(() => {
       loaderState.value = null;
-  }, 1100);
+  }, 800);
 }
 
 const abrirModal = (raza?: Record<string, any>) => {
@@ -64,16 +64,22 @@ const abrirModal = (raza?: Record<string, any>) => {
 const handleSave = async (data: Record<string, any>) => {
     const id = razaSeleccionada.value?.id;
     if (id) setLoading(id, true);
+    let result;
     try {
         if (id) {
             await editarRaza(id, data, paginacion.value.current_page);
         } else {
-            await guardarRaza(data, paginacion.value.current_page);
+            loaderState.value = 'loading';
+            result = await guardarRaza(data, paginacion.value.current_page);
+            result ? loaderState.value = 'success' : loaderState.value = 'error';
         }
     } finally {
         if (id) clearLoading(id);
         showModal.value = false;
         razaSeleccionada.value = null;
+        window.setTimeout(() => {
+            loaderState.value = null;
+        }, 800);
     }
 };
 
@@ -87,11 +93,17 @@ const handleToggle = async (id: number) => {
 };
 
 const handleEliminar = async (id: number) => {
+    let result;
+    loaderState.value = 'loading';
     setLoading(id, true);
     try {
-        await eliminarRaza(id, paginacion.value.current_page);
+        result = await eliminarRaza(id, paginacion.value.current_page);
     } finally {
         clearLoading(id);
+        result ? loaderState.value = 'success' : loaderState.value = 'error';
+        window.setTimeout(() => {
+            loaderState.value = null;
+        }, 800);
     }
 }
 
@@ -129,7 +141,10 @@ watch(razas, () => {
         <div v-if="loaderState != null" class="w-full h-full flex justify-center items-center">
             <Loader :state="loaderState" />
         </div>
-
+        <div v-else-if="loaderState === null && razas.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-question-mark-icon lucide-file-question-mark"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M12 17h.01"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/></svg>
+            <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Razas. Intenta agregar una.</p>
+        </div>
         <div v-else class="w-full h-full flex flex-col min-h-0">
             <CatalogosContainer>
                 <template #headers v-if="loaderState === null">

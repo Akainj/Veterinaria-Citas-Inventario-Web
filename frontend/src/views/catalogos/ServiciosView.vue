@@ -70,29 +70,41 @@ const handleToggle = async (id: number) => {
 };
 
 const handleSave = async (data: Record<string, any>) => {
+    let result;
     const id = servicioSeleccionado.value?.id;
     if (id) setLoading(id, true);
     try {
         if (id) {
             await editarServicio(id, data, paginacion.value.current_page);
         } else {
-            await storeServicio(data, paginacion.value.current_page);
+            loaderState.value = 'loading';
+            result = await storeServicio(data, paginacion.value.current_page);
+            result ? loaderState.value = 'success' : loaderState.value = 'error';
         }
     } finally {
         if (id) clearLoading(id);
         showModal.value = false;
         servicioSeleccionado.value = null;
+        window.setTimeout(() => {
+            loaderState.value = null;
+        }, 800);  
     }
 };
 
 const handleEliminar = async (id: number) => {
+    let result;
+    loaderState.value = 'loading';
     setLoading(id, true);
     try {
-        await eliminarServicio(id, paginacion.value.current_page);
+        result = await eliminarServicio(id, paginacion.value.current_page);
     } finally {
         clearLoading(id);
-    }
-};
+        result ? loaderState.value = 'success' : loaderState.value = 'error';
+        window.setTimeout(() => {
+            loaderState.value = null;   
+        }, 800);
+    };
+}
 
 const calculatedPage = ref(1);
 
@@ -116,10 +128,13 @@ watch(servicios, () => {
     <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
     :class="loaderState ? '': 'py-2 px-5'">
         <Transition name="fade-tabla" mode="out-in">
-        <div v-if="loaderState != null" class="w-full h-full flex justify-center items-center">
+        <div v-if="loaderState !== null" class="w-full h-full flex justify-center items-center">
             <Loader :state="loaderState" />
         </div>
-
+        <div v-else-if="loaderState === null && servicios.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-question-mark-icon lucide-file-question-mark"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M12 17h.01"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/></svg>
+            <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Servicios. Intenta agregar uno.</p>
+        </div>
         <div v-else class="w-full h-full flex flex-col min-h-0">
             <CatalogosContainer>
                 <template #headers v-if="loaderState === null">
