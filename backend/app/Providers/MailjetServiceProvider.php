@@ -13,7 +13,7 @@ class MailjetServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(MailjetClass::class,function($app){
-            return new MailjetClass(config('services.mailjet.api_key'),config('services.mailjet.api_secret'),config('services.mailjet.baseEmail'),config('services.mailjet.baseName'));
+            return new MailjetClass(config('services.brevo.api_key'),config('services.brevo.baseEmail'),config('services.brevo.baseName'));
         });
     }
 
