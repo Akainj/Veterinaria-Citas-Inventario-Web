@@ -106,7 +106,7 @@ watch(trabajadores, () => {
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Trabajadores" texto="Trabajador" @abrirModal="abrirModal" />
+    <CatalogosOptionbar titulo="Trabajadores" texto="Trabajador" :advice="true" @abrirModal="abrirModal" />
 
     <GenericModal 
         :header="trabajadorSeleccionado?.id ? 'Editar trabajador' : 'Agregar trabajador'" 
@@ -122,7 +122,9 @@ watch(trabajadores, () => {
             <Loader :state="loaderState" />
         </div>
         <div v-else-if="loaderState === null && trabajadores.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
-            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-question-mark-icon lucide-file-question-mark"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M12 17h.01"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="size-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0M12 12.75h.008v.008H12v-.008Z" />
+                    </svg>
             <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Trabajadores. Intenta agregar uno.</p>
         </div>
         <div v-else class="w-full h-full flex flex-col min-h-0">
@@ -137,6 +139,7 @@ watch(trabajadores, () => {
                     <UserCards v-for="(trabajador, index) in trabajadores" :key="trabajador.id" :item="trabajador" 
                         :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
                         :columnas="ColumnasTrabajador" :estado="trabajador.usuario?.estado" :is-fetching="isLoading(trabajador.id)"
+                        :clickable="true"
                         :view="'trabajadores'"/>
                 </template>
 
