@@ -58,13 +58,16 @@ export function useTrabajador() {
 
     // ── NUEVO: sincronizar horarios de un trabajador ──────────────────────────
     const sincronizarHorarios = async (id: number, horariosIds: number[]) => {
+        let success = false;
         try {
             const { response } = await TrabajadorService.syncHorarios(id, horariosIds);
             showToastFromCode(response.value?.status ?? 500, 'horarios');
-            if (response.value?.ok) await obtenerTrabajadores(); // refresca la lista
+            if (response.value?.ok) success = await obtenerTrabajadores(); // refresca la lista
         } catch (error) {
             console.error(error);
             showToast({ status: ToastStatus.ERROR, customMessage: 'Error al sincronizar horarios' });
+        } finally {
+            return success;
         }
     };
 

@@ -66,7 +66,8 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
                 <div v-for="c in columnas" :key="c.key"
                     class="flex-1 flex justify-center font-extrabold text-base text-center min-w-0 px-2">
                     <template v-if="c.key === 'opciones'">
-                        <UsersCardButton :id="item.id" :estado="estado" :view="view" @showMascotas="$emit('showMascotas', item.id)"
+                        <UsersCardButton :id="item.id" :estado="estado" :view="view" 
+                            @showMascotas="$emit('showMascotas', item.id)"
                             @asignarHorario="$emit('asignarHorario', item.id)" />
                     </template>
                     <template v-else>

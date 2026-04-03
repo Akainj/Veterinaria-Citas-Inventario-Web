@@ -100,8 +100,12 @@ const abrirModalHorarios = (trabajador: any) => {
 
 const handleSyncHorarios = async (idsAsignados: number[]) => {
     if (!trabajadorParaHorarios.value) return;
-    await sincronizarHorarios(trabajadorParaHorarios.value.id, idsAsignados);
+    let result;
+    loaderState.value = 'loading';
+    result = await sincronizarHorarios(trabajadorParaHorarios.value.id, idsAsignados); 
     trabajadorParaHorarios.value = null;
+    loaderState.value = result ? 'success' : 'error';
+    window.setTimeout(() => loaderState.value = null, 800);
 };
 
 const calculatedPage = ref(1);
@@ -155,7 +159,9 @@ watch(trabajadores, () => {
                         :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
                         :columnas="ColumnasTrabajador" :estado="trabajador.usuario?.estado" :is-fetching="isLoading(trabajador.id)"
                         :clickable="true"
-                        :view="'trabajadores'"/>
+                        :view="'trabajadores'"
+                        @asignar-horario="abrirModalHorarios(trabajador)"
+                        />
                 </template>
 
                 <template #pagination>

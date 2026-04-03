@@ -134,7 +134,7 @@ const resetModal = () => {
             <div
                 class="modal-contenido rounded-[20px] p-5 bg-[#e2d2c4] shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex flex-col max-h-[90vh]">
                 <!-- Header -->
-                <h2 class="text-3xl font-extrabold text-[#523013] mb-4">{{ header }}</h2>
+                <h2 class="text-2xl font-extrabold text-[#523013] mb-4">{{ header }}</h2>
 
                 <!-- Contenedor scrolleable de campos por si se extiende mucho-->
                 <div class="flex-1 overflow-y-auto pr-2 -mr-2">
