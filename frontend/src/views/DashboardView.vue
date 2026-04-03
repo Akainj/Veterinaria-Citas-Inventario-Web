@@ -31,6 +31,13 @@ watch(notifications,()=>{
     console.log(notifications);
 })
 
+const visibilityHanddler = (event : MouseEvent)=>{
+    if (notwrapper.value && ((!button.value.contains(event.target as Node) ) && !notwrapper.value.contains(event.target as Node))) {
+    notifyme.value = false
+    }else{
+
+    }
+}
 
 
 onMounted(() => {
@@ -50,11 +57,13 @@ onMounted(() => {
     }
     updatePosition()
     window.addEventListener('resize', updatePosition)
+    window.addEventListener('click',visibilityHanddler);
    if(!window.Echo){
     console.error('no connection available');
     return;
    }
     if(UserStore.getUser?.rol=='administrador'){
+        console.log('trying to conenct to admin channel')
        adminConnection((e)=>{
         console.log(e);
         notifications.value.push(e);
@@ -73,10 +82,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-    if(!window.Echo){
-    console.error('no connection available');
-    return;
-   }    
+ 
     const connectionName = UserStore.getUser?.rol == 'administrador' ? `App.Appointment.Admin.${UserStore.getUser.id}` : `App.Appointment.User.${UserStore.getUser.id}`;
     leaveConnection(connectionName);
 });
@@ -94,32 +100,70 @@ async function cerrarSesion(){
     console.log(response.statusCode.value);
     //hola
 }
+function asRead(notification:any){
+    const index = notifications.value.findIndex((element)=>{
+       return  element.data.uuid == notification.data.uuid;
+    })
+    notifications.value.splice(index,1);
+    console.log(notifications.value.length);
+}
 </script>
 
 <template>
     <div :class="['wrapper-notis', { visible: notifyme }]" id="wrapper-not" ref="notwrapper">
      <div class="text-wrapper" v-for="notification in notifications" >
-        <!--<div class="circle">
-        </div>-->
         <div>
-            
             <p style="overflow-wrap: break-word; font-size:13px;">{{notification.cita.mascota.nombre}}</p>
             <div v-if="notification?.action=='estado'">
-                <div style="display:flex; align-items:center; ">
-                    <span  :class="notification.data.antiguo" >{{notification.data.antiguo.replace('_', ' ')}}</span>
-                    <span> → </span>
-                    <span  :class="notification.data.nuevo"  >{{notification.data.nuevo.replace('_', ' ')}}</span>
+                <div class="notification-wrapper">
+                    <div>
+                        <div style="display:flex; align-items:center; ">
+                            <span  :class="notification.data.antiguo" >{{notification.data.antiguo.replace('_', ' ')}}</span>
+                            <span> → </span>
+                            <span  :class="notification.data.nuevo"  >{{notification.data.nuevo.replace('_', ' ')}}</span>
+                        </div>
+                        <p class="name-noti">por {{notification.sendBy.nombre}}</p>
+                    </div>
+                    
+                    <div class="btn-action-wrapper">
+                        <button type="" class="btn-actions" @click="asRead(notification)">Leido</button>
+                        <button type="" class="btn-actions">Ver cita</button>
+                    </div>
                 </div>
-                <p class="name-noti">por {{notification.sendBy.nombre}}</p>
             </div> 
-
-            <div v-if="notification?.action=='modificacion'">
-                <div style="display:flex; align-items:center; ">
-                    <span  class="modificacion" >Cita actualizada</span>
+            <div v-else-if="notification?.action=='creation'">
+                <div class="notification-wrapper">
+                    <div>
+                        <div style="display:flex; align-items:center; ">
+                            <span  :class="notification.data.antiguo" >Cita nueva</span>
+                        </div>
+                        <p class="name-noti">por {{notification.sendBy.nombre}}</p>
+                    </div>
+                    
+                    <div class="btn-action-wrapper">
+                        <button type="" class="btn-actions" @click="asRead(notification)">Leido</button>
+                        <button type="" class="btn-actions">Ver cita</button>
+                    </div>
+                        
                 </div>
-                <p class="name-noti">por {{notification.sendBy.nombre}}</p>
+            </div>
+            <div v-else-if="notification?.action=='modificacion'">
+                <div class="notification-wrapper">
+                    <div style="display:flex; align-items:center; ">
+                        <span  :class="notification.data.nuevo"  >Cita modificada</span>
+                    </div>
+                    <p class="name-noti">por {{notification.sendBy.nombre}}</p>
+                </div>
+                <div class="btn-action-wrapper">
+                        <button type="" class="btn-actions" @click="asRead(notification)">Leido</button>
+                        <button type="" class="btn-actions">Ver cita</button>
+                </div>
             </div>   
         </div>
+     </div>
+     <div v-show="notifications.length<=0">
+        <p>Todo parece estar muy vacio por aqui</p>
+        <p>Te notificaremos cuando algo nuevo suceda</p>
      </div>
     </div>
     <div class = "dashboard-layout flex w-full h-screen">
@@ -131,7 +175,7 @@ async function cerrarSesion(){
                 <span class="mr-auto font-extrabold text-[#fcf7f2] text-lg">
                     ¡Bienvenido!
                 </span>
-                <div ref="button"  @click="notifyme=!notifyme" style="position:relative; margin-right:10px;">
+                <div ref="button"  @click="notifyme=true" style="position:relative; margin-right:10px;">
                     <p class="notification-number" v-if="notifications.length > 0" >{{notifications.length}}</p>
                     <svg class="svg-bell" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g clip-path="url(#clip0_15_159)"> <rect width="24" height="24"></rect> <path d="M9.5 19C8.89555 19 7.01237 19 5.61714 19C4.87375 19 4.39116 18.2177 4.72361 17.5528L5.57771 15.8446C5.85542 15.2892 6 14.6774 6 14.0564C6 13.2867 6 12.1434 6 11C6 9 7 5 12 5C17 5 18 9 18 11C18 12.1434 18 13.2867 18 14.0564C18 14.6774 18.1446 15.2892 18.4223 15.8446L19.2764 17.5528C19.6088 18.2177 19.1253 19 18.382 19H14.5M9.5 19C9.5 21 10.5 22 12 22C13.5 22 14.5 21 14.5 19M9.5 19C11.0621 19 14.5 19 14.5 19" stroke="currentColor " stroke-linejoin="round"></path> <path d="M12 5V3" stroke="currentColor " stroke-linecap="round" stroke-linejoin="round"></path> </g> <defs> <clipPath id="clip0_15_159"> <rect width="24" height="24" fill="white"></rect> </clipPath> </defs> </g></svg>
                 </div>
@@ -202,7 +246,7 @@ async function cerrarSesion(){
         width: max-content;
         top: 0;
         left: 0;
-        z-index:1000;
+        z-index:40;
         visibility: hidden;
     }
     .visible{
@@ -226,7 +270,7 @@ async function cerrarSesion(){
         background-color:#f1efe8;
         color: #BE570D;
         font-weight: bold;
-        font-size: 9px;
+        font-size: 13px;
     }
     .en_proceso{
         overflow-wrap: break-word;
@@ -235,7 +279,7 @@ async function cerrarSesion(){
         background-color:#e1f5ee;
         color: #2F1D01;
         font-weight: bold;
-        font-size: 9px;
+        font-size: 13px;
     }
     .cancelada{
         overflow-wrap: break-word;
@@ -244,7 +288,7 @@ async function cerrarSesion(){
         background-color:#eecdcd;
         color: #a32d2d;
         font-weight: bold;
-        font-size: 9px;
+        font-size: 13px;
     }
     .consulta{
         overflow-wrap: break-word;
@@ -253,7 +297,7 @@ async function cerrarSesion(){
         background-color:#dcdcdc;
         color: #000000;
         font-weight: bold;
-        font-size: 9px;
+        font-size: 13px;
     }
     .realizada{
         overflow-wrap: break-word;
@@ -262,10 +306,10 @@ async function cerrarSesion(){
         background-color:#c8e6c9;
         color: #256029;
         font-weight: bold;
-        font-size: 9px;
+        font-size: 13px;
     }
     .name-noti{
-        overflow-wrap: break-word; font-size:9px;
+        overflow-wrap: break-word; font-size:13px;
     }
     .modificacion{
         overflow-wrap: break-word;
@@ -294,5 +338,25 @@ async function cerrarSesion(){
         color:#f0e6da;
         padding: 0px 4px;
         border-radius:50%;
+    }
+    .notification-wrapper{
+        display:flex;
+        gap:6px;
+    }
+    .btn-actions{
+        cursor:pointer;
+        padding:3px;
+        font-size:13px;
+        background-color:gray;
+        border:1px solid blue;
+        border-radius:4px;
+    }
+    .btn-actions:hover{
+        background-color:green;
+    }
+    .btn-action-wrapper{
+        display:flex;
+        flex-direction:column;
+        gap:5px;
     }
 </style>
