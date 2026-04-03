@@ -117,6 +117,7 @@ Route::middleware('auth:sanctum')->prefix('servicio')->group(function () {
 
 
 Route::prefix('trabajador')->group(function () {
+    Route::get('/horarios', [TrabajadorController::class, 'getHorarios']); 
     Route::get('/trabajadores', [TrabajadorController::class, 'index']);
     Route::get('/trabajadores/{id}', [TrabajadorController::class, 'show']);
     Route::put('/trabajadores/{id}', [TrabajadorController::class, 'update']);
