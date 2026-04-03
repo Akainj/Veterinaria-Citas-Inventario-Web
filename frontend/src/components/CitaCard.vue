@@ -23,7 +23,7 @@ const emit = defineEmits<{
     (e:'eliminado',cita:any):void,
     (e:'creado',cita:any):void,
     (e:'onFail',message?:string):void,
-    (e:'creadoConsulta',cita:any,payload:any):void,
+    (e:'creadoConsulta',cita:any,payload:any):void
 }>();
 
 const citaModal = ref<boolean>(false);
@@ -31,7 +31,7 @@ const Day:Date = new Date();
 const canBeShown = ref<boolean>(false)
 const MyDay  = props.cita?.fecha.slice(0,10);
 const myNewDate = new Date(MyDay)
-//const state = ref<any>(props.cita.estado);
+const state = ref<any>(props.cita.estado);
 function enventHandlernav(event :MouseEvent){
     if(Nav.value && !Nav.value.contains(event.target as Node)){
         isOpen.value = false
@@ -48,11 +48,10 @@ function enventHandlernav(event :MouseEvent){
     }
 
 const visibilityModal = ref<boolean>(false);
-const state = ref<string>('')
+//const state = ref<string>('')
 const citaState = ref<string>(props.cita.estado);
 function changeStatus(estado:string){
-    console.log(state.value);
-    console.log(estado);
+    state.value = estado;
     visibilityModal.value = true;
 }
 const showConsultaModal = ref<boolean>(false);
@@ -83,7 +82,6 @@ function createdficha(){
     emit('creado',props.cita);
 }
 function showModal(){
-
     if(props.cita.consulta && props.cita.estado!='realizada'){
         citaState.value = 'consulta'
     }

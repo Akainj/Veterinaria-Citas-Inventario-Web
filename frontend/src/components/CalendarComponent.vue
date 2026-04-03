@@ -10,7 +10,7 @@ const props = defineProps<{
   isForAppointment?:boolean,
   shouldBeClienteDissable?:boolean,
   shouldJustView?:boolean
-}>()
+}>();
   const shouldBeClienteDissableref = ref<boolean|null>(props.shouldBeClienteDissable);
 if(shouldBeClienteDissableref.value && pinia.getUser.rol=="cliente"){
   shouldBeClienteDissableref.value=true

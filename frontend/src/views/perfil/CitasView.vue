@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// import TODO from '@/components/TODO.vue';
-//import GenericModal from '@/components/modals/GenericModal.vue';
-//import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 import ToggleType from '@/components/ToggleType.vue';
 import ButtonAdd from '@/components/ButtonAdd.vue';
 import FilterButtonCita from '@/components/FilterButtonCita.vue';
