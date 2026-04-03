@@ -64,18 +64,20 @@ export function useMascota() {
     });
 
     const storeMascota = async (data: any, page: number = 1) => {
+        let success = false;
         try {
             const { response } = await mascotaService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'mascota');
-
             if (response.value?.ok) {
-                await obtenerMascotas(page);
+                success = await obtenerMascotas(page);
             }
         } catch {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error creando mascota'
             });
+        } finally {
+            return success;   
         }
     };
 
@@ -96,18 +98,21 @@ export function useMascota() {
     };
 
     const eliminarMascota = async (id: number, page: number = 1) => {
+        let success = false;
         try {
             const { response } = await mascotaService.delete(id);
             showToastFromCode(response.value?.status ?? 500, 'mascota');
 
             if (response.value?.ok) {
-                await obtenerMascotas(page);
+                success = await obtenerMascotas(page);
             }
         } catch {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error eliminando mascota'
             });
+        } finally {
+            return success;
         }
     };
 
