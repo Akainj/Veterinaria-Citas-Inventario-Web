@@ -35,4 +35,8 @@ export const TrabajadorService = {
             body: JSON.stringify(data),
         }).post().json();
     },
+
+    getHorarios() {
+    return api('/v1/trabajador/horarios').get().json(); 
+    }
 }

@@ -2,9 +2,10 @@
 import { onMounted, ref, watch } from 'vue';
 import { useToast } from '@/composables/useToast';
 import { useTrabajador } from '@/composables/useTrabajador';
+import { useHorario } from '@/composables/useHorario';           // ← nuevo
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 import GenericModal from '@/components/modals/GenericModal.vue';
-//import UsersContainer from '@/components/UsersContainer.vue';
+import ModalHorarios from '@/components/modals/ModalHorarios.vue'; // ← nuevo
 import { camposTrabajador } from '@/data/CamposTrabajador';
 import { ColumnasTrabajador } from '@/data/ColumnasTrabajador';
 import UserCards from '@/components/UserCards.vue';
@@ -16,53 +17,49 @@ import CatalogosContainer from '@/components/CatalogosContainer.vue';
 const { showToast, ToastStatus } = useToast();
 const showModal = ref<boolean>(false);
 const trabajadorSeleccionado = ref<Record<string, any> | null>(null);
-
-//const trabajadoresOcultos = ref<number[]>([]);
-
+const showModalHorarios = ref<boolean>(false);
+const trabajadorParaHorarios = ref<any>(null); 
 const {
     trabajadores,
     paginacion,
     obtenerTrabajadores,
-    //actualizarTrabajador,
+    actualizarTrabajador,
     crearTrabajador,
-    //desactivarTrabajador 
+    sincronizarHorarios,  
+    desactivarTrabajador,
 } = useTrabajador();
 
-const {
-    isLoading,
-    //setLoading,
-    //clearLoading
-} = useItemLoading();
+const { horarios, obtenerHorarios } = useHorario(); 
 
+const { isLoading } = useItemLoading();
 const loaderState = ref<string | null>('loading');
 
 onMounted(async () => {
     loaderState.value = 'loading';
-    const success = await obtenerTrabajadores();
-    loaderState.value = success ? 'success' : 'error';
 
-    window.setTimeout(() => {
-        loaderState.value = null;
-    }, 800);
+    const [success] = await Promise.all([
+        obtenerTrabajadores(),
+        obtenerHorarios(),
+    ]);
+
+    loaderState.value = success ? 'success' : 'error';
+    window.setTimeout(() => { loaderState.value = null; }, 800);
 });
 
 const cambiarPagina = async (page: number) => {
     loaderState.value = 'loading';
     const success = await obtenerTrabajadores(page);
     loaderState.value = success ? 'success' : 'error';
-
-    window.setTimeout(() => {
-        loaderState.value = null;
-    }, 800);
+    window.setTimeout(() => { loaderState.value = null; }, 800);
 };
 
 const abrirModal = (trabajador?: Record<string, any>) => {
     if (trabajador) {
         trabajadorSeleccionado.value = {
-            id: trabajador.id,
-            nombre: trabajador.usuario?.nombre,
+            id:       trabajador.id,
+            nombre:   trabajador.usuario?.nombre,
             telefono: trabajador.usuario?.telefono,
-            email: trabajador.usuario?.email
+            email:    trabajador.usuario?.email,
         };
     } else {
         trabajadorSeleccionado.value = null;
@@ -74,12 +71,17 @@ const handleSave = async (data: Record<string, any>) => {
     let result;
     const id = trabajadorSeleccionado.value?.id;
     if (id) {
-        //await actualizarTrabajador(id, data);
+        await actualizarTrabajador(id, data);
     } else {
+<<<<<<< HEAD
+        const payloadNuevoTrabajador = { ...data, horarios: [] };
+        await crearTrabajador(payloadNuevoTrabajador);
+=======
         loaderState.value = 'loading';
         const payloadNuevoTrabajador = { ...data, horarios: [1] };
         result = await crearTrabajador(payloadNuevoTrabajador);
         loaderState.value = result ? 'success' : 'error';
+>>>>>>> 5a9869d36049e50840acf444794bc5a8ef1d52ce
     }
     showModal.value = false;
     trabajadorSeleccionado.value = null;
@@ -88,18 +90,18 @@ const handleSave = async (data: Record<string, any>) => {
     }, 800);
 };
 
-/*
-const handleDelete = async (id: number) => {
-    trabajadoresOcultos.value.push(id);
-    
-    await desactivarTrabajador(id);
-    
-    showToast({ status: ToastStatus.STATUS_CHANGED, customMessage: 'Trabajador eliminado' });
+const abrirModalHorarios = (trabajador: any) => {
+    trabajadorParaHorarios.value = trabajador;  
+    showModalHorarios.value = true;             
 };
-*/
+
+const handleSyncHorarios = async (idsAsignados: number[]) => {
+    if (!trabajadorParaHorarios.value) return;
+    await sincronizarHorarios(trabajadorParaHorarios.value.id, idsAsignados);
+    trabajadorParaHorarios.value = null;
+};
 
 const calculatedPage = ref(1);
-
 watch(trabajadores, () => {
     calculatedPage.value = paginacion.value.current_page;
 });
@@ -107,15 +109,72 @@ watch(trabajadores, () => {
 
 <template>
     <CatalogosOptionbar titulo="Trabajadores" texto="Trabajador" @abrirModal="abrirModal" />
+    <GenericModal
+        :header="trabajadorSeleccionado?.id ? 'Editar trabajador' : 'Agregar trabajador'"
+        :campos="camposTrabajador"
+        :show="showModal"
+        :model-value="trabajadorSeleccionado"
+        @accept="handleSave"
+        @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })"
+        @close="() => { showModal = false; trabajadorSeleccionado = null; }"
+    />
 
-    <GenericModal 
-        :header="trabajadorSeleccionado?.id ? 'Editar trabajador' : 'Agregar trabajador'" 
-        :campos="camposTrabajador" :show="showModal" :model-value="trabajadorSeleccionado" 
-        @accept="handleSave" @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })"
-        @close="() => { showModal = false; trabajadorSeleccionado = null; }" 
+    <ModalHorarios
+        :show="showModalHorarios"
+        :nombre-trabajador="trabajadorParaHorarios?.usuario?.nombre ?? ''"
+        :todos-los-horarios="horarios"
+        :horarios-del-trabajador="trabajadorParaHorarios?.horarios ?? []"
+        @close="() => { showModalHorarios = false; trabajadorParaHorarios = null; }"
+        @accept="handleSyncHorarios"
     />
 
     <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
+<<<<<<< HEAD
+        :class="loaderState ? '' : 'py-2 px-5'">
+
+        <Transition name="fade-tabla" mode="out-in">
+
+            <div v-if="loaderState != null"
+                class="w-full h-full flex justify-center items-center">
+                <Loader :state="loaderState" />
+            </div>
+
+            <div v-else class="w-full h-full flex flex-col min-h-0">
+                <CatalogosContainer>
+
+                    <template #headers>
+                        <div v-for="col in ColumnasTrabajador"
+                            :key="'header-' + col.key"
+                            class="flex-1 text-center w-full">
+                            {{ col.label }}
+                        </div>
+                    </template>
+
+                    <template #content-cards>
+                        <UserCards
+                            v-for="(trabajador, index) in trabajadores"
+                            :key="trabajador.id"
+                            :item="trabajador"
+                            :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
+                            :columnas="ColumnasTrabajador"
+                            :estado="trabajador.usuario?.estado"
+                            :is-fetching="isLoading(trabajador.id)"
+                            :view="'trabajadores'"
+                            @asignarHorario="abrirModalHorarios(trabajador)"
+                        />
+                    </template>
+
+                    <template #pagination>
+                        <Pagination
+                            :pages="paginacion.last_page"
+                            v-model="paginacion.current_page"
+                            @update:modelValue="cambiarPagina"
+                        />
+                    </template>
+
+                </CatalogosContainer>
+            </div>
+=======
     :class="loaderState ? '': 'py-2 px-5'">
       <Transition name="fade-tabla" mode="out-in">
         <div v-if="loaderState != null" class="w-full h-full flex justify-center items-center">
@@ -139,15 +198,8 @@ watch(trabajadores, () => {
                         :columnas="ColumnasTrabajador" :estado="trabajador.usuario?.estado" :is-fetching="isLoading(trabajador.id)"
                         :view="'trabajadores'"/>
                 </template>
+>>>>>>> 5a9869d36049e50840acf444794bc5a8ef1d52ce
 
-                <template #pagination>
-                    <Pagination 
-                    :pages="paginacion.last_page"
-                    v-model="paginacion.current_page"
-                    @update:modelValue="cambiarPagina" />
-                </template>
-            </CatalogosContainer>
-        </div>
         </Transition>
     </div>
 </template>
@@ -155,11 +207,10 @@ watch(trabajadores, () => {
 <style scoped>
 .fade-tabla-enter-active,
 .fade-tabla-leave-active {
-  transition: opacity 0.2s ease;
+    transition: opacity 0.2s ease;
 }
-
 .fade-tabla-enter-from,
 .fade-tabla-leave-to {
-  opacity: 0;
+    opacity: 0;
 }
 </style>
