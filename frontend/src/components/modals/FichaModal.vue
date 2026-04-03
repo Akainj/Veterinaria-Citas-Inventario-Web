@@ -1,12 +1,12 @@
     <script setup lang='ts'>
-    import {ref,reactive} from 'vue';
+    import {ref,reactive,watch} from 'vue';
     import type {consultafinalInterface,ProductoWrapper,serviceWrapper} from '@/interfaces/CitaForm.ts';
     import vSelect from 'vue-select';
     import 'vue-select/dist/vue-select.css';
     import { createPopper } from '@popperjs/core'
     import {useCita} from '@/composables/useCita.ts';
     import {ConsultaValidator} from '@/validations/AuthValidation.ts';
-
+    import {useToast} from '@/composables/useToast.ts';
     const props = defineProps<{
         cita:any
     }>();
@@ -44,34 +44,11 @@
         pre_diagnostico:prediagnostico.value,
         descripcion_consulta:descripcion_consulta.value,
         indicaciones: indicaciones.value,
-        total_servicios: 0, //--> cambiar esto a un computable
-        total_producto: 0, //--> cambiar esto a un computable
-        total: 0, //->cambiar esto a un computable
+        total_servicios: 0,
+        total_producto: 0, 
+        total: 0, 
         servicios: []
     });
-    /*
-    watchEffect(()=>{
-        consultaobject.pre_diagnostico = prediagnostico.value
-        consultaobject.descripcion_consulta=descripcion_consulta.value
-        consultaobject.indicaciones= indicaciones.value
-
-
-    })
-*/
-
-    /*
-    watch(()=>consultaobject.servicios,(servicios)=>{
-        servicios.forEach(servicio => {
-            servicio.precio_producto = 0;
-            servicio.productos.forEach(producto => {
-                calcularSubtotal(producto)
-            // servicio.precio_producto+=calcularSubtotal(producto)
-            });
-
-        });
-        
-    },{deep:true})
-    */
 
     function calcularSubtotal(producto:any,servicio:any){
         if(!producto.tipo_venta || !producto.cantidad ||isNaN(producto.cantidad)){
@@ -91,14 +68,26 @@
         servicio.total = Number(servicio.precio_producto ) + Number(servicio.precio_servicio);
         calcularTotal()
     }
-    //myserviceobject?.productos.push(myproductobject)
-    //consultaobject?.servicios.push(myserviceobject)
+    watch(()=>productos.value.data,(data)=>{
+        if(!data.data){
+            const {showToast} = useToast()
+            showToast({status:'warning',customMessage:data.message})
+            console.log(data.message);
+        }
+    })
 
+    watch(()=>servicios.value.data,(data)=>{
+        if(!data.data){
+            const {showToast} = useToast()
+            showToast({status:'warning',customMessage:data.message})
+            console.log(data.message);
+        }
+    })
 
     function addproducto(awa:any){
         const myserviceobject = reactive<serviceWrapper>({
             servicio:awa,
-            productList:[...productos.value.data.data],
+            productList:[...productos?.value?.data?.data??[]],
             servicio_id:awa.id,
             detalles_servicio:"",
             precio_servicio:0,
@@ -129,11 +118,6 @@
         servicio.productos.push(myproductobject);
         servicio.productList.splice(index,1);
 
-        /*productos.value.data = {
-            data: productos.value.data.data,
-            message: productos.value.data.message,
-            error:productos.value.data.error
-        }*/
     }
     function cosaseleccionada(awa:any){
         const index:number =  servicios.value.data.data.findIndex((element:any)=>{
@@ -153,8 +137,6 @@
 
         addproducto(awa)
     }
-
-
 
     async function enviarDatos(){
 
@@ -184,7 +166,6 @@
                 }
                 
             });
-        //errores.value = Object.assign(`${service.servicio_id} detalles_servicio`,service.detalles_servicio)
         });
         Object.keys(errores).forEach(key => {
             delete errores[key];
@@ -211,7 +192,6 @@
        }else{
         
        }
-        //const {} = payload;
       }
     }
 

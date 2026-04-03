@@ -12,7 +12,8 @@ import {CitaInterface} from '@/interfaces/CitaForm';
 import AppointMentModalAdd from '@/components/modals/AppointmentModalAdd.vue';
 import EditModalAppointment from '@/components/modals/EditModalAppointment.vue';
 import LoadingCitasCard from '@/components/LoadingCitasCard.vue';
-import { nextTick } from 'vue';
+import Pagination from '@/components/Pagination.vue'
+//import { nextTick } from 'vue';
 const showModalEdit = ref<boolean>(false);
 const state = ref<string>('Agendadas');
 const estado = ref<string>('agendada');
@@ -24,25 +25,30 @@ const payload = computed<CitaInterface>(()=>({
     ...filtros.value,
   estado:estado.value.toLowerCase().replace(' ', '_')
 }));
+const currentpage = ref<number>(1)
 onMounted(()=>{
-    response.value = useCita().ObtenerCita(payload);
+    response.value = useCita().ObtenerCita(payload,currentpage.value);
 });
 const search = (payload2:CitaInterface)=>{
     filtros.value = payload2;
 };
-const data = ref<any>(null);
+const data = ref<any>([]);
 watch(state,()=>{
     switch (state.value) {
         case 'Agendadas':
+          currentpage.value = 1;
             estado.value = 'agendada';
             break;
         case 'En proceso':
+            currentpage.value = 1;
             estado.value = 'en_proceso';
             break;
         case 'Completadas':
+            currentpage.value = 1;
             estado.value = 'realizada';
             break;
         case 'Canceladas':
+            currentpage.value = 1;
             estado.value = 'cancelada';
             break;
         default:
@@ -52,15 +58,18 @@ watch(state,()=>{
 
 watch(payload, async ()=>{
     response.value.abort();
-     await nextTick();
+    // await nextTick();
+     currentpage.value = 1;
     data.value = [];
-    response.value =  useCita().ObtenerCita(payload)
+    response.value =  useCita().ObtenerCita(payload,currentpage.value)
 
 });
 const pagination = ref<any>(null);
 watch(()=>response.value?.data?.data?.data,()=>{
     if(response.value?.data?.data?.data){
+        console.log(response.value.data.data.last_page);
         pagination.value = response.value?.data?.data;
+        console.log(pagination);
         data.value = response.value.data?.data?.data;
     }
 })
@@ -72,12 +81,16 @@ function enviado(message:string){
     showmodal.value = false;
     if(state.value == 'Agendadas'){
         data.value = [];
-        response.value =  useCita().ObtenerCita(payload)
+        currentpage.value = 1;
+        response.value =  useCita().ObtenerCita(payload,currentpage.value)
     }
     showToast({status:'created',customMessage:message})
 }
 function updated(message:string){
     showModalEdit.value = false;
+    data.value = [];
+    currentpage.value = 1;
+    response.value =  useCita().ObtenerCita(payload,currentpage.value)
     showToast({status:'updated',customMessage:message})
 }
 function quitCard(cita:any){
@@ -123,6 +136,11 @@ function createdConsulta(cita:any,payload:any){
 
    // data.value = data.value.filter((item:any)=>item.id !== cita.id)
 }
+function cambiarpagina(numero:number){
+    data.value =[];
+    currentpage.value = numero;
+    response.value =  useCita().ObtenerCita(payload,currentpage.value)
+}
 const selectedCita = ref<any>(null);
 </script>
 
@@ -149,7 +167,7 @@ const selectedCita = ref<any>(null);
     </div>
     <div class="cita-card-wrapper">
        <!-- <MiComponeteCita v-if="response.isLoading"/>-->
-         <LoadingCitasCard v-if="response?.isFetching"/>
+        <LoadingCitasCard v-if="response?.isFetching"/>
         <CitaCard v-for="cita in data" :key="cita.id" :cita="cita" 
         @editModal="editModal($event)" 
         @eliminado="(cita:any)=>quitCard(cita)" 
@@ -161,7 +179,9 @@ const selectedCita = ref<any>(null);
             <p class="text-[#523013] font-bold text-xl">No se encontraron citas</p>
             <img width="200px" height="200px" src="https://cdni.iconscout.com/illustration/premium/thumb/gato-de-tablero-en-la-pagina-web-illustration-svg-download-png-10163670.png" alt="No hay citas">
         </div>
+         <Pagination v-show="data?.length>0" :pages="response?.data?.data?.last_page??1" :modelValue="currentpage??1" @update:modelValue="(value)=>cambiarpagina(value)"/>
     </div>
+   
 </div>
     <AppointMentModalAdd v-if="showmodal" @cerrar="showmodal=false" @enviado="(message)=>enviado(message)"/>
 </template>

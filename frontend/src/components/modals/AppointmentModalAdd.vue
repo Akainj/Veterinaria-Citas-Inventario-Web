@@ -7,7 +7,7 @@
     import { createPopper } from '@popperjs/core'
     import 'vue-select/dist/vue-select.css'; 
     import {AppointMentValidator} from '@/validations/AuthValidation.ts';
-
+    import {useToast} from '@/composables/useToast.ts';
 /*
 onMounted(() => document.addEventListener('click', handleClickOutside))
 onUnmounted(() => document.removeEventListener('click', handleClickOutside))
@@ -174,6 +174,10 @@ async function enviarDatos(){
         fetching.value = false;
         if(statusCode.value == 201){
             emit('enviado',data.value?.message)
+        }else{
+            const {showToast} = useToast();
+            console.log(data)
+            showToast({status:'error',customMessage:data.value.error??data.value.message})
         }
 
     }

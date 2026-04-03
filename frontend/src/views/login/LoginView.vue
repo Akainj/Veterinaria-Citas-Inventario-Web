@@ -74,7 +74,7 @@ async function loginFuncion(){
             rol:loginService.value.data.data.user.rol.nombre,
             id:loginService.value.data.data.user.id
         })
-        router.push({name:'dashboard'});
+        router.push({name:'main'});
     }
 }
 

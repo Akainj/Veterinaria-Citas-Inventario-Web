@@ -248,10 +248,16 @@ class CitaService{
         $user = $request->user();
         //return $user->with('cliente')->get();
         if($user->hasRol('cliente')){
-            $mascotas = Mascota::where('cliente_id','=',$user->cliente->id)->paginate(50);
-            $veterinarios = Trabajador::with('user')->get();
+            $mascotas = Mascota::where('cliente_id','=',$user->cliente->id)
+            ->whereHas('raza',function($q){
+                $q->where('visibilidad','visible');
+            })
+            ->where('visibilidad','visible')->get();
+            $veterinarios = Trabajador::with('user')->whereHas('horarioTrabajadores',function($q){
+                $q->where('asignado','asignado');
+            })->get();
             return [
-                'mascotas'=>$mascotas->items(),
+                'mascotas'=>$mascotas,
                 'trabajadores'=>$veterinarios
             ];
         }
@@ -259,7 +265,9 @@ class CitaService{
         if($user->hasRol('trabajador')){
             $clientes =User::with('cliente.mascotas')->whereHas('cliente',function($query){
                 $query->whereHas('mascotas',function($query){
-                    $query->where('visibilidad','visible');
+                    $query->where('visibilidad','visible')->whereHas('raza',function($q){
+                        $q->where('visibilidad','visible');
+                    });
                 });
             })->orderby('nombre')->paginate(50);
             return [
@@ -270,10 +278,14 @@ class CitaService{
         if($user->hasRol('administrador')){
              $user =User::with('cliente.mascotas')->whereHas('cliente',function($query){
                 $query->whereHas('mascotas',function($query){
-                    $query->where('visibilidad','visible');
+                    $query->where('visibilidad','visible')->whereHas('raza',function($q){
+                        $q->where('visibilidad','visible');
+                    });
                 });
             })->orderby('nombre')->paginate(50);
-            $veterinario = Trabajador::with('user')->get();
+            $veterinario = Trabajador::with('user')->whereHas('horarioTrabajadores',function($q){
+                $q->where('asignado','asignado');
+            })->get();
             return [
                 'clientes'=>$user->items(),
                 'trabajadores'=>$veterinario
@@ -328,13 +340,15 @@ class CitaService{
         if(!$cita){
             throw new CitaException('error al mostrar la cita',404);
         }
-        $mascotas = Mascota::where('cliente_id',$cita->mascota->cliente_id)->get();
+        $mascotas = Mascota::where('cliente_id',$cita->mascota->cliente_id)->whereHas('raza',function($q){
+                        $q->where('visibilidad','visible');
+                    })->get();
         $horario = HorarioTrabajador::withWhereHas('horario',function($query) use ($cita){
            /* $fecha = Carbon::parse($cita->fecha)->format('Y-m-d');
             $newfecha = Carbon::parse($fecha.' '.$cita->horarioTrabajador->horario->inicio_hora);
                 if($newfecha<Carbon::now()){
                     $query->where('inicio_hora','>',Carbon::now()->format('H:i:s'));
-                }*/
+            }*/
              $fecha = Carbon::parse($cita->fecha)->format('Y-m-d');
                 if($fecha<=Carbon::now()){
                     $query->where('inicio_hora','>',Carbon::now()->format('H:i:s'));
@@ -357,7 +371,9 @@ class CitaService{
         }
 
         if($user->hasRol('administrador')){
-            $veterinario = Trabajador::with('user')->get();
+            $veterinario = Trabajador::with('user')->whereHas('horarioTrabajadores',function($q){
+                $q->where('asignado','asignado');
+            })->get();
             return [
                 'horarios'=>$horario->get(),
                 'trabajadores'=>$veterinario,

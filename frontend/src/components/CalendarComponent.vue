@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed,watch } from 'vue'
 import {useUserStore} from "@/stores/user";
 const pinia = useUserStore();
 const props = defineProps<{
@@ -17,14 +17,26 @@ if(shouldBeClienteDissableref.value && pinia.getUser.rol=="cliente"){
 }else{
   shouldBeClienteDissableref.value=false
 }
+watch(() => props.modelValue, (val) => {
+  if (!val) {
+    month.value = now.getMonth();
+    year.value = now.getFullYear();
+    selectedDate.value = undefined;
+    return;
+  }
 
+  const parts = val.split('-');
+
+  year.value = Number(parts[0]);
+  month.value = Number(parts[1]) - 1;
+  selectedDate.value = val;
+});
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
 }>()
 
 const Meses: string[] = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
-
 const now: Date =  new Date()
 const month = ref<any>(now.getMonth())
 const year = ref<any>(now.getFullYear())
@@ -34,6 +46,8 @@ const isCurrentMonth = computed(() =>
   month.value === now.getMonth() && year.value === now.getFullYear()
 )
 const shouldBeDissabled = ref<boolean>(false);
+
+
 
 if(props.isForAppointment && month.value == ThisMonth.value && year.value <= ThisYear.value ){
   shouldBeDissabled.value = true;
