@@ -126,8 +126,8 @@ function asRead(notification:any){
                     </div>
                     
                     <div class="btn-action-wrapper">
-                        <button type="" class="btn-actions" @click="asRead(notification)">Leido</button>
-                        <button type="" class="btn-actions">Ver cita</button>
+                        <button type="button" class="btn-actions" @click="asRead(notification)">Leido</button>
+                        <button type="button" class="btn-actions">Ver cita</button>
                     </div>
                 </div>
             </div> 
@@ -141,8 +141,8 @@ function asRead(notification:any){
                     </div>
                     
                     <div class="btn-action-wrapper">
-                        <button type="" class="btn-actions" @click="asRead(notification)">Leido</button>
-                        <button type="" class="btn-actions">Ver cita</button>
+                        <button type="button" class="btn-actions" @click="asRead(notification)">Leido</button>
+                        <button type="button" class="btn-actions">Ver cita</button>
                     </div>
                         
                 </div>
@@ -155,8 +155,8 @@ function asRead(notification:any){
                     <p class="name-noti">por {{notification.sendBy.nombre}}</p>
                 </div>
                 <div class="btn-action-wrapper">
-                        <button type="" class="btn-actions" @click="asRead(notification)">Leido</button>
-                        <button type="" class="btn-actions">Ver cita</button>
+                        <button type="button" class="btn-actions" @click="asRead(notification)">Leido</button>
+                        <button type="button" class="btn-actions">Ver cita</button>
                 </div>
             </div>   
         </div>
@@ -246,7 +246,7 @@ function asRead(notification:any){
         width: max-content;
         top: 0;
         left: 0;
-        z-index:40;
+        z-index:30;
         visibility: hidden;
     }
     .visible{

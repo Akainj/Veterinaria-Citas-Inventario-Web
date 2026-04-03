@@ -5,7 +5,7 @@ import CalendarComponent from '@/components/CalendarComponent.vue';
 import {onMounted,onUnmounted,ref} from 'vue';
 const useUSer = useUserStore();
 const rol = useUSer.getUser.rol;
-const modal = ref<HtmlElement|null>(null);
+const modal = ref<HTMLElement|null>(null);
 const props = defineProps<{
     cita:any,
     type:string

@@ -24,7 +24,6 @@ const emit = defineEmits<{
     (e:'creado',cita:any):void,
     (e:'onFail',message?:string):void,
     (e:'creadoConsulta',cita:any,payload:any):void,
-    (e:'')
 }>();
 
 const citaModal = ref<boolean>(false);
@@ -53,6 +52,7 @@ const state = ref<string>('')
 const citaState = ref<string>(props.cita.estado);
 function changeStatus(estado:string){
     console.log(state.value);
+    console.log(estado);
     visibilityModal.value = true;
 }
 const showConsultaModal = ref<boolean>(false);
