@@ -256,7 +256,7 @@ console.log(props.user.getUser.rol);
   border: 0.5px solid #e8d5c4;
   border-radius: 5px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
-  z-index: 100;
+  z-index: 50;
   padding: 10px;
   display: none;
   flex-direction: column;
