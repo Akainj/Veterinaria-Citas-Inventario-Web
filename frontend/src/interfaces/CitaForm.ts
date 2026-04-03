@@ -16,7 +16,7 @@ export interface serviceWrapper{
     productList: any[];
     servicio_id?:number;
     detalles_servicio?:string;
-    precio_Servicio?:number;
+    precio_servicio?:number;
     precio_producto?:number;
     total?:number;
     productos:ProductoWrapper[];

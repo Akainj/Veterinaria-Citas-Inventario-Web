@@ -88,7 +88,7 @@
             producto.subtotal=0;
         }
         servicio.precio_producto = servicio.productos.reduce((sum:any,p:any)=>sum+p.subtotal,0)
-        servicio.total = Number(servicio.precio_producto ) + Number(servicio.precio_Servicio);
+        servicio.total = Number(servicio.precio_producto ) + Number(servicio.precio_servicio);
         calcularTotal()
     }
     //myserviceobject?.productos.push(myproductobject)
@@ -101,7 +101,7 @@
             productList:[...productos.value.data.data],
             servicio_id:awa.id,
             detalles_servicio:"",
-            precio_Servicio:0,
+            precio_servicio:0,
             precio_producto:0,
             total:0,
             productos: [],
@@ -111,7 +111,7 @@
     }
 
     function TotalProductos(servicio:any){
-        servicio.total = (Number(servicio.precio_Servicio) + Number(servicio.precio_producto));
+        servicio.total = (Number(servicio.precio_servicio) + Number(servicio.precio_producto));
         calcularTotal();
     }
 
@@ -169,8 +169,8 @@
         fields['indicaciones']=consultaobject.indicaciones
         fields['descripcion']=consultaobject.descripcion_consulta 
         consultaobject.servicios.forEach(service => {
-            if(service.precio_Servicio!=undefined && service.detalles_servicio!=undefined){
-                fields[`${service.servicio_id} precio_Servicio`] = service?.precio_Servicio.toString()
+            if(service.precio_servicio!=undefined && service.detalles_servicio!=undefined){
+                fields[`${service.servicio_id} precio_servicio`] = service?.precio_servicio.toString()
                 fields[`${service.servicio_id} detalles_servicio`] = service?.detalles_servicio.toString() 
             }
             
@@ -260,7 +260,7 @@
         consultaobject. total_producto = 0;
         consultaobject.total = 0;
         consultaobject.servicios.forEach((servicio)=>{
-        consultaobject.total_servicios += Number(servicio.precio_Servicio);
+        consultaobject.total_servicios += Number(servicio.precio_servicio);
         consultaobject.total_producto += Number(servicio.precio_producto);
         })
         consultaobject.total = Number(consultaobject.total_servicios) + Number(consultaobject.total_producto);
@@ -395,8 +395,8 @@
                     <div clasS="cita-final-wrapper">
                             <div class="form-group-wrapper"> 
                                 <p class="font-size-text">Precio del servicio</p>
-                                <p class="error">{{errores[`${servicewrapper.servicio_id} precio_Servicio`]}}</p>
-                                <input type="" name="" class="input-ficha input-service"    v-model="servicewrapper.precio_Servicio" @input="TotalProductos(servicewrapper)">
+                                <p class="error">{{errores[`${servicewrapper.servicio_id} precio_servicio`]}}</p>
+                                <input type="" name="" class="input-ficha input-service"    v-model="servicewrapper.precio_servicio" @input="TotalProductos(servicewrapper)">
                             </div >
                             <div class="form-group-wrapper">
                                 <p class="font-size-text">Total Producto</p>

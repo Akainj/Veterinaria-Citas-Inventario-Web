@@ -146,7 +146,8 @@ class CitaService{
                 'horarioTrabajador.trabajador.user',
                 'mascota.cliente.user'=>function($q){$q->withTrashed();},
                 'horarioTrabajador.horario',
-                'consulta'
+                'consulta.consultaServicios.ConsultaServicioProductos.producto',
+                'consulta.consultaServicios.servicio'
         ]);
     if($request->exclude_deleted){
         $queryBuilder->whereHas('mascota',function($q){
