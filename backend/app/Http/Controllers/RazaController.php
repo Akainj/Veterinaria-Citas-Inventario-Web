@@ -60,15 +60,8 @@ class RazaController extends Controller
     public function index(Request $request)
     {
         try {
-            dd([
-                'user' => $request->user(),
-                'rol' => $request->user()?->rol,
-                'hasAdmin' => $request->user()?->hasRol('administrador'),
-                'hasTrabajador' => $request->user()?->hasRol('trabajador'),
-                'headers' => getallheaders(),
-                'auth_header' => request()->header('Authorization'),
-                'bearer' => request()->bearerToken(),
-                'auth_check' => auth()->check(),
+            return response()->json([
+                'user' => auth('sanctum')->user(),
             ]);
             $this->authorize('viewAny', Raza::class);
 
