@@ -26,7 +26,7 @@ class CreateTrabajadorRequest extends FormRequest
           'nombre'=>['required','string'],  
           'telefono'=>['required','digits:10','unique:users'], 
           'email'=>['required','email','unique:users'],
-          'horarios'=>['required','array'],
+          'horarios'=>['present','array'],
           'horarios.*'=>['exists:horarios,id']
         ];
     }
