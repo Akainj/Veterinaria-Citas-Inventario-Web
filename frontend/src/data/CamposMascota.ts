@@ -19,7 +19,7 @@ export const camposMascota: CampoForm[] = [
         ]
     },
     {
-        label: 'Peso',
+        label: 'Peso(Kg)',
         modelKey: 'peso',
         type: 'number',
         required: false,

@@ -12,10 +12,12 @@ import Pagination from '@/components/Pagination.vue';
 import CatalogosContainer from '@/components/CatalogosContainer.vue';
 import { useUserStore } from '@/stores/user';
 import Loader from '@/components/Loader.vue';
+import ModalData from '@/components/ModalData.vue';
 
 const { showToast } = useToast();
 const { isLoading, setLoading, clearLoading } = useItemLoading();
 const showModal = ref(false);
+const showModalData = ref(false);
 const mascotaSeleccionada = ref<any>(null);
 
 const modalHeader = computed(() =>
@@ -117,6 +119,14 @@ const abrirModal = (m?: any) => {
   showModal.value = true;
 };
 
+const abrirModalData = (m?: any) => {
+  mascotaSeleccionada.value = m?.id
+    ? { ...m }
+    : { visibilidad: 'visible', animal_id: animalList.value[0]?.id || null };
+
+  showModalData.value = true;
+};
+
 const handleSave = async (data: any) => {
   console.log(data);
   const id = mascotaSeleccionada.value?.id;
@@ -198,7 +208,8 @@ watch(mascotas, () => {
 </script>
 
 <template>
-  <CatalogosOptionbar titulo="Mascotas" texto="Mascota" :advice="true" @abrirModal="abrirModal" />
+  <CatalogosOptionbar titulo="Mascotas" texto="Mascota" :advice="true" @abrirModal="abrirModal" 
+  :loading="loaderState === null ? false : true"/>
 
   <GenericModal
     :header="modalHeader"
@@ -209,6 +220,10 @@ watch(mascotas, () => {
     @accept="handleSave"
     @invalid="showToast({ status: 'warning', customMessage: $event })"
   />
+
+  <ModalData :header="mascotaSeleccionada?.id ? 'Datos de la Mascota (Solo lectura)' : ''" :campos="camposMascota"
+    :show="showModalData" :model-value="mascotaSeleccionada"
+    @close="() => { showModalData = false; mascotaSeleccionada = null; }" />
 
   <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
   :class="loaderState ? '': 'py-2 px-5'">
@@ -246,6 +261,7 @@ watch(mascotas, () => {
                   @cambiarEstado="handleCambiarEstado"
                   @eliminar="handleEliminar"
                   @editar="abrirModal(m)"
+                  @modal-data="abrirModalData(m)"
                 />
           </template>
 

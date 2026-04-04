@@ -54,7 +54,7 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
                 estado === 'registrado' ? 'bg-[#fcf7f2] text-[#523013]' : 'bg-[#fcf7f290] text-[#523013b2]',
                 clickable ? 'hover:scale-97 hover:cursor-pointer' : ''
             ]"
-            @click="clickable ? emits('modalData', item.id) : null"
+            @click="clickable ? $emit('modalData', item.id) : null"
             >
 
             <div class="flex justify-center items-center h-full w-16 font-extrabold text-base"

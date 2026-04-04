@@ -11,9 +11,11 @@ import { useItemLoading } from '@/composables/loadingItem';
 import CatalogosContainer from '@/components/CatalogosContainer.vue';
 import Pagination from '@/components/Pagination.vue';
 import Loader from '@/components/Loader.vue';
+import ModalData from '@/components/ModalData.vue';
 
 const { showToast, ToastStatus } = useToast();
 const showModal = ref<boolean>(false);
+const showModalData = ref<boolean>(false);
 const productoSeleccionado = ref<Record<string, any> | null>(null);
 const {
   isLoading,
@@ -63,6 +65,15 @@ const abrirModal = (producto: Record<string, any> | null = null) => {
     productoSeleccionado.value = { visibilidad: 'visible' };
   }
   showModal.value = true;
+};
+
+const abrirModalData = (producto: Record<string, any> | null = null) => {
+  if (producto) {
+    productoSeleccionado.value = producto;
+  } else {
+    productoSeleccionado.value = { visibilidad: 'visible' };
+  }
+  showModalData.value = true;
 };
 
 const modalHeader = computed(() => {
@@ -141,7 +152,8 @@ watch(productos, () => {
 </script>
 
 <template>
-  <CatalogosOptionbar titulo="Productos" texto="Producto" :advice="true" @abrirModal="abrirModal" />
+  <CatalogosOptionbar titulo="Productos" texto="Producto" :advice="true" @abrirModal="abrirModal" 
+  :loading="loaderState === null ? false : true"/>
   <GenericModal 
     :header="modalHeader" 
     :campos="camposProducto"
@@ -150,6 +162,10 @@ watch(productos, () => {
     @accept="handleSave"
     @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })"
     @close="() => { showModal = false; productoSeleccionado = null; }" />
+
+    <ModalData :header="productoSeleccionado?.id ? 'Datos del Producto (Solo lectura)' : ''" :campos="camposProducto"
+    :show="showModalData" :model-value="productoSeleccionado"
+    @close="() => { showModalData = false; productoSeleccionado = null; }" />
 
     <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
     :class="loaderState ? '': 'py-2 px-5'">
@@ -182,6 +198,7 @@ watch(productos, () => {
               @cambiarEstado="handleToggle" 
               @eliminar="handleEliminar"
               @editar="abrirModal(producto)" 
+              @modal-data="abrirModalData(producto)"
             />
             </template>
 

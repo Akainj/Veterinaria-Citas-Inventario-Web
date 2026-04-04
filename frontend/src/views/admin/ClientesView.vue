@@ -12,9 +12,11 @@ import Pagination from '@/components/Pagination.vue';
 //import UsersContainer from '@/components/UsersContainer.vue';
 import Loader from '@/components/Loader.vue';
 import CatalogosContainer from '@/components/CatalogosContainer.vue';
+import ModalData from '@/components/ModalData.vue';
 
 const { showToast, ToastStatus } = useToast();
 const showModal = ref<boolean>(false);
+  const showModalData = ref<boolean>(false);
 const clienteSeleccionado = ref<Record<string, any> | null>(null);
 const {
     isLoading,
@@ -56,6 +58,11 @@ const cambiarPagina = async (page: number) => {
 const abrirModal = (cliente?: Record<string, any>) => {
   clienteSeleccionado.value = cliente || { visibilidad: 'visible' };
   showModal.value = true;
+};
+
+const abrirModalData = (cliente?: Record<string, any>) => {
+  clienteSeleccionado.value = cliente || { visibilidad: 'visible' };
+  showModalData.value = true;
 };
 
 /*
@@ -100,11 +107,17 @@ watch(clientes, () => {
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Clientes" texto="Cliente" :advice="true" @abrirModal="abrirModal"></CatalogosOptionbar>
+    <CatalogosOptionbar titulo="Clientes" texto="Cliente" :advice="true" @abrirModal="abrirModal"
+    :loading="loaderState === null ? false : true"/>
+
     <GenericModal :header="clienteSeleccionado?.id ? 'Editar cliente' : 'Agregar cliente'" :campos="camposCliente"
     :show="showModal" :model-value="clienteSeleccionado" @accept="handleSave"
     @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })"
     @close="() => { showModal = false; clienteSeleccionado = null; }" />
+
+    <ModalData :header="clienteSeleccionado?.id ? 'Datos del Cliente (Solo lectura)' : ''" :campos="camposCliente"
+    :show="showModalData" :model-value="clienteSeleccionado"
+    @close="() => { showModalData = false; clienteSeleccionado = null; }" />
 
     <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
     :class="loaderState ? '': 'py-2 px-5'">
@@ -131,7 +144,8 @@ watch(clientes, () => {
                 :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
                 :columnas="ColumnasCliente" :estado="cliente.user?.estado" :is-fetching="isLoading(cliente.id)"
                 :clickable="true"
-                :view="'clientes'"/>
+                :view="'clientes'"
+                @modal-data="abrirModalData(cliente)"/>
           </template>
 
           <template #pagination>
