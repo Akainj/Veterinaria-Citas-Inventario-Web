@@ -70,23 +70,10 @@ const abrirModal = (trabajador?: Record<string, any>) => {
 };
 
 const handleSave = async (data: Record<string, any>) => {
-
-    // Verificar si es editar o crear
     const id = trabajadorSeleccionado.value?.id;
-
-    // Si tiene id es editar
     if (id) {
-
-        // aqui va editar cuando lo implementes
-        // await actualizarTrabajador(id, data);
-
-    // Si no tiene id es crear
     } else {
-
-        // Poner el loader en loading
         loaderState.value = 'loading';
-
-        // Armar el payload con horarios vacíos
         const nombre = data.nombre;
         const email = data.email;
         const telefono = data.telefono;
@@ -95,13 +82,9 @@ const handleSave = async (data: Record<string, any>) => {
             nombre: nombre,
             email: email,
             telefono: telefono,
-            horarios: []  // ← array vacío, sin horarios al crear
+            horarios: []  
         };
-
-        // Llamar al composable para crear
         const result = await crearTrabajador(payloadNuevoTrabajador);
-
-        // Si result es true fue exitoso, si no fue error
         if (result) {
             loaderState.value = 'success';
         } else {
