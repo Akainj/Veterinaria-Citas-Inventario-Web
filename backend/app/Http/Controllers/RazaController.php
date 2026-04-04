@@ -37,7 +37,8 @@ class RazaController extends Controller
         }
     }
 
-    public function fullAndroid(){
+    public function fullAndroid()
+    {
         try {
             // $this->authorize('viewAny', Raza::class);
             $razas = Raza::with('animal')->get();
@@ -59,11 +60,12 @@ class RazaController extends Controller
     public function index(Request $request)
     {
         try {
-            return $this->Respuesta(
-                $request->user()->load('rol'),
-                'antes del auhtorize',
-                200  
-            );
+            dd([
+                'user' => $request->user(),
+                'rol' => $request->user()?->rol,
+                'hasAdmin' => $request->user()?->hasRol('administrador'),
+                'hasTrabajador' => $request->user()?->hasRol('trabajador'),
+            ]);
             $this->authorize('viewAny', Raza::class);
 
             $query = Raza::with('animal');
@@ -79,7 +81,7 @@ class RazaController extends Controller
                     case 'animal':
                         $query->join('animales', 'razas.animal_id', '=', 'animales.id')
                             ->orderBy('animales.nombre', 'asc')
-                            ->select('razas.*'); 
+                            ->select('razas.*');
                         break;
                 }
             } else {
