@@ -68,17 +68,19 @@ class CitaController extends Controller
     }
 
     public function changeStatus(Request $request, $id){
+       // dd('aqui si llego');
         $request->validate([
             'estado' => 'required|in:agendada,en_proceso,realizada,cancelada',
         ],[
             'estado.required' => 'El campo estado es obligatorio.',
             'estado.in' => 'El campo estado debe ser uno de los siguientes valores: agendada, en_proceso, realizada, cancelada.',
         ]);
-        $cita = Cita::With('mascota')->findOrFail($id);
+        $cita = Cita::With('mascota')->where('id',$id)->first();
         $state = $cita->estado;
         $this->authorize('changeStatus',[$cita,$request]);
             $citaservice = new CitaService();
             $value = $citaservice->changeStatus($cita,$request);
+            
             Event(new AppointmentEvent(['antiguo' => $state, 'nuevo' => $request->estado,'uuid'=>Str::random(13)],$value,$request->user(),'estado'));
             return $this->Respuesta(new CitaResource($value),'cita actualizada',200,null);
         // Lógica para cambiar el estado de una cita a en proceso o a agendada

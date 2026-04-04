@@ -26,7 +26,7 @@ const {
     trabajadores,
     paginacion,
     obtenerTrabajadores,
-    actualizarTrabajador,
+    //actualizarTrabajador,
     crearTrabajador,
     sincronizarHorarios,
 } = useTrabajador();
@@ -70,27 +70,39 @@ const abrirModal = (trabajador?: Record<string, any>) => {
 };
 
 const handleSave = async (data: Record<string, any>) => {
-    let result;
     const id = trabajadorSeleccionado.value?.id;
-
     if (id) {
-        await actualizarTrabajador(id, data);
     } else {
         loaderState.value = 'loading';
+        const nombre = data.nombre;
+        const email = data.email;
+        const telefono = data.telefono;
 
         const payloadNuevoTrabajador = {
-            ...data,
-            horarios: [] // nada de magia rara
+            nombre: nombre,
+            email: email,
+            telefono: telefono,
+            horarios: []  
         };
-
-        result = await crearTrabajador(payloadNuevoTrabajador);
-        loaderState.value = result ? 'success' : 'error';
+        const result = await crearTrabajador(payloadNuevoTrabajador);
+        if (result) {
+            loaderState.value = 'success';
+        } else {
+            loaderState.value = 'error';
+        }
     }
 
+    // Cerrar el modal
     showModal.value = false;
+
+    // Limpiar el trabajador seleccionado
     trabajadorSeleccionado.value = null;
 
-    setTimeout(() => loaderState.value = null, 800);
+    // Quitar el loader después de 800ms
+    window.setTimeout(() => {
+        loaderState.value = null;
+    }, 800);
+
 };
 
 const abrirModalHorarios = (trabajador: any) => {

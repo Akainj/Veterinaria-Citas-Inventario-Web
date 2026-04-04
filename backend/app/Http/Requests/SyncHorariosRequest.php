@@ -19,13 +19,13 @@ class SyncHorariosRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
-     public function rules(): array
-{
-    return [
-        'horarios'   => ['required', 'array'],   // ← quitar min:1
-        'horarios.*' => ['integer', 'exists:horarios,id'],
-    ];
-}
+      public function rules(): array
+    {
+        return [
+            'horarios'   => ['required','array',],
+            'horarios.*' => ['required','integer','exists:horarios,id'],
+        ];
+    }
 
     public function messages(): array
     {
