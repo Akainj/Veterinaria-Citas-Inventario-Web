@@ -6,7 +6,7 @@ import {onMounted,onUnmounted,ref} from 'vue';
 const useUSer = useUserStore();
 const rol = useUSer.getUser.rol;
 const modal = ref<HTMLElement|null>(null);
-const props = defineProps<{
+defineProps<{
     cita:any,
     type:string
 }>()
