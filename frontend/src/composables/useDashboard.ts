@@ -1,4 +1,4 @@
-import {ref, computed} from 'vue';
+import {ref} from 'vue';
 import { dashboardService } from '@/services/DashboardService';
 import { useToast } from './useToast';
 import { Cita } from '@/Types/Cita';
