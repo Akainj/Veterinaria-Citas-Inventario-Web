@@ -70,27 +70,56 @@ const abrirModal = (trabajador?: Record<string, any>) => {
 };
 
 const handleSave = async (data: Record<string, any>) => {
-    let result;
+
+    // Verificar si es editar o crear
     const id = trabajadorSeleccionado.value?.id;
 
+    // Si tiene id es editar
     if (id) {
-        await actualizarTrabajador(id, data);
+
+        // aqui va editar cuando lo implementes
+        // await actualizarTrabajador(id, data);
+
+    // Si no tiene id es crear
     } else {
+
+        // Poner el loader en loading
         loaderState.value = 'loading';
 
+        // Armar el payload con horarios vacíos
+        const nombre = data.nombre;
+        const email = data.email;
+        const telefono = data.telefono;
+
         const payloadNuevoTrabajador = {
-            ...data,
-            horarios: [] // nada de magia rara
+            nombre: nombre,
+            email: email,
+            telefono: telefono,
+            horarios: []  // ← array vacío, sin horarios al crear
         };
 
-        result = await crearTrabajador(payloadNuevoTrabajador);
-        loaderState.value = result ? 'success' : 'error';
+        // Llamar al composable para crear
+        const result = await crearTrabajador(payloadNuevoTrabajador);
+
+        // Si result es true fue exitoso, si no fue error
+        if (result) {
+            loaderState.value = 'success';
+        } else {
+            loaderState.value = 'error';
+        }
     }
 
+    // Cerrar el modal
     showModal.value = false;
+
+    // Limpiar el trabajador seleccionado
     trabajadorSeleccionado.value = null;
 
-    setTimeout(() => loaderState.value = null, 800);
+    // Quitar el loader después de 800ms
+    window.setTimeout(() => {
+        loaderState.value = null;
+    }, 800);
+
 };
 
 const abrirModalHorarios = (trabajador: any) => {
