@@ -2,6 +2,14 @@
 import StatsGrid from '@/components/StatsGrid.vue';
 import CalendarComponent from '@/components/CalendarComponent.vue';
 import CitaCard from '@/components/CitaCard.vue';
+import { useDashboard } from '@/composables/useDashboard';
+import { onMounted } from 'vue';
+
+const {loading, citas, obtenerCitas} = useDashboard();
+
+onMounted(()=>{
+    obtenerCitas();
+});
 
 const ejemploCitas = [
   {
