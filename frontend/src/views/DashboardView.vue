@@ -9,6 +9,7 @@ import {onMounted,onUnmounted,ref,watch, nextTick} from 'vue';
 import {computePosition, shift, flip} from '@floating-ui/dom';
 import {createSocket,adminConnection,userConnection,leaveConnection} from '@/services/broadcastingService.ts';
 import { useRoute } from 'vue-router'
+import ModalConfirm from '@/components/ModalConfirm.vue';
 
 const route = useRoute()
 watch(() => route.path, (newPath) => {
@@ -36,6 +37,9 @@ const visibilityHanddler = (event : MouseEvent)=>{
 
     }
 }
+
+const confirmAction = ref<string | null>('');
+
 onUnmounted(() => {
     window.addEventListener('click', visibilityHanddler, true);
 }),
@@ -89,6 +93,9 @@ onUnmounted(() => {
     leaveConnection(connectionName);
 });
 
+const abrirModalConfirm = () => {
+    confirmAction.value = 'logout';
+};
 
 //const authStore = token();
 async function cerrarSesion(){
@@ -112,6 +119,11 @@ function asRead(notification:any){
 </script>
 
 <template>
+    <ModalConfirm :action="confirmAction !== '' ? 'logout' : ''" 
+    @confirm="cerrarSesion(), confirmAction = ''"
+    @close="confirmAction = ''"
+    />
+
     <div :class="['wrapper-notis', { visible: notifyme }]" id="wrapper-not" ref="notwrapper">
      <div class="text-wrapper" v-for="notification in notifications" >
         <div>
@@ -188,7 +200,8 @@ function asRead(notification:any){
                     </svg>
                     </template>
                 </ButtonVoid>
-                <ButtonVoid texto="Cerrar Sesión" class="ml-2 bg-[#fcf7f2] text-[#b51f1f] border-[#fcf7f2] shadow-2xl hover:bg-[#b51f1f] hover:border-[#b51f1f] hover:text-[#fcf7f2]" @click="cerrarSesion()">
+                <ButtonVoid texto="Cerrar Sesión" class="ml-2 bg-[#fcf7f2] text-[#b51f1f] border-[#fcf7f2] shadow-2xl hover:bg-[#b51f1f] hover:border-[#b51f1f] hover:text-[#fcf7f2]" 
+                @click="abrirModalConfirm">
                     <template #icono-button>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15M12 9l3 3m0 0-3 3m3-3H2.25" />

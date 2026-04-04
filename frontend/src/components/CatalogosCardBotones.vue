@@ -7,7 +7,7 @@ defineProps<{
 const emits = defineEmits<{
     (e: 'cambiarEstado', id: number): void;
     (e: 'editar', id: number): void;
-    (e: 'eliminar', id: number): void;
+    (e: 'modalConfirm'): void;
 }>();
 </script>
 
@@ -43,7 +43,7 @@ const emits = defineEmits<{
             </svg>
         </button>
         <button
-        @click="emits('eliminar', id)" 
+        @click="emits('modalConfirm')" 
         class="btn-eliminar flex items-center justify-center py-3 px-3 rounded-r-md cursor-pointer" 
         :class="isVisible ? 'bg-[#fcf7f2]  text-[#b51f1f] hover:bg-[#b51f1f] hover:text-[#fcf7f2]' : 'bg-[#fcf7f200]  text-[#b51f1fb2] hover:bg-[#b51f1fb2] hover:text-[#fcf7f2]'">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6">
