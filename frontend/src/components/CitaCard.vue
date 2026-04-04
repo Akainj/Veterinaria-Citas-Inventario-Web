@@ -121,7 +121,7 @@ function showModal(){
                     <p class="text-info-card">{{cita.descripcion ?? 'no se especifico un motivo'}}</p>
                     <ButtonAccept v-if="cita.estado==='en_proceso' &&  pinia.getUser.rol!='cliente' && !cita.consulta" :message="'Iniciar consulta'" :state="'en_proceso'" :id="cita.id" @modal='(state:any)=>modalestado(state)'/>
                     <ButtonAccept v-else-if="cita.estado==='agendada' &&  pinia.getUser.rol!='cliente'" :message="'Aceptar'" :state="'agendada'" :id="cita.id" @modal='(state:any)=>modalestado(state)'/>
-                    <ButtonAccept v-else-if="cita.estado==='realizada'" :message="'ver consulta'" :state="'Completada'" :id="cita.id"/>
+                    <ButtonAccept v-else-if="cita.estado==='realizada'" :message="'ver consulta'" :state="'Completada'" :id="cita.id" @modal="citaModal=true"/>
                     <ButtonAccept v-else-if="cita.estado==='en_proceso' && cita.consulta &&  pinia.getUser.rol!='cliente'"  :message="'Generar ficha medica'" :state="'Consulta'" :id="cita.id" @modal='(state:any)=>modalestado(state)'/>
                     <p v-else-if="cita.estado==='cancelada'" class="cancel-text">Cancelada</p>
                 </div>

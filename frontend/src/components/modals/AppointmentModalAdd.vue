@@ -159,7 +159,7 @@ function assignField(){
     fields['tipo'] = CitaInterface.value?.tipo
     fields['horario'] = CitaInterface.value?.horario_trabajador_id
     fields['mascota'] = CitaInterface.value?.mascota_id
-    fields['descripcion'] = CitaInterface.value?.descripcion
+    fields['descripcion'] = CitaInterface.value?.descripcion?.trim();
 }
 async function enviarDatos(){
     assignField()
@@ -176,7 +176,6 @@ async function enviarDatos(){
             emit('enviado',data.value?.message)
         }else{
             const {showToast} = useToast();
-            console.log(data)
             showToast({status:'error',customMessage:data.value.error??data.value.message})
         }
 
@@ -193,7 +192,7 @@ async function enviarDatos(){
                 <div class="form">
                     <div>
                     <div v-if="pinia.getUser.rol != 'cliente'">
-                    <p>Dueño</p>
+                    <p class="text-color font-size-text">Dueño</p>
                     <span class="error">{{errores?.['cliente']}}</span>
                         <v-select
                             :options="clientes??[]"
@@ -222,7 +221,7 @@ async function enviarDatos(){
                         </v-select>    
                     </div>
                     <div>
-                        <p>Mascota</p>
+                        <p class="text-color font-size-text">Mascota</p>
                         <span class="error"> {{errores?.['mascota']}}</span>
                         <v-select
                             :options="mascota?.data?.mascotas??[]"
@@ -237,18 +236,17 @@ async function enviarDatos(){
                         </v-select>
                     </div>
                     <div>
-                        <p>Tipo de cita</p>
+                        <p class="text-color font-size-text">Tipo de cita</p>
                         <span class="error">{{errores?.['tipo']}}</span>
                         <v-select
                             :options="[`medico`,`estetico`,'mixto']"
                             label="tipo"
                             v-model="tipocita"
                             :searchable="false"
-                            placeholder="seleccione un tipo de cita."
-                            :disabled="mascotaDisabled"/>
+                            placeholder="seleccione un tipo de cita."/>
                     </div>
                     <div v-if="pinia.getUser.rol != 'trabajador'">
-                        <p>Trabajador</p>
+                        <p class="text-color font-size-text">Trabajador</p>
                         <span class="error"> {{errores?.['trabajador']}}</span>
                         <v-select
                             :options="trabajador??[]"
@@ -263,7 +261,7 @@ async function enviarDatos(){
                         />
                     </div>
                     <div >
-                        <p>Horario</p>
+                        <p class="text-color font-size-text">Horario</p>
                         <span class="error">{{errores?.['horario']}}</span>
                         <v-select 
                             :options="Hora??[]"
@@ -283,28 +281,28 @@ async function enviarDatos(){
                 </div>
                 <div>
                 <div>
-                    <p>calendario</p>
+                    <p class="text-color font-size-text">calendario</p>
                     <span class="error">{{errores?.['fecha']}}</span>
                     <CalendarComponent :allow-future="true" :isForAppointment="true" v-model:modelValue="fechaCita"   />
                    <!-- <input type="date" name="" value="" v-model="fechaCita">-->
                 </div>
                 
+                
+                </div>
+                </div>
                 <div>
-                    <p>descripcion</p>
+                    <p class="text-color font-size-text">descripcion</p>
                     <span class="error">{{errores?.['descripcion']}}</span>
-                    <textarea class="texttarea-tx"  v-model="descripcion"></textarea>
-                </div>
+                    <textarea class="text-tarea"  v-model="descripcion"></textarea>
                 </div> 
-                </div>
-                   
                
                 <div class="buttons-wrapper">
                 <button type="button"
-                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
-                        @click="enviarDatos">Agendar</button>
+                        class=" btn-hover flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
+                        @click="enviarDatos" :disabled="fetching"><div v-if="fetching" class="loader"></div><span v-else>Aceptar</span></button>
                 <button type="button"
-                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
-                        @click="emit('cerrar')">Cerrar</button>
+                        class=" btn-hover flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
+                        @click="emit('cerrar')" :disabled="fetching">Cerrar</button>
                     
                 </div>
             </form>
@@ -313,10 +311,38 @@ async function enviarDatos(){
 </template>
 
 <style scoped>
+
+.loader {
+    margin:auto;
+  width: 25px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 8px solid #812c8f;
+  animation:
+    l20-1 0.8s infinite linear alternate,
+    l20-2 1.6s infinite linear;
+}
+.btn-hover:hover .loader{
+    border: 8px solid #ffffff;
+}
+@keyframes l20-1{
+   0%    {clip-path: polygon(50% 50%,0       0,  50%   0%,  50%    0%, 50%    0%, 50%    0%, 50%    0% )}
+   12.5% {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100%   0%, 100%   0%, 100%   0% )}
+   25%   {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100% 100%, 100% 100%, 100% 100% )}
+   50%   {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100% 100%, 50%  100%, 0%   100% )}
+   62.5% {clip-path: polygon(50% 50%,100%    0, 100%   0%,  100%   0%, 100% 100%, 50%  100%, 0%   100% )}
+   75%   {clip-path: polygon(50% 50%,100% 100%, 100% 100%,  100% 100%, 100% 100%, 50%  100%, 0%   100% )}
+   100%  {clip-path: polygon(50% 50%,50%  100%,  50% 100%,   50% 100%,  50% 100%, 50%  100%, 0%   100% )}
+}
+@keyframes l20-2{ 
+  0%    {transform:scaleY(1)  rotate(0deg)}
+  49.99%{transform:scaleY(1)  rotate(135deg)}
+  50%   {transform:scaleY(-1) rotate(0deg)}
+  100%  {transform:scaleY(-1) rotate(-135deg)}
+}
     .error{
-        color:red;
-        font-size:12px;
-        font-weight:bold;
+        color: #C0392B;
+        font-size: 12px;
     }
     .buttons-wrapper{
         margin-top:10px;
@@ -326,13 +352,21 @@ async function enviarDatos(){
         justify-content: center;
         gap: 10px;
     }
-    .texttarea-tx{
-        border:1px solid black;
-        border-radius:5px;
-        outline:none;
-        width:280px;
-        resize: none;
-    }
+    .text-tarea{
+    margin-top:10px;
+    outline:none;
+    border: 1px solid #a7825d;
+    color: #3B2A1A;
+    background-color: #f0e6da;
+    border-radius: 8px;
+    resize: none;
+    padding: 8px;
+    width:100%
+}
+.text-tarea:focus{
+    border: 1px solid #BE570D;
+    box-shadow: 0 0 5px rgba(190, 87, 13, 0.5);
+}
     .form{
         gap:1rem;
         width:100%;
@@ -342,7 +376,7 @@ async function enviarDatos(){
     }
     :deep(.vs__dropdown-toggle) {
         width:200px;
-  background-color: #fcf7f2;
+  background-color: #F5EBE0;
   border: 0.5px solid #D4B8A0;
   border-radius: 8px;
   padding: 4px 8px;
@@ -356,7 +390,7 @@ async function enviarDatos(){
     width:200px;
     max-height:200px;
 margin-top:4px;
-  background-color: #fcf7f2;
+  background-color: #F5EBE0;
   border: 0.5px solid #D4B8A0;
 }
 :depp(.vs_no-options){
@@ -414,15 +448,24 @@ margin-top:4px;
         backdrop-filter: blur(1px);
     }
     .wrapper-modal{
+        border-radius:20px;
         overflow-y:auto;
         position: absolute;
         top: 50%;
         left: 50%;
         transform: translate(-50%,-50%);
-        background-color: #e2d2c4;
+        background-color: #F5EFE6;
         padding: 10px 20px;
         height:clamp(200px, 80%, 1200px);
         border-radius: 10px;
         
     }
+    .text-color{
+    color: #a7825d;
+}
+.font-size-text{
+    font-size:14px;
+    margin-top: 3px;
+  margin-bottom: 5px;
+}
 </style>

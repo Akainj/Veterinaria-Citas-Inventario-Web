@@ -28,6 +28,7 @@
     let arrayservicioselected:any=[];
     //let arrayproductosselected:any =[];
     const cita = useCita();
+    const isLoading = ref<boolean>(false);
     const dueño = ref<string>(props.cita.mascota.cliente.user.nombre);
     const mascota = ref<string>(props.cita.mascota.nombre);
     //const animal = ref<string>(props.cita.mascota.raza.animal.perro)
@@ -72,7 +73,6 @@
         if(!data.data){
             const {showToast} = useToast()
             showToast({status:'warning',customMessage:data.message})
-            console.log(data.message);
         }
     })
 
@@ -80,7 +80,6 @@
         if(!data.data){
             const {showToast} = useToast()
             showToast({status:'warning',customMessage:data.message})
-            console.log(data.message);
         }
     })
 
@@ -147,13 +146,13 @@
             delete errores[key];
         });
         fields['servicios']=consultaobject.servicios.length.toString();
-        fields['prediagnostico'] = consultaobject.pre_diagnostico;
-        fields['indicaciones']=consultaobject.indicaciones
-        fields['descripcion']=consultaobject.descripcion_consulta 
+        fields['prediagnostico'] = consultaobject.pre_diagnostico?.trim();
+        fields['indicaciones']=consultaobject.indicaciones?.trim();
+        fields['descripcion']=consultaobject.descripcion_consulta?.trim();
         consultaobject.servicios.forEach(service => {
             if(service.precio_servicio!=undefined && service.detalles_servicio!=undefined){
                 fields[`${service.servicio_id} precio_servicio`] = service?.precio_servicio.toString()
-                fields[`${service.servicio_id} detalles_servicio`] = service?.detalles_servicio.toString() 
+                fields[`${service.servicio_id} detalles_servicio`] = service?.detalles_servicio.toString()?.trim() 
             }
             
             service.productos.forEach(product => {
@@ -186,11 +185,14 @@
                     return {...resto,productos};
                 })
             }
+       isLoading.value = true;
        const respuesta = await cita.consultaUpdate(props.cita.consulta.id,obj)
+       isLoading.value=false;
        if(respuesta.statusCode.value == 200){
         emit('creado');
        }else{
-        
+        const {showToast} = useToast();
+            showToast({status:'error',customMessage:respuesta?.data?.value?.message ??respuesta?.data?.value?.error })
        }
       }
     }
@@ -249,7 +251,6 @@
         producto.tipo_venta = '';
         calcularSubtotal(producto, servicewrapper);
     }
-
     </script>
 
     <template>
@@ -303,8 +304,9 @@
                     class="select-servicio"
                     :options="servicios.data?.data??[]"
                     :key="servicios.data?.data?.length"
+                    :loading="servicios.isFetching"
                     :calculate-position=" withPopper"
-                            append-to-body
+                    append-to-body
                     
                     @option:selected ='(selectedOption:any)=>cosaseleccionada(selectedOption)'
                     :getOptionLabel="(object:any)=>object.nombre"
@@ -407,11 +409,11 @@
                     </div>
                     <div class="btn-wrapper">
                     <button type="button"
-                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
-                        @click="enviarDatos">Enviar</button>
+                        class=" btn-hover flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
+                        @click="enviarDatos" :disabled="isLoading"><div v-if="isLoading" class="loader"></div><span v-else>Aceptar</span></button>
                     <button type="button"
                         class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
-                        @click="emit('cerrar')">Cancelar</button>
+                        @click="emit('cerrar')" :disabled="isLoading">Cancelar</button>
                         <!--<button type="submit" @click="enviarDatos">Enviar</button>
                         <button type="button" @click="emit('cerrar')">Cancelar</button>-->
                     </div>
@@ -422,6 +424,34 @@
     </template>
 
 <style scoped>
+.loader {
+    margin:auto;
+  width: 25px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 8px solid #812c8f;
+  animation:
+    l20-1 0.8s infinite linear alternate,
+    l20-2 1.6s infinite linear;
+}
+.btn-hover:hover .loader{
+    border: 8px solid #ffffff;
+}
+@keyframes l20-1{
+   0%    {clip-path: polygon(50% 50%,0       0,  50%   0%,  50%    0%, 50%    0%, 50%    0%, 50%    0% )}
+   12.5% {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100%   0%, 100%   0%, 100%   0% )}
+   25%   {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100% 100%, 100% 100%, 100% 100% )}
+   50%   {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100% 100%, 50%  100%, 0%   100% )}
+   62.5% {clip-path: polygon(50% 50%,100%    0, 100%   0%,  100%   0%, 100% 100%, 50%  100%, 0%   100% )}
+   75%   {clip-path: polygon(50% 50%,100% 100%, 100% 100%,  100% 100%, 100% 100%, 50%  100%, 0%   100% )}
+   100%  {clip-path: polygon(50% 50%,50%  100%,  50% 100%,   50% 100%,  50% 100%, 50%  100%, 0%   100% )}
+}
+@keyframes l20-2{ 
+  0%    {transform:scaleY(1)  rotate(0deg)}
+  49.99%{transform:scaleY(1)  rotate(135deg)}
+  50%   {transform:scaleY(-1) rotate(0deg)}
+  100%  {transform:scaleY(-1) rotate(-135deg)}
+}
 .btn-wrapper{
     margin-top:20px;
         width:100%;
@@ -579,12 +609,13 @@ textarea{
             backdrop-filter: blur(1px);
         }
         .wrapper-modal{
+            border-radius:20px;
             width:clamp(300px,80%,900px);
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%,-50%);
-            background-color: #F9F5F0;
+            background-color: #F5EFE6;
             padding: 10px 20px;
             overflow-y:auto;
             max-height:80dvh;
