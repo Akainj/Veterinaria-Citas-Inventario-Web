@@ -54,6 +54,9 @@ const routes: RouteRecordRaw[] = [
       path: 'perfil',
       name: 'perfil',
       component: () => import('../views/perfil/PerfilView.vue'),
+      meta: {
+        requiresAuth: true
+      },
       },
       {
         path: 'perfil/mascotas',
