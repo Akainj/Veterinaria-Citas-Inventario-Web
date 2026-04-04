@@ -26,7 +26,7 @@ const {
     trabajadores,
     paginacion,
     obtenerTrabajadores,
-    actualizarTrabajador,
+    //actualizarTrabajador,
     crearTrabajador,
     sincronizarHorarios,
 } = useTrabajador();
