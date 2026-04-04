@@ -9,8 +9,8 @@ import FichaModal from '@/components/modals/FichaModal.vue';
 import CitaModal from '@/components/modals/CitaModal.vue';
 const Nav = ref<HTMLElement | null>(null)
 const isOpen = ref(false);
-onMounted(() =>document.addEventListener('click',enventHandlernav));
-onUnmounted(()=>document.addEventListener('click',enventHandlernav));
+onMounted(() =>document.addEventListener('click',enventHandlernav, true));
+onUnmounted(()=>document.addEventListener('click',enventHandlernav, true));
 
 
 const pinia = useUserStore();
