@@ -167,4 +167,5 @@ watch(animales, () => {
 .fade-tabla-leave-to {
   opacity: 0;
 }
+
 </style>
