@@ -124,7 +124,7 @@ const resetModal = () => {
 <template>
     <div class="modal-fondo fixed inset-0 bg-black/40 z-[999] backdrop-blur-sm transition-all duration-300"
         :class="{ 'opacity-100 visible': isActive, 'opacity-0 invisible': !isActive }" @click="cerrarModal">
-        <div class="modal-wrapper fixed w-[90%] max-w-[540px] max-h-[90vh] transition-all duration-300 gap-20 flex flex-col"
+        <div class="modal-wrapper fixed max-h-[90vh] transition-all duration-300 gap-20 flex flex-col"
             :class="{
                 'opacity-100 visible -translate-x-1/2 -translate-y-1/2 scale-100 top-1/2 left-1/2': isActive,
                 'opacity-0 invisible': !isActive
@@ -134,11 +134,11 @@ const resetModal = () => {
             <div
                 class="modal-contenido rounded-[20px] p-5 bg-[#e2d2c4] shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex flex-col max-h-[90vh]">
                 <!-- Header -->
-                <h2 class="text-3xl font-extrabold text-[#523013] mb-4">{{ header }}</h2>
+                <h2 class="text-2xl font-extrabold text-[#523013] mb-4">{{ header }}</h2>
 
                 <!-- Contenedor scrolleable de campos por si se extiende mucho-->
                 <div class="flex-1 overflow-y-auto pr-2 -mr-2">
-                     <form class="grid gap-x-3" :class="campos.length > 4 ? 'grid-cols-2' : 'grid-cols-1'">
+                     <form class="grid gap-x-3" :class="campos.length > 4 ? 'grid-cols-2 w-[80vh] max-w-[80vh]' : 'grid-cols-1 w-[90vh] max-w-[540px]'">
                         <div v-for="campo in campos" :key="campo.modelKey" class="campos-form" :class="{ 'col-span-2': campo.type === 'textarea' && campos.length > 4}">
                             <label class="block text-[#523013] mb-[6px] font-bold">
                                 {{ campo.label }}

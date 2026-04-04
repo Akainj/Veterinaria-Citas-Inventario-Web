@@ -112,7 +112,7 @@ class AuthController extends Controller
         
     }
 
-    public function CreateTrabajador(CreateTrabajadorRequest $request)
+    /*public function CreateTrabajador(CreateTrabajadorRequest $request)
     {
        $data = DB::transaction(function() use ($request){
          $user = User::create([
@@ -132,7 +132,34 @@ class AuthController extends Controller
         return $this->Respuesta([
         'usuario' => $data['usuario']->load('trabajador.horarios')
         ]); 
-    }
+    }*/
+
+    public function CreateTrabajador(CreateTrabajadorRequest $request)
+    {
+        $data = DB::transaction(function() use ($request) {
+        $user = User::create([
+            'nombre'   => $request->nombre,
+            'telefono' => $request->telefono,
+            'email'    => $request->email,
+            'rol_id'   => '2',
+            'estado'   => 'pendiente',
+        ]);
+
+        $trabajador = $user->trabajador()->create();
+
+        if (!empty($request->horarios)) {
+            $trabajador->horarios()->attach($request->horarios);
+        }
+
+        return [
+            'usuario' => $user
+        ];
+    });
+
+    return $this->Respuesta([
+        'usuario' => $data['usuario']->load('trabajador.horarios')
+    ]);
+}
     
     public function VerificarCuenta(Request $request){
         $token = Token::with('user')->where('token','=',hash('sha256',$request->header('token')))->first();
@@ -204,6 +231,7 @@ class AuthController extends Controller
 
     public function ReclamarCuenta(Request $request){
         $user = User::where('email','=',$request->email)->where('telefono','=',$request->telefono)->first();
+
         if(!$user){
             return $this->Respuesta(null,'error al generar el token',400,'user not found');
         }

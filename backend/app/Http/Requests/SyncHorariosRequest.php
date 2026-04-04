@@ -22,7 +22,7 @@ class SyncHorariosRequest extends FormRequest
       public function rules(): array
     {
         return [
-            'horarios'   => ['required','array','min:1'],
+            'horarios'   => ['required','array',],
             'horarios.*' => ['required','integer','exists:horarios,id'],
         ];
     }

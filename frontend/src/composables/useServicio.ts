@@ -37,12 +37,12 @@ export function useServicio() {
                     customMessage: 'No tienes permiso para ver los servicios'
                 });
             }
-
-            servicios.value = data.value?.data.data ?? [];
+        
+            servicios.value = data.value?.data?.data ?? [];
             paginacion.value = data.value?.data?.paginacion ?? { current_page: 1, last_page: 1 };
 
-            if (servicios.value.length === 0 && paginacion.value.current_page > 1) {
-                await obtenerServicios(paginacion.value.current_page - 1);
+            if (servicios.value.length === 0 && page > 1) {
+                await obtenerServicios(page - 1);
             }
             return true;
         } catch (e) {
@@ -57,18 +57,21 @@ export function useServicio() {
     }
 
     const eliminarServicio = async (id: number, page: number = 1) => {
+        let success = false;
         try {
             const { response } = await servicioService.delete(id);
             showToastFromCode(response.value?.status ?? 500, 'servicio');
 
-            if (response.value?.ok) {
-                await obtenerServicios(page);
-            }
+            success = await obtenerServicios(page);
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error eliminando el servicio'
             });
+        } finally {
+            loading.value = false;
+        
+            return success;
         }
     }
 
@@ -93,17 +96,21 @@ export function useServicio() {
     }
 
     const storeServicio = async (data: any, page: number = 1) => {
+        let success = false;
         try {
             const { response } = await servicioService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'servicio');
             if (response.value?.ok) {
-                await obtenerServicios(page);
+                success = await obtenerServicios(page);
             }
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error creando servicio'
             });
+        } finally {
+            loading.value = false;
+            return success;
         }
     }
 

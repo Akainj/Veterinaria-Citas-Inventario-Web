@@ -20,7 +20,7 @@ const emit = defineEmits<{
         <p> hohola como la</p>
        </div>
     </div>-->
-    <button type="button" class="btn-style" @click="emit('modal',state)">
+    <button type="button" class="btn-style" @click.stop="emit('modal',state)">
         {{props.message}}
     </button>
 </template>

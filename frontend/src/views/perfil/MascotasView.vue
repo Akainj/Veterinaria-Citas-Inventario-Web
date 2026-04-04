@@ -12,10 +12,12 @@ import Pagination from '@/components/Pagination.vue';
 import CatalogosContainer from '@/components/CatalogosContainer.vue';
 import { useUserStore } from '@/stores/user';
 import Loader from '@/components/Loader.vue';
+import ModalData from '@/components/ModalData.vue';
 
 const { showToast } = useToast();
 const { isLoading, setLoading, clearLoading } = useItemLoading();
 const showModal = ref(false);
+const showModalData = ref(false);
 const mascotaSeleccionada = ref<any>(null);
 
 const modalHeader = computed(() =>
@@ -85,13 +87,14 @@ const loaderState = ref<string | null>('loading');
 onMounted(async () => {
   loaderState.value = 'loading';
   const success = await obtenerMascotas();
-  loaderState.value = success ? 'success' : 'error';
 
   await Promise.all([
     getFullList(),
     getFullListRazas(),
     getFullClientes()
   ]);
+
+  loaderState.value = success ? 'success' : 'error';
 
   window.setTimeout(() => {
       loaderState.value = null;
@@ -116,26 +119,48 @@ const abrirModal = (m?: any) => {
   showModal.value = true;
 };
 
+const abrirModalData = (m?: any) => {
+  mascotaSeleccionada.value = m?.id
+    ? { ...m }
+    : { visibilidad: 'visible', animal_id: animalList.value[0]?.id || null };
+
+  showModalData.value = true;
+};
+
 const handleSave = async (data: any) => {
   console.log(data);
   const id = mascotaSeleccionada.value?.id;
 
+  let result;
   if (id) {
     setLoading(id, true);
     await editarMascota(id, data, paginacion.value.current_page);
     clearLoading(id);
   } else {
-    await storeMascota(data, paginacion.value.current_page);
+    loaderState.value = 'loading';
+    result = await storeMascota(data, paginacion.value.current_page);
+    result ? loaderState.value = 'success' : loaderState.value = 'error';
   }
+
+  window.setTimeout(() => {
+    loaderState.value = null;
+  }, 800);
 
   showModal.value = false;
   mascotaSeleccionada.value = null;
 };
 
 const handleEliminar = async (id: number) => {
+  let result;
+  loaderState.value = 'loading';
   setLoading(id, true);
-  await eliminarMascota(id, paginacion.value.current_page);
+  result = await eliminarMascota(id, paginacion.value.current_page);
   clearLoading(id);
+  result ? loaderState.value = 'success' : loaderState.value = 'error';
+
+  window.setTimeout(() => {
+    loaderState.value = null;
+  }, 800);
 };
 
 const handleCambiarEstado = async (id: number) => {
@@ -183,7 +208,8 @@ watch(mascotas, () => {
 </script>
 
 <template>
-  <CatalogosOptionbar titulo="Mascotas" texto="Mascota" @abrirModal="abrirModal" />
+  <CatalogosOptionbar titulo="Mascotas" texto="Mascota" :advice="true" @abrirModal="abrirModal" 
+  :loading="loaderState === null ? false : true"/>
 
   <GenericModal
     :header="modalHeader"
@@ -195,12 +221,25 @@ watch(mascotas, () => {
     @invalid="showToast({ status: 'warning', customMessage: $event })"
   />
 
+  <ModalData :header="mascotaSeleccionada?.id ? 'Datos de la Mascota (Solo lectura)' : ''" :campos="camposMascota"
+    :show="showModalData" :model-value="mascotaSeleccionada"
+    @close="() => { showModalData = false; mascotaSeleccionada = null; }" />
+
   <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
   :class="loaderState ? '': 'py-2 px-5'">
     <Transition name="fade-tabla" mode="out-in">
       <div v-if="loaderState != null" class="w-full h-full flex justify-center items-center">
         <Loader :state="loaderState" />
       </div>
+      <div v-else-if="loaderState === null && mascotas.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="size-6">
+                        <circle cx="11" cy="4" r="2" />
+                        <circle cx="18" cy="8" r="2" />
+                        <circle cx="20" cy="16" r="2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />
+                    </svg>
+            <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Mascotas. Intenta agregar una.</p>
+        </div>
       <div v-else class="w-full h-full flex flex-col min-h-0">
         <CatalogosContainer>
           <template #headers v-if="loaderState === null">
@@ -218,9 +257,11 @@ watch(mascotas, () => {
                   :columnas="MascotaColumns"
                   :isVisible="m.visibilidad === 'visible'"
                   :is-fetching="isLoading(m.id)"
+                  :clickable="true"
                   @cambiarEstado="handleCambiarEstado"
                   @eliminar="handleEliminar"
                   @editar="abrirModal(m)"
+                  @modal-data="abrirModalData(m)"
                 />
           </template>
 

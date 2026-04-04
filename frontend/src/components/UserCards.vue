@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Columna } from '@/interfaces/CardColumn';
 import UsersCardButton from './UsersCardButton.vue';
+
 defineProps<{
     item: Record<string, any>;
     numero: number;
@@ -8,11 +9,13 @@ defineProps<{
     estado: string;
     isFetching: boolean;
     view?: string;
+    clickable?: boolean;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
     (e: 'asignarHorario', id: number): void;
     (e: 'showMascotas', id: number): void;
+    (e: 'modalData', id: number): void;
 }>();
 
 const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
@@ -47,7 +50,12 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
             </div>
         </div>
         <div v-else class="flex items-center w-full h-16 rounded-md shadow-sm overflow-hidden"
-            :class="estado==='registrado' ? 'bg-[#fcf7f2] text-[#523013]' : 'bg-[#fcf7f290] text-[#523013b2]'">
+            :class="[
+                estado === 'registrado' ? 'bg-[#fcf7f2] text-[#523013]' : 'bg-[#fcf7f290] text-[#523013b2]',
+                clickable ? 'hover:scale-97 hover:cursor-pointer' : ''
+            ]"
+           @click="clickable ? emit('modalData', item.id) : null"
+            >
 
             <div class="flex justify-center items-center h-full w-16 font-extrabold text-base"
                 :class="estado==='registrado' ? 'bg-[#dc7474] text-[#fcf7f2]' : 'bg-[#812c8fb2] text-[#fcf7f290]'">
@@ -58,8 +66,11 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
                 <div v-for="c in columnas" :key="c.key"
                     class="flex-1 flex justify-center font-extrabold text-base text-center min-w-0 px-2">
                     <template v-if="c.key === 'opciones'">
-                        <UsersCardButton :id="item.id" :estado="estado" :view="view" @showMascotas="$emit('showMascotas', item.id)"
-                            @asignarHorario="$emit('asignarHorario', item.id)" />
+                        <div @click.stop>
+                        <UsersCardButton :id="item.id" :estado="estado" :view="view" 
+                            @showMascotas="emit('showMascotas', item.id)"
+                            @asignarHorario="emit('asignarHorario', item.id)" />
+                        </div>
                     </template>
                     <template v-else>
                         <span class="whitespace-normal break-words truncate px2">

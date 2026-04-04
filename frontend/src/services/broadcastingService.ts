@@ -2,8 +2,8 @@ import { useUserStore } from '@/stores/user';
 import { token } from '@/stores/auth';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
-window.Pusher = Pusher;
-
+window.Pusher  = Pusher;
+const channels = new Map<string,string>();
 const UserStore = useUserStore();
 export const createSocket = () => {
     const AuthStore = token();
@@ -12,7 +12,7 @@ export const createSocket = () => {
         key: import.meta.env.VITE_REVERB_APP_KEY,
         wsHost: import.meta.env.VITE_REVERB_HOST,
         wsPort: import.meta.env.VITE_REVERB_PORT,
-        forceTLS: true,
+        forceTLS: false,
         enabledTransports: ['ws', 'wss'],
         authEndpoint: import.meta.env.VITE_AUTH_ENDPOINT,
         auth: {
@@ -24,23 +24,34 @@ export const createSocket = () => {
 }
 
 
-export function adminConnection(callback: (e: any) => void): void {
-
-    window.Echo.private(`App.Appointment.Admin.${UserStore.getUser.id}`)
-        .listen('.AppointmentEvent', (e: any) => {
-            callback(e);
-        });
+export function adminConnection(callback: (e:any)=>void):void{
+    console.log('connection admin')
+const channelName = `App.Appointment.Admin.${UserStore.getUser.id}`;
+   const channel =  window.Echo.private(channelName)
+    .listen('.AppointmentEvent',(e:any)=>{
+        callback(e);
+    });
+    channels.set(channelName, channel);
 }
 
 
-export function userConnection(callback: (e: any) => void): void {
-    window.Echo.private(`App.Appointment.User.${UserStore.getUser.id}`)
-        .listen('.AppointmentEvent', (e: any) => {
-            callback(e);
-        });
+
+export function userConnection(callback: (e:any)=>void):void{
+    console.log('connection user')
+    const channelName = `App.Appointment.User.${UserStore.getUser.id}`;
+    const channel = window.Echo.private(channelName)
+    .listen('.AppointmentEvent',(e:any)=>{
+        callback(e);
+    });
+    channels.set(channelName, channel);
 }
 
 
-export function leaveConnection(connectionName: String) {
-    window.Echo.leavePrivate(connectionName);
+export function leaveConnection(connectionName:string){
+    console.log('the connection has been stopped');
+    if(channels.has(connectionName)){
+        window.Echo.leave(connectionName);
+        channels.delete(connectionName);
+    }
+    
 }

@@ -70,29 +70,41 @@ const handleToggle = async (id: number) => {
 };
 
 const handleSave = async (data: Record<string, any>) => {
+    let result;
     const id = servicioSeleccionado.value?.id;
     if (id) setLoading(id, true);
     try {
         if (id) {
             await editarServicio(id, data, paginacion.value.current_page);
         } else {
-            await storeServicio(data, paginacion.value.current_page);
+            loaderState.value = 'loading';
+            result = await storeServicio(data, paginacion.value.current_page);
+            result ? loaderState.value = 'success' : loaderState.value = 'error';
         }
     } finally {
         if (id) clearLoading(id);
         showModal.value = false;
         servicioSeleccionado.value = null;
+        window.setTimeout(() => {
+            loaderState.value = null;
+        }, 800);  
     }
 };
 
 const handleEliminar = async (id: number) => {
+    let result;
+    loaderState.value = 'loading';
     setLoading(id, true);
     try {
-        await eliminarServicio(id, paginacion.value.current_page);
+        result = await eliminarServicio(id, paginacion.value.current_page);
     } finally {
         clearLoading(id);
-    }
-};
+        result ? loaderState.value = 'success' : loaderState.value = 'error';
+        window.setTimeout(() => {
+            loaderState.value = null;   
+        }, 800);
+    };
+}
 
 const calculatedPage = ref(1);
 
@@ -102,7 +114,8 @@ watch(servicios, () => {
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Servicios" texto="Servicio" @abrirModal="abrirModal" />
+    <CatalogosOptionbar titulo="Servicios" texto="Servicio" :advice="false" @abrirModal="abrirModal" 
+    :loading="loaderState === null ? false : true"/>
     <GenericModal
         :header="servicioSeleccionado?.id ? 'Editar servicio' : 'Agregar servicio'"
         :campos="CamposServicios"
@@ -116,10 +129,13 @@ watch(servicios, () => {
     <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
     :class="loaderState ? '': 'py-2 px-5'">
         <Transition name="fade-tabla" mode="out-in">
-        <div v-if="loaderState != null" class="w-full h-full flex justify-center items-center">
+        <div v-if="loaderState !== null" class="w-full h-full flex justify-center items-center">
             <Loader :state="loaderState" />
         </div>
-
+        <div v-else-if="loaderState === null && servicios.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shower-head-icon lucide-shower-head"><path d="m4 4 2.5 2.5"/><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7"/><path d="M15 5 5 15"/><path d="M14 17v.01"/><path d="M10 16v.01"/><path d="M13 13v.01"/><path d="M16 10v.01"/><path d="M11 20v.01"/><path d="M17 14v.01"/><path d="M20 11v.01"/></svg>
+            <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Servicios. Intenta agregar uno.</p>
+        </div>
         <div v-else class="w-full h-full flex flex-col min-h-0">
             <CatalogosContainer>
                 <template #headers v-if="loaderState === null">

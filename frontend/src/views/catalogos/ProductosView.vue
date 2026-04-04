@@ -11,9 +11,11 @@ import { useItemLoading } from '@/composables/loadingItem';
 import CatalogosContainer from '@/components/CatalogosContainer.vue';
 import Pagination from '@/components/Pagination.vue';
 import Loader from '@/components/Loader.vue';
+import ModalData from '@/components/ModalData.vue';
 
 const { showToast, ToastStatus } = useToast();
 const showModal = ref<boolean>(false);
+const showModalData = ref<boolean>(false);
 const productoSeleccionado = ref<Record<string, any> | null>(null);
 const {
   isLoading,
@@ -65,6 +67,15 @@ const abrirModal = (producto: Record<string, any> | null = null) => {
   showModal.value = true;
 };
 
+const abrirModalData = (producto: Record<string, any> | null = null) => {
+  if (producto) {
+    productoSeleccionado.value = producto;
+  } else {
+    productoSeleccionado.value = { visibilidad: 'visible' };
+  }
+  showModalData.value = true;
+};
+
 const modalHeader = computed(() => {
   if (productoSeleccionado.value) {
     if (productoSeleccionado.value.id) {
@@ -96,12 +107,14 @@ const handleSave = async (data: Record<string, any>) => {
   if (id) {
     setLoading(id, true);
   }
-  
+  let result;
   try {
     if (id) {
       await editarProducto(id, data);
     } else {
-      await storeProducto(data);
+      loaderState.value = 'loading';
+      result = await storeProducto(data);
+      result ? loaderState.value = 'success' : loaderState.value = 'error';
     }
     await obtenerProductos(paginaActual.value); 
   } finally {
@@ -110,8 +123,26 @@ const handleSave = async (data: Record<string, any>) => {
     }
     showModal.value = false;
     productoSeleccionado.value = null;
+    window.setTimeout(() => {
+      loaderState.value = null;
+    }, 800);
   }
 };
+
+const handleEliminar = async (id: number) => {
+    let result;
+    loaderState.value = 'loading';
+    setLoading(id, true);
+    try {
+        result = await eliminarProducto(id);
+    } finally {
+        clearLoading(id);
+        result ? loaderState.value = 'success' : loaderState.value = 'error';
+        window.setTimeout(() => {
+            loaderState.value = null;
+        }, 800);
+    }
+}
 
 const calculatedPage = ref(1); 
 
@@ -121,7 +152,8 @@ watch(productos, () => {
 </script>
 
 <template>
-  <CatalogosOptionbar titulo="Productos" texto="Producto" @abrirModal="abrirModal" />
+  <CatalogosOptionbar titulo="Productos" texto="Producto" :advice="true" @abrirModal="abrirModal" 
+  :loading="loaderState === null ? false : true"/>
   <GenericModal 
     :header="modalHeader" 
     :campos="camposProducto"
@@ -131,13 +163,20 @@ watch(productos, () => {
     @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })"
     @close="() => { showModal = false; productoSeleccionado = null; }" />
 
+    <ModalData :header="productoSeleccionado?.id ? 'Datos del Producto (Solo lectura)' : ''" :campos="camposProducto"
+    :show="showModalData" :model-value="productoSeleccionado"
+    @close="() => { showModalData = false; productoSeleccionado = null; }" />
+
     <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
     :class="loaderState ? '': 'py-2 px-5'">
         <Transition name="fade-tabla" mode="out-in">
         <div v-if="loaderState != null" class="w-full h-full flex justify-center items-center">
             <Loader :state="loaderState" />
         </div>
-
+        <div v-else-if="loaderState === null && productos.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart-icon lucide-shopping-cart"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Productos. Intenta agregar uno.</p>
+        </div>
         <div v-else class="w-full h-full flex flex-col min-h-0">
           <CatalogosContainer>
             <template #headers v-if="loaderState === null">
@@ -155,9 +194,11 @@ watch(productos, () => {
               :columnas="ProductoColumns" 
               :isVisible="producto.visibilidad === 'visible'"
               :is-fetching="isLoading(producto.id)"
+              :clickable="true"
               @cambiarEstado="handleToggle" 
-              @eliminar="eliminarProducto"
+              @eliminar="handleEliminar"
               @editar="abrirModal(producto)" 
+              @modal-data="abrirModalData(producto)"
             />
             </template>
 

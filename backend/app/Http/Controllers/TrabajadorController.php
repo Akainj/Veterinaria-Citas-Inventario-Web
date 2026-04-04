@@ -11,10 +11,17 @@ use App\Models\User;
 use App\Traits\ApiResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Horario;
 
 class TrabajadorController extends Controller
 {
     use ApiResponse;
+
+    public function getHorarios()
+   {
+        $horarios = Horario::all();
+        return $this->Respuesta($horarios, 'Horarios obtenidos correctamente', 200, null);
+    }
 
     public function index()
     {

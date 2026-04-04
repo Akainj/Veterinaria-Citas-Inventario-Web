@@ -43,7 +43,7 @@ onMounted(async () => {
 
     window.setTimeout(() => {
         loaderState.value = null;
-    }, 1100);
+    }, 800);
 });
 
 const cambiarPagina = async (page: number) => {
@@ -53,7 +53,7 @@ const cambiarPagina = async (page: number) => {
 
   window.setTimeout(() => {
       loaderState.value = null;
-  }, 1100);
+  }, 800);
 }
 
 const abrirModal = (raza?: Record<string, any>) => {
@@ -64,16 +64,22 @@ const abrirModal = (raza?: Record<string, any>) => {
 const handleSave = async (data: Record<string, any>) => {
     const id = razaSeleccionada.value?.id;
     if (id) setLoading(id, true);
+    let result;
     try {
         if (id) {
             await editarRaza(id, data, paginacion.value.current_page);
         } else {
-            await guardarRaza(data, paginacion.value.current_page);
+            loaderState.value = 'loading';
+            result = await guardarRaza(data, paginacion.value.current_page);
+            result ? loaderState.value = 'success' : loaderState.value = 'error';
         }
     } finally {
         if (id) clearLoading(id);
         showModal.value = false;
         razaSeleccionada.value = null;
+        window.setTimeout(() => {
+            loaderState.value = null;
+        }, 800);
     }
 };
 
@@ -87,11 +93,17 @@ const handleToggle = async (id: number) => {
 };
 
 const handleEliminar = async (id: number) => {
+    let result;
+    loaderState.value = 'loading';
     setLoading(id, true);
     try {
-        await eliminarRaza(id, paginacion.value.current_page);
+        result = await eliminarRaza(id, paginacion.value.current_page);
     } finally {
         clearLoading(id);
+        result ? loaderState.value = 'success' : loaderState.value = 'error';
+        window.setTimeout(() => {
+            loaderState.value = null;
+        }, 800);
     }
 }
 
@@ -118,7 +130,8 @@ watch(razas, () => {
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Razas" texto="Raza" @abrirModal="abrirModal"></CatalogosOptionbar>
+    <CatalogosOptionbar titulo="Razas" texto="Raza" :advice="false" @abrirModal="abrirModal" 
+    :loading="loaderState === null ? false : true"/>
     <GenericModal :header="razaSeleccionada?.id ? 'Editar raza' : 'Agregar raza'" :campos="camposFormulario"
         :show="showModal" :model-value="razaSeleccionada" @close="showModal = false" @accept="handleSave"
         @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })" />
@@ -129,7 +142,10 @@ watch(razas, () => {
         <div v-if="loaderState != null" class="w-full h-full flex justify-center items-center">
             <Loader :state="loaderState" />
         </div>
-
+        <div v-else-if="loaderState === null && razas.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rat-icon lucide-rat"><path d="M13 22H4a2 2 0 0 1 0-4h12"/><path d="M13.236 18a3 3 0 0 0-2.2-5"/><path d="M16 9h.01"/><path d="M16.82 3.94a3 3 0 1 1 3.237 4.868l1.815 2.587a1.5 1.5 0 0 1-1.5 2.1l-2.872-.453a3 3 0 0 0-3.5 3"/><path d="M17 4.988a3 3 0 1 0-5.2 2.052A7 7 0 0 0 4 14.015 4 4 0 0 0 8 18"/></svg>
+            <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Razas. Intenta agregar una.</p>
+        </div>
         <div v-else class="w-full h-full flex flex-col min-h-0">
             <CatalogosContainer>
                 <template #headers v-if="loaderState === null">

@@ -1,12 +1,12 @@
     <script setup lang='ts'>
-    import {ref,reactive} from 'vue';
+    import {ref,reactive,watch} from 'vue';
     import type {consultafinalInterface,ProductoWrapper,serviceWrapper} from '@/interfaces/CitaForm.ts';
     import vSelect from 'vue-select';
     import 'vue-select/dist/vue-select.css';
     import { createPopper } from '@popperjs/core'
     import {useCita} from '@/composables/useCita.ts';
     import {ConsultaValidator} from '@/validations/AuthValidation.ts';
-
+    import {useToast} from '@/composables/useToast.ts';
     const props = defineProps<{
         cita:any
     }>();
@@ -44,34 +44,11 @@
         pre_diagnostico:prediagnostico.value,
         descripcion_consulta:descripcion_consulta.value,
         indicaciones: indicaciones.value,
-        total_servicios: 0, //--> cambiar esto a un computable
-        total_producto: 0, //--> cambiar esto a un computable
-        total: 0, //->cambiar esto a un computable
+        total_servicios: 0,
+        total_producto: 0, 
+        total: 0, 
         servicios: []
     });
-    /*
-    watchEffect(()=>{
-        consultaobject.pre_diagnostico = prediagnostico.value
-        consultaobject.descripcion_consulta=descripcion_consulta.value
-        consultaobject.indicaciones= indicaciones.value
-
-
-    })
-*/
-
-    /*
-    watch(()=>consultaobject.servicios,(servicios)=>{
-        servicios.forEach(servicio => {
-            servicio.precio_producto = 0;
-            servicio.productos.forEach(producto => {
-                calcularSubtotal(producto)
-            // servicio.precio_producto+=calcularSubtotal(producto)
-            });
-
-        });
-        
-    },{deep:true})
-    */
 
     function calcularSubtotal(producto:any,servicio:any){
         if(!producto.tipo_venta || !producto.cantidad ||isNaN(producto.cantidad)){
@@ -88,20 +65,32 @@
             producto.subtotal=0;
         }
         servicio.precio_producto = servicio.productos.reduce((sum:any,p:any)=>sum+p.subtotal,0)
-        servicio.total = Number(servicio.precio_producto ) + Number(servicio.precio_Servicio);
+        servicio.total = Number(servicio.precio_producto ) + Number(servicio.precio_servicio);
         calcularTotal()
     }
-    //myserviceobject?.productos.push(myproductobject)
-    //consultaobject?.servicios.push(myserviceobject)
+    watch(()=>productos.value.data,(data)=>{
+        if(!data.data){
+            const {showToast} = useToast()
+            showToast({status:'warning',customMessage:data.message})
+            console.log(data.message);
+        }
+    })
 
+    watch(()=>servicios.value.data,(data)=>{
+        if(!data.data){
+            const {showToast} = useToast()
+            showToast({status:'warning',customMessage:data.message})
+            console.log(data.message);
+        }
+    })
 
     function addproducto(awa:any){
         const myserviceobject = reactive<serviceWrapper>({
             servicio:awa,
-            productList:[...productos.value.data.data],
+            productList:[...productos?.value?.data?.data??[]],
             servicio_id:awa.id,
             detalles_servicio:"",
-            precio_Servicio:0,
+            precio_servicio:0,
             precio_producto:0,
             total:0,
             productos: [],
@@ -111,7 +100,7 @@
     }
 
     function TotalProductos(servicio:any){
-        servicio.total = (Number(servicio.precio_Servicio) + Number(servicio.precio_producto));
+        servicio.total = (Number(servicio.precio_servicio) + Number(servicio.precio_producto));
         calcularTotal();
     }
 
@@ -129,11 +118,6 @@
         servicio.productos.push(myproductobject);
         servicio.productList.splice(index,1);
 
-        /*productos.value.data = {
-            data: productos.value.data.data,
-            message: productos.value.data.message,
-            error:productos.value.data.error
-        }*/
     }
     function cosaseleccionada(awa:any){
         const index:number =  servicios.value.data.data.findIndex((element:any)=>{
@@ -154,8 +138,6 @@
         addproducto(awa)
     }
 
-
-
     async function enviarDatos(){
 
         consultaobject.pre_diagnostico = prediagnostico.value
@@ -169,8 +151,8 @@
         fields['indicaciones']=consultaobject.indicaciones
         fields['descripcion']=consultaobject.descripcion_consulta 
         consultaobject.servicios.forEach(service => {
-            if(service.precio_Servicio!=undefined && service.detalles_servicio!=undefined){
-                fields[`${service.servicio_id} precio_Servicio`] = service?.precio_Servicio.toString()
+            if(service.precio_servicio!=undefined && service.detalles_servicio!=undefined){
+                fields[`${service.servicio_id} precio_servicio`] = service?.precio_servicio.toString()
                 fields[`${service.servicio_id} detalles_servicio`] = service?.detalles_servicio.toString() 
             }
             
@@ -184,7 +166,6 @@
                 }
                 
             });
-        //errores.value = Object.assign(`${service.servicio_id} detalles_servicio`,service.detalles_servicio)
         });
         Object.keys(errores).forEach(key => {
             delete errores[key];
@@ -211,7 +192,6 @@
        }else{
         
        }
-        //const {} = payload;
       }
     }
 
@@ -260,7 +240,7 @@
         consultaobject. total_producto = 0;
         consultaobject.total = 0;
         consultaobject.servicios.forEach((servicio)=>{
-        consultaobject.total_servicios += Number(servicio.precio_Servicio);
+        consultaobject.total_servicios += Number(servicio.precio_servicio);
         consultaobject.total_producto += Number(servicio.precio_producto);
         })
         consultaobject.total = Number(consultaobject.total_servicios) + Number(consultaobject.total_producto);
@@ -395,8 +375,8 @@
                     <div clasS="cita-final-wrapper">
                             <div class="form-group-wrapper"> 
                                 <p class="font-size-text">Precio del servicio</p>
-                                <p class="error">{{errores[`${servicewrapper.servicio_id} precio_Servicio`]}}</p>
-                                <input type="" name="" class="input-ficha input-service"    v-model="servicewrapper.precio_Servicio" @input="TotalProductos(servicewrapper)">
+                                <p class="error">{{errores[`${servicewrapper.servicio_id} precio_servicio`]}}</p>
+                                <input type="" name="" class="input-ficha input-service"    v-model="servicewrapper.precio_servicio" @input="TotalProductos(servicewrapper)">
                             </div >
                             <div class="form-group-wrapper">
                                 <p class="font-size-text">Total Producto</p>

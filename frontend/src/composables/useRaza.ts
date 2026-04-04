@@ -69,11 +69,12 @@ export function useRaza() {
     }
 
     const guardarRaza = async (data: Record<string, any>, page: number = 1) => {
+        let success = false;
         try {
             loading.value = true;
             const { response } = await razaService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'raza');
-            await obtenerRazas(page);
+            success = await obtenerRazas(page);
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
@@ -81,6 +82,7 @@ export function useRaza() {
             });
         } finally {
             loading.value = false;
+            return success;
         }
     }
 
@@ -127,11 +129,12 @@ export function useRaza() {
     }
 
     const eliminarRaza = async (id: number, page: number = 1) => {
+        let success = false;
         try {
             loading.value = true;
             const { response } = await razaService.delete(id);
             showToastFromCode(response.value?.status ?? 500, 'raza');
-            await obtenerRazas(page);
+            success = await obtenerRazas(page);
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
@@ -139,6 +142,7 @@ export function useRaza() {
             });
         } finally {
             loading.value = false;
+            return success;
         }
     }
 

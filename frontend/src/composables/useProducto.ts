@@ -45,6 +45,7 @@ export function useProducto() {
     }
 
     const storeProducto = async (data: any) => {
+        let success = false;
         try {
             const { response } = await ProductoService.store(data);
 
@@ -55,13 +56,15 @@ export function useProducto() {
             showToastFromCode(status, 'producto');
 
             if (response.value && response.value.ok) {
-                await obtenerProductos();
+                success = await obtenerProductos();
             }
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error creando producto'
             });
+        } finally {
+            return success;
         }
     }
 
@@ -89,7 +92,8 @@ export function useProducto() {
         }
     }
 
-    const eliminarProducto = async (id: number) => {
+    const eliminarProducto = async (id: number, page: number = 1) => {
+        let success = false;
         try {
             const { response } = await ProductoService.delete(id);
 
@@ -100,13 +104,16 @@ export function useProducto() {
             showToastFromCode(status, 'producto');
 
             if (response.value && response.value.ok) {
-                productos.value = productos.value.filter((p: any) => p.id !== id);
+                //success = productos.value = productos.value.filter((p: any) => p.id !== id);
+                success = await obtenerProductos(page);
             }
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
                 customMessage: 'Error eliminando producto'
             });
+        } finally {
+            return success;
         }
     } 
     
