@@ -54,7 +54,7 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
                 estado === 'registrado' ? 'bg-[#fcf7f2] text-[#523013]' : 'bg-[#fcf7f290] text-[#523013b2]',
                 clickable ? 'hover:scale-97 hover:cursor-pointer' : ''
             ]"
-            @click="clickable ? emits('modalData', item.id) : null"
+            @click="clickable ? $emit('modalData', item.id) : null"
             >
 
             <div class="flex justify-center items-center h-full w-16 font-extrabold text-base"
@@ -66,9 +66,11 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
                 <div v-for="c in columnas" :key="c.key"
                     class="flex-1 flex justify-center font-extrabold text-base text-center min-w-0 px-2">
                     <template v-if="c.key === 'opciones'">
+                        <div @click.stop>
                         <UsersCardButton :id="item.id" :estado="estado" :view="view" 
                             @showMascotas="$emit('showMascotas', item.id)"
                             @asignarHorario="$emit('asignarHorario', item.id)" />
+                        </div>
                     </template>
                     <template v-else>
                         <span class="whitespace-normal break-words truncate px2">

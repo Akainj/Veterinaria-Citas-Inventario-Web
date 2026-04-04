@@ -130,7 +130,8 @@ watch(razas, () => {
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Razas" texto="Raza" :advice="false" @abrirModal="abrirModal"></CatalogosOptionbar>
+    <CatalogosOptionbar titulo="Razas" texto="Raza" :advice="false" @abrirModal="abrirModal" 
+    :loading="loaderState === null ? false : true"/>
     <GenericModal :header="razaSeleccionada?.id ? 'Editar raza' : 'Agregar raza'" :campos="camposFormulario"
         :show="showModal" :model-value="razaSeleccionada" @close="showModal = false" @accept="handleSave"
         @invalid="showToast({ status: ToastStatus.WARNING, customMessage: $event })" />

@@ -16,7 +16,7 @@ export const camposProducto: CampoForm[] = [
         placeholder: 'Marca del producto'
     },
     {
-        label: 'medida',
+        label: 'Medida',
         modelKey: 'medida',
         type: 'select',
         required: true,
@@ -45,7 +45,7 @@ export const camposProducto: CampoForm[] = [
         pattern: '^\\d+$'
     },
     {
-        label: 'Precio de compra',
+        label: 'Precio de compra($)',
         modelKey: 'precio_compra',
         type: 'number',
         required: true,
@@ -54,7 +54,7 @@ export const camposProducto: CampoForm[] = [
         pattern: '^\\d+(\\.\\d+)?$'
     },
     {
-        label: 'Precio de venta',
+        label: 'Precio de venta($)',
         modelKey: 'precio_venta',
         type: 'number',
         required: true,
