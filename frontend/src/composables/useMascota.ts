@@ -5,6 +5,7 @@ import { ref, watch } from "vue";
 import { useCliente } from "./useCliente";
 
 export function useMascota() {
+    const clienteFiltroActivo = ref<number | undefined>(undefined);
     const mascotas = ref<any[]>([]);
     const loading = ref<boolean>(false);
 
@@ -26,13 +27,22 @@ export function useMascota() {
         return razaList.value.filter((r: any) => Number(r.animal_id) === Number(animalId));
     };
 
-    const obtenerMascotas = async (pageParam?: number) => {
+    const obtenerMascotas = async (pageParam?: number, clienteId?: number) => {
         const page = pageParam ?? paginacion.value.current_page;
 
+        if (clienteId !== undefined) {
+        clienteFiltroActivo.value = clienteId;
+        }
+        const idReal = clienteId ?? clienteFiltroActivo.value;
         try {
             loading.value = true;
 
-            const { data } = await mascotaService.getMascotas(filtros.value, page);
+            const filtrosActuales = filtros.value || {};
+            const fullFiltros = idReal ?
+            { ...filtrosActuales, cliente_id: idReal }
+            : filtrosActuales;            
+
+            const { data } = await mascotaService.getMascotas(fullFiltros, page);
 
             const response = data.value?.data;
 

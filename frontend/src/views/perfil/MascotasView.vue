@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, computed } from 'vue';
+import { useRoute } from 'vue-router';
 import { useToast } from '@/composables/useToast';
 import { camposMascota } from '@/data/CamposMascota';
 import CatalogosCard from '@/components/CatalogosCard.vue';
@@ -40,6 +41,8 @@ const {
   getFullListRazas,
   getFullClientes
 } = useMascota();
+
+const route = useRoute();
 
 const userStore = useUserStore();
 const camposFormulario = computed(() => {
@@ -86,7 +89,9 @@ const loaderState = ref<string | null>('loading');
 
 onMounted(async () => {
   loaderState.value = 'loading';
-  const success = await obtenerMascotas();
+
+  const clienteFiltro = route.query.cliente_id;
+  const success = await obtenerMascotas(1, clienteFiltro ? Number(clienteFiltro) : undefined);
 
   await Promise.all([
     getFullList(),
@@ -103,7 +108,9 @@ onMounted(async () => {
 
 const cambiarPagina = async (page: number) => {
   loaderState.value = 'loading';
-  const success = await obtenerMascotas(page);
+
+  const clienteFiltro = route.query.cliente_id;
+  const success = await obtenerMascotas(page, clienteFiltro ? Number(clienteFiltro) : undefined);
   loaderState.value = success ? 'success' : 'error';
 
   window.setTimeout(() => {
@@ -168,6 +175,7 @@ const handleCambiarEstado = async (id: number) => {
   await cambiarEstadoMascota(id, paginacion.value.current_page);
   clearLoading(id);
 };
+
 /*
 watch(animalList, (val) => {
   const campo = camposFormulario.value.find(c => c.modelKey === 'animal_id');

@@ -31,6 +31,9 @@ class MascotaService
             });
         }*/
 
+        if ($request->has('cliente_id')) {
+        $query->where('cliente_id', $request->cliente_id);
+        }
 
         if (!$user->hasRol('cliente') && !$user->hasRol('trabajador') && !$user->hasRol('administrador')) {
             throw new HttpException(403, 'No tienes permisos para ver mascotas');
@@ -60,6 +63,10 @@ class MascotaService
                 $a->where('nombre', 'like', '%' . $request->animal . '%');
             });
         });
+
+        if ($request->has('cliente_id')) {
+            $query->where('cliente_id', $request->cliente_id);
+        }
 
         if ($user->hasRol('cliente')) {
             $query->where('cliente_id', $user->cliente->id);
