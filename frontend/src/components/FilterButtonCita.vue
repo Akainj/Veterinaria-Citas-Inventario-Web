@@ -84,43 +84,43 @@ console.log(props.user.getUser.rol);
           </div>
           <div class="wrapper-filters">
             <div>
-              <input type="checkbox" name="" value="" v-model="exclude_deleted"> <span>Excluir mascotas eliminadas</span>
+              <input type="checkbox" name="" v-model="exclude_deleted"> <span class="text-color font-size-text">Excluir mascotas eliminadas</span>
             </div>
             <div class="wrapper-filter-generic">
-              <label for="razas">Razas</label>
-              <input type="text" name="razas"  placeholder="Razas" class="wrapper-input" v-model="raza">
+              <label for="razas" class="text-color font-size-text">Razas</label>
+              <input type="text" name="razas"  placeholder="Ingrese la raza" class="text-tarea" v-model="raza">
             </div>
             <div class="wrapper-filter-generic">
-              <label for="tipo">Tipo</label>
-              <input type="text" name="tipo"  placeholder="Tipo" class="wrapper-input" v-model="tipo">
+              <label for="tipo" class="text-color font-size-text">Tipo</label>
+              <input type="text" name="tipo"  placeholder="Ingrese el tipo de cita" class="text-tarea " v-model="tipo">
             </div>
             <div v-if="props.user.getUser.rol !== 'cliente'" class="wrapper-filter-generic">
-              <label for="cliente">Cliente</label>
-              <input type="text" name="cliente"  placeholder="Cliente" class="wrapper-input" v-model="cliente">
+              <label for="cliente" class="text-color font-size-text">Cliente</label>
+              <input type="text" name="cliente"  placeholder="Ingrese un cliente" class="text-tarea" v-model="cliente">
             </div>
             <div v-if="props.user.getUser.rol !== 'trabajador'" class="wrapper-filter-generic">
-              <label for="trabajador">Veterinario</label>
-              <input type="text" name="trabajador"  placeholder="Veterinario" class="wrapper-input" v-model="trabajador">
+              <label for="trabajador" class="text-color font-size-text">Veterinario</label>
+              <input type="text" name="trabajador"  placeholder="Ingrese un veterinario" class="text-tarea" v-model="trabajador">
             </div>
             <div class="wrapper-filter-generic">
-              <label for="mascota">Mascota</label>
-              <input type="text" name="mascota"  placeholder="Tipo" class="wrapper-input" v-model="mascota"> 
+              <label for="mascota" class="text-color font-size-text">Mascota</label>
+              <input type="text" name="mascota"  placeholder="Ingrese una mascota" class="text-tarea" v-model="mascota"> 
             </div>
             <div class="wrapper-filter-generic">
-              <label for="animal">Animal</label>
-              <input type="text" name="animal"  placeholder="Tipo" class="wrapper-input" v-model="animal"> 
+              <label for="animal" class="text-color font-size-text">Animal</label>
+              <input type="text" name="animal"  placeholder="Ingrese un animal" class="text-tarea" v-model="animal"> 
             </div>
             <div class="wrapper-header-line">
             <div class="line"></div><span class="header-dropdown">Fecha</span> <div class="line"> </div>
           </div>
           <div class="date-wrapper">
             <div class="date-subwrapper">
-              <label for="Tipo" class="tittle-wrapper-date">Inicial</label>
-              <input type="date" name="Tipo"  placeholder="Tipo" v-model="f_inicial" >
+              <label for="Tipo" class="tittle-wrapper-date text-color font-size-text" >Inicial</label>
+              <input type="date" name="Tipo"  placeholder="Tipo" v-model="f_inicial" class="text-color-calendar font-size-text">
             </div>
             <div class="date-subwrapper">
-              <label for="Tipo" class="tittle-wrapper-date">Final</label>
-              <input type="date" name="Tipo"  placeholder="Tipo" dissabled="false" v-model="f_final">
+              <label for="Tipo" class="tittle-wrapper-date text-color font-size-text">Final</label>
+              <input type="date" name="Tipo"  placeholder="Tipo" dissabled="false" v-model="f_final" class="text-color-calendar font-size-text">
             </div>
           </div>
           <div class="wrapper-btn">
@@ -156,6 +156,10 @@ console.log(props.user.getUser.rol);
   font-size: 14px;
   cursor: pointer;
 }
+.btn-search-modal:hover{
+  background-color:#523013;
+  color:#ffffff;
+}
 .wrapper-input{
   width: 100%;
   box-sizing: border-box;
@@ -184,10 +188,28 @@ console.log(props.user.getUser.rol);
 .tittle-wrapper-date{
   text-align:center;
 }
+.text-color{
+        color: #a7825d;
+    }
+    .font-size-text{
+        font-size:14px;
+        margin-top:5px;
+    }
 .header-dropdown{
     font-size: 20px;
     font-weight: bold;
     color: #c45a5a;
+}
+.text-tarea{
+    margin-top:5px;
+    outline:none;
+    border: 1px solid #a7825d;
+    color: #3B2A1A;
+    background-color: #f0e6da;
+    border-radius: 4px;
+    resize: none;
+    padding: 2px;
+    width:100%
 }
 .line{
     display:inline-block;
@@ -204,7 +226,12 @@ console.log(props.user.getUser.rol);
 .dropdown-wrapper {
     position: relative;
 }
-
+.text-color-calendar{
+  background-color: #F0E6DA;
+border: 1px solid #A7825D;
+border-radius:4px;
+color: #3B2A1A;
+}
 .btn-search {
   display: flex;
   align-items: center;
@@ -256,6 +283,7 @@ console.log(props.user.getUser.rol);
   background: #eddcce;
   border: 0.5px solid #e8d5c4;
   border-radius: 5px;
+  border:1px solid #d7ccc8;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
   z-index: 100;
   padding: 10px;

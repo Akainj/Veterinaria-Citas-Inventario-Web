@@ -21,9 +21,7 @@ const props = defineProps<{
     cita:any
 }>();
 
-console.log()
-console.log('cita seleccionada')
-console.log(props.cita);
+
 const pinia = useUserStore();
 const  clienteSeleccionado = ref<string>(props.cita.mascota.cliente.user.nombre);
 //popper widht --> width:any
@@ -40,11 +38,11 @@ function withPopper(dropdownList:any, component:any, { width }:any) {
 const prefetching = ref<any>(null);
 //const showOwner = ref<boolean>(false);
 if(pinia.getUser.rol!='cliente'){
-    console.log('entro')
+
     const {data:value}= useCita().prefetchingEditCita(props.cita.id);
     watch(value,(nuevovalor)=>{
         prefetching.value = nuevovalor;
-        //console.log(nuevovalor)
+
     })
 }
 
@@ -52,18 +50,15 @@ const clientes = ref<any>(null);
 const mascota = ref<any>(null);
 const trabajador = ref<any>(null);
 //editar tr
-console.log(props.cita.horario_trabajador.trabajador.user.nombre)
+
 const trabajadorselected = ref<any>(props.cita.horario_trabajador.trabajador);
 const tipocita = ref<string>(props.cita.tipo);
-console.log(props.cita.horario_trabajador.horario.inicio_hora)
 const horaselected = ref<any>(props.cita.horario_trabajador);
-console.log(trabajadorselected.value)
 //const veterinario = ref<any>(null);
 const Hora = ref<any>(null);
 const fetching = ref<boolean>(false);
 const descripcion = ref<string>(props.cita.descripcion);
 const mascotaselected = ref<any>(props.cita.mascota);
-console.log(mascotaselected.value)
 /*disabled */
 /*search */
 const errores = reactive<Record<string,string>>({});
@@ -97,23 +92,19 @@ watch(prefetching, (nuevoValor) => {
     loadingMascotas.value = false
   }
   if(nuevoValor.data.trabajadores){
-    console.log('entro al trabajador')
     trabajador.value = nuevoValor.data.trabajadores
-    console.log(trabajador.value)
     //loadingTrabajadores.value = false;
   }
   if(nuevoValor.data.horarios){
-    console.log(horaselected.value)
     Hora.value = nuevoValor.data.horarios;
    // Hora.value.push(props.cita.horario_trabajador);
    validarHora()
-    console.log(Hora.value);
   }
 })
 function validarHora(){
-    console.log(props.cita.fecha);
+
     const fecha= props.cita.fecha.split('T')[0];
-    console.log(props.cita.horario_trabajador.horario.inicio_hora)
+
     const time = new Date(`${fecha}T${props.cita.horario_trabajador.horario.inicio_hora}`).getTime();
     const time2 = new Date().getTime();
     if(time>time2){
@@ -124,12 +115,12 @@ function validarHora(){
             Hora.value.push(props.cita.horario_trabajador);
         }else{
             Hora.value.splice(index,0,props.cita.horario_trabajador);
-            console.log('no entro al index -1')
+
         }
-        console.log(index);
+
        // Hora.value.push(props.cita.horario_trabajador);
     }
-    console.log(time2);
+
 }
 watch([fechaCita,trabajadorselected],([fecha,trabajador])=>{
     Hora.value =null;
@@ -163,7 +154,7 @@ function assignField(){
     fields['tipo'] = CitaInterface.value?.tipo
     fields['horario'] = CitaInterface.value?.horario_trabajador_id
     fields['mascota'] = CitaInterface.value?.mascota_id
-    fields['descripcion'] = CitaInterface.value?.descripcion
+    fields['descripcion'] = CitaInterface.value?.descripcion?.trim()
 }
 async function enviarDatos(){
     assignField()
@@ -173,11 +164,11 @@ async function enviarDatos(){
     const result = AppointMentValidator(fields);
     Object.assign(errores,result.errors)
     if(result.isValid){
-        console.log('hola');
+
         fetching.value = true;
         const {data,statusCode} = await useCita().updateCita(props.cita.id,CitaInterface.value);
         fetching.value = false;
-        console.log(statusCode);
+
         if(statusCode.value == 200){
             emit('enviado',data.value?.message)
         }
@@ -185,14 +176,7 @@ async function enviarDatos(){
     }
 
 }
-/*
-function enviarDatos(){
 
-   const {data}= useCita().updateCita(props.cita.id,CitaInterface.value);
-    console.log(CitaInterface.value);
-    console.log(data.value);
-}
-*/
 const dissable = ()=>{
     if(pinia.getUser.rol =='cliente'){
         return true;
@@ -209,7 +193,7 @@ const dissable = ()=>{
                 <div class="form">
                     <div>
                         <div v-if="pinia.getUser.rol != 'cliente'">
-                    <p>Dueño</p>
+                    <p class="text-color font-size-text">Dueño</p>
                         <v-select
                             :disabled="true"
                             :options="clientes??[]"
@@ -235,7 +219,7 @@ const dissable = ()=>{
                         
                     </div>
                     <div>
-                    <p>Mascota</p>
+                    <p class="text-color font-size-text">Mascota</p>
                     <span class="error"> {{errores?.['mascota']}}</span>
                     <v-select
                             :options="mascota?.data?.mascotas??[]"
@@ -249,7 +233,7 @@ const dissable = ()=>{
                     </v-select>
                     </div>
                     <div>
-                    <p>Tipo de cita</p>
+                    <p class="text-color font-size-text">Tipo de cita</p>
                     <span class="error">{{errores?.['tipo']}}</span>
                     <v-select
                             :options="[`medico`,`estetico`,'mixto']"
@@ -261,7 +245,7 @@ const dissable = ()=>{
                     </div>
 
                     <div v-if="pinia.getUser.rol != 'trabajador'">
-                    <p>Trabajador</p>
+                    <p class="text-color font-size-text">Trabajador</p>
                     <span class="error"> {{errores?.['trabajador']}}</span>
                     <v-select
                             :options="trabajador??[]"
@@ -274,7 +258,7 @@ const dissable = ()=>{
                         />
                     </div>
                     <div >
-                    <p>Horario</p>
+                    <p class="text-color font-size-text">Horario</p>
                     <span class="error">{{errores?.['horario']}}</span>
                     <v-select 
                         :options="Hora??[]"
@@ -296,28 +280,28 @@ const dissable = ()=>{
         <!--aqui divide-->
                     <div>
                         <div>
-                    <p>calendario</p>
+                    <p class="text-color font-size-text">calendario</p>
                     <span class="error">{{errores?.['fecha']}}</span>
                     <CalendarComponent :allow-future="true" :isForAppointment="true" v-model:modelValue="fechaCita " :shouldBeClienteDissable="true" />
                    <!-- <input type="date" name="" value="" v-model="fechaCita">-->
                 </div>
                 
                 
-                <div>
-                    <p>descripcion</p>
-                    <span class="error">{{errores?.['descripcion']}}</span>
-                    <textarea class="texttarea-tx" v-model="descripcion"></textarea>
-                </div>
+                
                     </div>
                 </div>
-
+                <div>
+                    <p class="text-color font-size-text">descripcion</p>
+                    <span class="error">{{errores?.['descripcion']}}</span>
+                    <textarea class="text-tarea" v-model="descripcion"></textarea>
+                </div>
                 <div class="buttons-wrapper">
                 <button type="button"
-                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
-                        @click="enviarDatos">Enviar</button>
+                        class=" btn-hover flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
+                        @click="enviarDatos" :disabled="fetching"><div v-if="fetching" class="loader"></div><span v-else>Aceptar</span></button>
                 <button type="button"
                         class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
-                        @click="emit('cerrar')">Cancelar</button>
+                        @click="emit('cerrar')" :disabled="fetching">Cancelar</button>
                 </div>
 
             </form>
@@ -326,6 +310,38 @@ const dissable = ()=>{
 </template>
 
 <style scoped>
+.loader {
+    margin:auto;
+  width: 25px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 8px solid #812c8f;
+  animation:
+    l20-1 0.8s infinite linear alternate,
+    l20-2 1.6s infinite linear;
+}
+.btn-hover:hover .loader{
+    border: 8px solid #ffffff;
+}
+@keyframes l20-1{
+   0%    {clip-path: polygon(50% 50%,0       0,  50%   0%,  50%    0%, 50%    0%, 50%    0%, 50%    0% )}
+   12.5% {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100%   0%, 100%   0%, 100%   0% )}
+   25%   {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100% 100%, 100% 100%, 100% 100% )}
+   50%   {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100% 100%, 50%  100%, 0%   100% )}
+   62.5% {clip-path: polygon(50% 50%,100%    0, 100%   0%,  100%   0%, 100% 100%, 50%  100%, 0%   100% )}
+   75%   {clip-path: polygon(50% 50%,100% 100%, 100% 100%,  100% 100%, 100% 100%, 50%  100%, 0%   100% )}
+   100%  {clip-path: polygon(50% 50%,50%  100%,  50% 100%,   50% 100%,  50% 100%, 50%  100%, 0%   100% )}
+}
+@keyframes l20-2{ 
+  0%    {transform:scaleY(1)  rotate(0deg)}
+  49.99%{transform:scaleY(1)  rotate(135deg)}
+  50%   {transform:scaleY(-1) rotate(0deg)}
+  100%  {transform:scaleY(-1) rotate(-135deg)}
+}
+    .error{
+        color: #C0392B;
+        font-size: 12px;
+    }
  .buttons-wrapper{
         margin-top:10px;
         width:100%;
@@ -334,13 +350,21 @@ const dissable = ()=>{
         justify-content: center;
         gap: 10px;
     }
-.texttarea-tx{
-        border:1px solid black;
-        border-radius:5px;
-        outline:none;
-        width:280px;
-        resize: none;
-    }
+.text-tarea{
+    margin-top:10px;
+    outline:none;
+    border: 1px solid #a7825d;
+    color: #3B2A1A;
+    background-color: #f0e6da;
+    border-radius: 8px;
+    resize: none;
+    padding: 8px;
+    width:100%
+}
+.text-tarea:focus{
+    border: 1px solid #BE570D;
+    box-shadow: 0 0 5px rgba(190, 87, 13, 0.5);
+}
 .form{
         gap:1rem;
         width:100%;
@@ -432,15 +456,24 @@ margin-top:4px;
         backdrop-filter: blur(1px);
     }
     .wrapper-modal{
+        border-radius:20px;
         overflow-y:auto;
         position: absolute;
         top: 50%;
         left: 50%;
         transform: translate(-50%,-50%);
-        background-color: #e2d2c4;
+        background-color: #F5EFE6;
         padding: 10px 20px;
         height:clamp(200px, 80%, 1200px);
         border-radius: 10px;
         
     }
+    .text-color{
+    color: #a7825d;
+}
+.font-size-text{
+    font-size:14px;
+    margin-top: 3px;
+  margin-bottom: 5px;
+}
 </style>

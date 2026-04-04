@@ -10,13 +10,11 @@ const props = defineProps<{
     cita:any,
     type:string
 }>()
-console.log(props.type);
 const emit = defineEmits<{
     (e:'cerrar'):void
 }>()
 const handdler =(event:MouseEvent)=>{
     if(modal.value && !modal.value.contains(event.target as Node)){
-        console.log('cerrando');
         emit('cerrar');
     }
 }
@@ -24,7 +22,6 @@ onMounted(()=>{
     document.addEventListener('click',handdler);
 });
 onUnmounted(()=>document.addEventListener('click',handdler));
-console.log(props.cita);
 </script>
 
 <template>
@@ -97,7 +94,7 @@ console.log(props.cita);
 
                 <div>
                     <p class="text-color font-size-text">Descripción</p>
-                    <p class="info-p-cita extra-margin">{{cita.descripcion}}</p>
+                    <p class="info-p-cita extra-margin">{{cita.descripcion?? 'sin descripcion'}}</p>
                 </div>
                 <div v-if="cita?.consulta?.pre_diagnostico && cita.estado!='realizada'">
                     <p class="text-color font-size-text">prediagnostico</p>
@@ -117,7 +114,7 @@ console.log(props.cita);
                     </div>
 
                     <div>
-                        <p class="text-color font-size-text">Descripcion de la consulta</p>
+                        <p class="text-color font-size-text description">Descripcion de la consulta</p>
                         <p class="text-tarea-consulta text-tarea-info">{{cita.consulta.descripcion_consulta}}</p>
                     </div>
 
@@ -219,12 +216,13 @@ console.log(props.cita);
     justify-content:space-between;
 }
     .wrapper-modal{
+         width:clamp(300px,80%,900px);
         border-radius: 20px;
         position: absolute;
         top: 50%;
         left: 50%;
         transform: translate(-50%,-50%);
-        background-color: #F9F5F0;
+        background-color: #F5EFE6;
         padding: 10px 20px;
         overflow-y:auto;
             max-height:80dvh;
@@ -243,6 +241,8 @@ console.log(props.cita);
         border-radius: 4px;
         margin-top:3px;
         margin-bottom:5px;
+        max-height:200px;
+        overflow-y:auto;
     }
     .text-color{
         color: #a7825d;
@@ -279,6 +279,9 @@ console.log(props.cita);
         background-color: #f0e6da;
         border-radius: 8px;
         padding: 8px;
+        word-break: break-all;
+        max-height:200px;
+        overflow-y:auto;
     }
     .indicaciones-prediagnostico{
         gap: 1rem;
@@ -296,6 +299,7 @@ console.log(props.cita);
     outline: none;
 }
 .grid-productos{
+    margin-top:10px;
     display:grid;
     grid-template-columns: 25% 25% 20% 15% 15% 30px;
     gap:10px;
@@ -350,5 +354,8 @@ console.log(props.cita);
 }
 .form-group-wrapper{
     width:150px;
+}
+.description{
+    margin-top:10px;
 }
 </style>
