@@ -1,6 +1,6 @@
 <script setup lang="ts">
 //import CalendarComponente from '@/components/CalendarComponent.vue';
-import {ref,computed,watch,reactive} from 'vue';
+import {ref,computed,reactive} from 'vue';
 //import vSelect from "vue-select";
 //import { createPopper } from '@popperjs/core'
 import {useCita} from '@/composables/useCita.ts';
