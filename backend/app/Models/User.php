@@ -79,7 +79,11 @@ class User extends Authenticatable
 
     public function hasRol($nombre): bool
     {
-        return $this->rol && $this->rol->nombre === $nombre;
+        if ($this->relationLoaded('rol')) {
+            return $this->rol && $this->rol->nombre === $nombre;
+        }
+
+        return $this->rol()->where('nombre', $nombre)->exists();
     }
-    
+
 }
