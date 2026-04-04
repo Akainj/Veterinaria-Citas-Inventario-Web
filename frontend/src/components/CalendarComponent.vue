@@ -17,26 +17,14 @@ if(shouldBeClienteDissableref.value && pinia.getUser.rol=="cliente"){
 }else{
   shouldBeClienteDissableref.value=false
 }
-watch(() => props.modelValue, (val) => {
-  if (!val) {
-    month.value = now.getMonth();
-    year.value = now.getFullYear();
-    selectedDate.value = undefined;
-    return;
-  }
 
-  const parts = val.split('-');
-
-  year.value = Number(parts[0]);
-  month.value = Number(parts[1]) - 1;
-  selectedDate.value = val;
-});
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
 }>()
 
 const Meses: string[] = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
+const selectedDate = ref<string | undefined>(props.modelValue)
 const now: Date =  new Date()
 const month = ref<any>(now.getMonth())
 const year = ref<any>(now.getFullYear())
@@ -47,6 +35,21 @@ const isCurrentMonth = computed(() =>
 )
 const shouldBeDissabled = ref<boolean>(false);
 
+watch(() => props.modelValue, (val) => {
+  if (!val) {
+    month.value = now.getMonth();
+    year.value = now.getFullYear();
+    selectedDate.value = undefined;
+    return;
+  }
+
+  const parts = val.split('-');
+  year.value = Number(parts[0]);
+  month.value = Number(parts[1]) - 1;
+ /* ThisYear.value = Number(parts[0]);
+  ThisMonth.value = Number(parts[1]-1);*/
+  selectedDate.value = val;
+}, { immediate: true });
 
 
 if(props.isForAppointment && month.value == ThisMonth.value && year.value <= ThisYear.value ){
@@ -55,9 +58,7 @@ if(props.isForAppointment && month.value == ThisMonth.value && year.value <= Thi
 // Días del mes anterior que se muestran
   const prevDays = computed(() => {
   const startDay: any = new Date(year.value, month.value, 1).getDay()
-  console.log('startDay: '+startDay);
   const endPrev: any = new Date(year.value, month.value, 0).getDate()
-  console.log('endeprev: '+endPrev);
   return Array.from({ length: startDay }, (_, i) => endPrev - startDay + i + 1)
 })
 
@@ -85,7 +86,7 @@ function dateStr(day: number) {
 function isToday(day: number) {
   return day === now.getDate() && month.value === now.getMonth() && year.value === now.getFullYear()
 }
-const selectedDate = ref<string | undefined>(props.modelValue)
+
 function isSelected(day: number) {
    return selectedDate.value === dateStr(day)
 }
@@ -96,13 +97,18 @@ function isDisabled(day: number) {
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
   if(props.shouldJustView)return true;
   if(date.getDay()==0 && props.isForAppointment)return true
+  if(props.isForAppointment){
+    const allowed = new Date().getTime()
+    const isNow = date.getTime();
+    if(allowed<isNow)return false;
+  }
   if (props.allowFuture && !props.allowPast){
     if(pinia.getUser.rol=='cliente'){
        return date < tomorrow
     }else{
       return (!(today.getTime()==date.getTime()) && (date<tomorrow))
     }
-  }  // solo futuras
+  } 
   if (props.allowPast && !props.allowFuture) return date > today      // solo pasadas
   return false  // ambos o ninguno = todas permitidas
 }
@@ -111,7 +117,6 @@ function selectDay(day: number) {
   if (isDisabled(day) || shouldBeClienteDissableref.value) return
   selectedDate.value = dateStr(day)
   emit('update:modelValue', dateStr(day))
-  console.log(dateStr(day));
 }
 
 function prevMonth() {
@@ -135,14 +140,9 @@ function nextMonth() {
     month.value++
   }
   if(props.isForAppointment && month.value > ThisMonth.value && year.value >= ThisYear.value){
-      console.log('aqui se habilita')
       shouldBeDissabled.value = false;
     }else{
-      console.log(month.value)
-      console.log(ThisMonth.value)
-      console.log(year.value)
-      console.log(ThisYear.value)
-    console.log('fallback q no deberia de existir')
+      console.error('esto bajo ningun motivo deberia de existir');
   }
 }
 </script>
@@ -201,7 +201,6 @@ function nextMonth() {
   border: 0.5px solid #D4B8A0;
   border-radius: 8px;
   padding: 16px;
-  font-family: 'Georgia', serif;
 }
 
 .calendar-header {

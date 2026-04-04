@@ -28,23 +28,13 @@ function CambiarEstado(state:string){
     }
    
 }
-watch(result, (nuevovalor)=>{
-    if(nuevovalor){
-        console.log('resultado')
-        console.log(nuevovalor);
-    }
-});
+
 watch(code,(nuevovalor)=>{
-    console.log(nuevovalor.value)
-    console.log(nuevovalor)
     if(nuevovalor.value==200){
         emit('aceptar')
     }
 },{deep:true})
-watch(loading,()=>{
-    console.log('cargando')
-    console.log(loading)
-})
+
 
 </script>
 
@@ -56,17 +46,46 @@ watch(loading,()=>{
             <p v-else class="main-text">¿Seguro que quieres cambiar el estado de la cita a pendiente?</p>
             <div class="button-wrapper">
                 <button type="button"
-                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
-                        @click="CambiarEstado(state)">Aceptar</button>
+                        class="btn-hover flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
+                        @click="CambiarEstado(state)" :disabled="loading"><div v-if="loading" class="loader"></div><span v-else>Aceptar</span></button>
                 <button type="button"
                         class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
-                        @click="emit('cerrar')">Cancelar</button>
+                        @click="emit('cerrar')":disabled="loading">Cancelar</button>
             </div>
         </div>
     </div>
 </template>
 
 <style scoped>
+
+.loader {
+    margin:auto;
+  width: 25px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 8px solid #812c8f;
+  animation:
+    l20-1 0.8s infinite linear alternate,
+    l20-2 1.6s infinite linear;
+}
+.btn-hover:hover .loader{
+    border: 8px solid #ffffff;
+}
+@keyframes l20-1{
+   0%    {clip-path: polygon(50% 50%,0       0,  50%   0%,  50%    0%, 50%    0%, 50%    0%, 50%    0% )}
+   12.5% {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100%   0%, 100%   0%, 100%   0% )}
+   25%   {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100% 100%, 100% 100%, 100% 100% )}
+   50%   {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100% 100%, 50%  100%, 0%   100% )}
+   62.5% {clip-path: polygon(50% 50%,100%    0, 100%   0%,  100%   0%, 100% 100%, 50%  100%, 0%   100% )}
+   75%   {clip-path: polygon(50% 50%,100% 100%, 100% 100%,  100% 100%, 100% 100%, 50%  100%, 0%   100% )}
+   100%  {clip-path: polygon(50% 50%,50%  100%,  50% 100%,   50% 100%,  50% 100%, 50%  100%, 0%   100% )}
+}
+@keyframes l20-2{ 
+  0%    {transform:scaleY(1)  rotate(0deg)}
+  49.99%{transform:scaleY(1)  rotate(135deg)}
+  50%   {transform:scaleY(-1) rotate(0deg)}
+  100%  {transform:scaleY(-1) rotate(-135deg)}
+}
     .button-wrapper{
         margin-top: 20px;
         display: flex;
@@ -90,10 +109,11 @@ watch(loading,()=>{
     }
     .wrapper-modal{
         position: absolute;
+        border-radius:20px;
         top: 50%;
         left: 50%;
         transform: translate(-50%,-50%);
-        background-color: #e2d2c4;
+        background-color: #F5EFE6;
         padding: 20px 20px;
     }
 </style>

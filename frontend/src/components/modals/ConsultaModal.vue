@@ -17,8 +17,8 @@ const emit = defineEmits<{
     (e:'onFail',message:string):void,
     (e:'creadoConsulta',payload:any):void
 }>();
-console.log(props.cita);
 
+const isLoading = ref<boolean>(false);
 const dueño = ref<string>(props.cita.mascota.cliente.user.nombre);
 const mascota = ref<string>(props.cita.mascota.nombre);
 //const animal = ref<string>(props.cita.mascota.raza.animal.perro)
@@ -37,15 +37,13 @@ const payload = computed<any>(()=>{
             pre_diagnostico: prediagnostico.value,
         }
 })
-console.log(descripcion.value);
-const enviarDatos = ()=>{
+
+const enviarDatos = async ()=>{
     Object.keys(errores).forEach(key => {
             delete errores[key];
         });
-        fields['prediagnostico'] = prediagnostico.value;
-        console.log(fields);
+        fields['prediagnostico'] = prediagnostico.value?.trim();
     const result = PreconsutaValidator(fields);
-    console.log(result);
     Object.assign(errores,result.errors);
     if(!result.isValid){
         return;   
@@ -55,23 +53,15 @@ const enviarDatos = ()=>{
         ...payload.value,
         cita_id:props.cita.id
     }
-    console.log('llego')
-    const citaStore=  useCita().consultaStore(data);
-    watch([citaStore.statusCode,citaStore.data], () => {
-        console.log(citaStore.statusCode.value);
-        if(citaStore.statusCode.value == 201 && citaStore.data.value){
-            console.log('entro al true del code 201')
-            console.log(citaStore.data);
+    isLoading.value = true;
+
+    const citaStore= await useCita().consultaStore(data);
+    isLoading.value = false;
+        if(citaStore.statusCode.value == 201){
             emit('creadoConsulta', citaStore.data.value.data);
-        }else if(citaStore.statusCode.value && citaStore.data.value){
-            emit('onFail',citaStore?.data?.value?.message);
         }else{
-            console.error('algo muy raro acaba de pasar')
+            emit('onFail',citaStore?.data?.value?.message);
         }
-    });
-    watch(citaStore.isFetching, () => {
-        console.log(citaStore.isFetching.value);
-    });
 };
 
 
@@ -113,17 +103,17 @@ const enviarDatos = ()=>{
             <div class="linea-separadora"></div>
                 <div>
                     <p class="text-color font-size-text">prediagnostico</p>
-                    <span>{{errores['prediagnostico']}}</span>
-                    <textarea rows="2" cols="60" v-model="prediagnostico" class="description-text-tarea text-tarea-consulta "  :placeholder="'Ingrese el diagnostico inicial'"></textarea>
+                    <span class="error">{{errores['prediagnostico']}}</span>
+                    <textarea rows="2" cols="60" v-model="prediagnostico" class="description-text-tarea text-tarea "  :placeholder="'Ingrese el diagnostico inicial'"></textarea>
                 </div>
             <div class="linea-separadora"></div>
                 <div class="btn-wrapper">
                     <button type="button"
-                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
-                        @click="enviarDatos">Enviar</button>
+                        class=" btn-hover flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
+                        @click="enviarDatos" :disabled="isLoading"><div v-if="isLoading" class="loader"></div><span v-else>Aceptar</span></button>
                     <button type="button"
                         class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
-                        @click="emit('cerrar')">Cancelar</button>
+                        @click="emit('cerrar')" :disabled="isLoading">Cancelar</button>
                 </div>
          </form>
         </div>
@@ -131,11 +121,45 @@ const enviarDatos = ()=>{
 </template>
 
 <style scoped>
+.loader {
+    display:block;
+    margin:auto;
+  width: 25px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 8px solid #812c8f;
+  animation:
+    l20-1 0.8s infinite linear alternate,
+    l20-2 1.6s infinite linear;
+    
+}
+.btn-hover:hover .loader{
+    border: 8px solid #ffffff;
+}
+@keyframes l20-1{
+   0%    {clip-path: polygon(50% 50%,0       0,  50%   0%,  50%    0%, 50%    0%, 50%    0%, 50%    0% )}
+   12.5% {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100%   0%, 100%   0%, 100%   0% )}
+   25%   {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100% 100%, 100% 100%, 100% 100% )}
+   50%   {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100% 100%, 50%  100%, 0%   100% )}
+   62.5% {clip-path: polygon(50% 50%,100%    0, 100%   0%,  100%   0%, 100% 100%, 50%  100%, 0%   100% )}
+   75%   {clip-path: polygon(50% 50%,100% 100%, 100% 100%,  100% 100%, 100% 100%, 50%  100%, 0%   100% )}
+   100%  {clip-path: polygon(50% 50%,50%  100%,  50% 100%,   50% 100%,  50% 100%, 50%  100%, 0%   100% )}
+}
+@keyframes l20-2{ 
+  0%    {transform:scaleY(1)  rotate(0deg)}
+  49.99%{transform:scaleY(1)  rotate(135deg)}
+  50%   {transform:scaleY(-1) rotate(0deg)}
+  100%  {transform:scaleY(-1) rotate(-135deg)}
+}
 .header-consulta{
     color:#4B2E2B;
     font-size:20px;
     font-weight:bold;
 }
+.error{
+        color: #C0392B;
+        font-size: 12px;
+    }
 .btn-wrapper{
     margin-top:20px;
         width:100%;
@@ -144,7 +168,7 @@ const enviarDatos = ()=>{
         justify-content: center;
         gap: 10px;
 }
-.text-tarea-consulta{
+.text-tarea{
     margin-top:10px;
     outline:none;
     border: 1px solid #a7825d;
@@ -153,8 +177,9 @@ const enviarDatos = ()=>{
     border-radius: 8px;
     resize: none;
     padding: 8px;
+    width:100%
 }
-.text-tarea-consulta:focus{
+.text-tarea:focus{
     border: 1px solid #BE570D;
     box-shadow: 0 0 5px rgba(190, 87, 13, 0.5);
 }
@@ -165,12 +190,15 @@ const enviarDatos = ()=>{
     border-radius: 4px;
     margin-top:3px;
     margin-bottom:5px;
+     max-height:200px;
+        overflow-y:auto;
 }
 .text-color{
     color: #a7825d;
 }
 .font-size-text{
     font-size:14px;
+    
 }
     .linea-separadora{
     width:100%;
@@ -201,6 +229,7 @@ const enviarDatos = ()=>{
         backdrop-filter: blur(1px);
     }
     .wrapper-modal{
+        width:clamp(300px,80%,900px);
         border-radius: 20px;
         position: absolute;
         top: 50%;
@@ -208,5 +237,7 @@ const enviarDatos = ()=>{
         transform: translate(-50%,-50%);
         background-color: #F9F5F0;
         padding: 10px 20px;
+        max-height:80dvh;
+        overflow-y:auto;
     }
 </style>

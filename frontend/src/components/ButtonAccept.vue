@@ -36,6 +36,7 @@ const emit = defineEmits<{
         cursor: pointer;
         overflow-wrap: break-word;
         max-width: 150px;
+        min-width:fit-content;
     }
     .btn-style:hover{
         background-color: #6D4C41;
