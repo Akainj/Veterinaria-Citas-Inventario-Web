@@ -17,7 +17,7 @@ class ProductoController extends Controller
      public function index2(Request $request){
 
         $this->authorize('viewAny',Productos::class);
-        $productos = Productos::orderBy('nombre')->get();
+        $productos = Productos::where('visibilidad','visible')->orderBy('nombre')->get();
         if($productos->isEmpty()){
             return $this->Respuesta(null,'No se encontraron productos',404,'productos no encontrados');
         }

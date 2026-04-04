@@ -6,8 +6,9 @@ const props = defineProps<{
   user:any
 }>();
 const ownerRef = ref<HTMLElement|null>(null)
-onMounted(() => document.addEventListener('click', handleClickOutside))
-onUnmounted(() => document.removeEventListener('click', handleClickOutside))
+onMounted(() => document.addEventListener('click', handleClickOutside, true))
+onUnmounted(() => document.removeEventListener('click', handleClickOutside, true))
+
 const handleClickOutside = (event: MouseEvent) => {
   if (ownerRef.value && !ownerRef.value.contains(event.target as Node)) {
     isOpen.value = false
@@ -20,24 +21,24 @@ const emit = defineEmits<{
 }>();
 /*modal search inputs */
 const raza = ref<string>('');
-const fecha = ref<string>('');
-const fecha_final = ref<string>('');
 const animal = ref<string>('');
 const mascota = ref<string>('');
 const trabajador = ref<string>('');
 const cliente = ref<string>('');
 const exclude_deleted = ref<boolean>(false);
 const tipo = ref<string>('');
+const f_final = ref<string>('')
+const f_inicial = ref<string>(''); 
 const search = computed<any>(()=>({
   raza: raza.value,
-  fecha: fecha.value,
-  fecha_final:fecha_final.value,
   tipo: tipo.value,
   exclude_deleted: exclude_deleted.value,
   animal:animal.value,
   mascota:mascota.value,
   trabajador:trabajador.value,
-  cliente:cliente.value
+  cliente:cliente.value,
+  fecha_final:f_final,
+  fecha:f_inicial
 }));
 
 
@@ -47,14 +48,14 @@ const buscar = ()=>{
 }
 const limpiar = ()=>{
   raza.value = '';
-  fecha.value = '';
-  fecha_final.value = '';
   tipo.value = '';
   exclude_deleted.value = false;
   animal.value = '';
   mascota.value = '';
   trabajador.value = '';
   cliente.value = '';
+  f_inicial.value='';
+  f_final.value='';
   emit('search',search.value);
 }
 const toggleDropdown = () => {
@@ -115,11 +116,11 @@ console.log(props.user.getUser.rol);
           <div class="date-wrapper">
             <div class="date-subwrapper">
               <label for="Tipo" class="tittle-wrapper-date">Inicial</label>
-              <input type="date" name="Tipo"  placeholder="Tipo" disabled="true">
+              <input type="date" name="Tipo"  placeholder="Tipo" v-model="f_inicial" >
             </div>
             <div class="date-subwrapper">
               <label for="Tipo" class="tittle-wrapper-date">Final</label>
-              <input type="date" name="Tipo"  placeholder="Tipo" disabled="true">
+              <input type="date" name="Tipo"  placeholder="Tipo" dissabled="false" v-model="f_final">
             </div>
           </div>
           <div class="wrapper-btn">
@@ -256,7 +257,7 @@ console.log(props.user.getUser.rol);
   border: 0.5px solid #e8d5c4;
   border-radius: 5px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
-  z-index: 50;
+  z-index: 100;
   padding: 10px;
   display: none;
   flex-direction: column;

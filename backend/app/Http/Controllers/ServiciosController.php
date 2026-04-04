@@ -19,7 +19,7 @@ class ServiciosController extends Controller
     {
         
      //  $this->authorize('viewAny',Servicios::class);
-       $servicios = Servicios::orderBy('nombre')->get();
+       $servicios = Servicios::where('visibilidad','visible')->orderBy('nombre')->get();
          if($servicios->isEmpty()){
             return $this->Respuesta(null,'No se encontraron servicios',404,'servicios no encontrados');
         }

@@ -12,7 +12,7 @@ const emits = defineEmits<{
 </script>
 
 <template>
-    <div class="flex items-center justify-center text-base">
+    <div class="flex items-center justify-center text-base z-50">
         <button v-if="view === 'clientes'"
         @click="emits('showMascotas', id)"
         class="btn-mascotas flex items-center justify-center text-center w-full py-3 px-4 rounded-md cursor-pointer disabled:cursor-not-allowed hover:text-[#fcf7f2] enabled:hover:bg-[#812c8f] disabled:hover:bg-[#812c8fb2]"

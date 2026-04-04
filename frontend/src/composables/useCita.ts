@@ -1,7 +1,7 @@
 import Service from '@/services/CitaService';
 export function useCita(){
-    const ObtenerCita = (payload:any)=>{
-        return  Service.CitaService.searchWithoutHistory(payload);
+    const ObtenerCita = (payload:any,page:number)=>{
+        return  Service.CitaService.searchWithoutHistory(payload,page);
     }
     const ObtenerPrefetchingCita = () =>{
         return Service.CitaService.prefetchingCita();
@@ -20,7 +20,7 @@ export function useCita(){
     }
 
     const citastore = (payload:any)=>{
-        return Service.CitaService.citastore(payload)
+            return Service.CitaService.citastore(payload)
     }
     
     const changestatus = (id:number,payload:any)=>{

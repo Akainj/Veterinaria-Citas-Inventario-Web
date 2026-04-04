@@ -114,7 +114,8 @@ watch(servicios, () => {
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Servicios" texto="Servicio" :advice="false" @abrirModal="abrirModal" />
+    <CatalogosOptionbar titulo="Servicios" texto="Servicio" :advice="false" @abrirModal="abrirModal" 
+    :loading="loaderState === null ? false : true"/>
     <GenericModal
         :header="servicioSeleccionado?.id ? 'Editar servicio' : 'Agregar servicio'"
         :campos="CamposServicios"

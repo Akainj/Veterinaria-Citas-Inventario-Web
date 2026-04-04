@@ -116,7 +116,8 @@ watch(trabajadores, () => {
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Trabajadores" texto="Trabajador" :advice="true" @abrirModal="abrirModal" />
+    <CatalogosOptionbar titulo="Trabajadores" texto="Trabajador" :advice="false" @abrirModal="abrirModal" 
+    :loading="loaderState === null ? false : true"/>
 
     <GenericModal 
         :header="trabajadorSeleccionado?.id ? 'Editar trabajador' : 'Agregar trabajador'" 
@@ -158,7 +159,7 @@ watch(trabajadores, () => {
                     <UserCards v-for="(trabajador, index) in trabajadores" :key="trabajador.id" :item="trabajador" 
                         :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
                         :columnas="ColumnasTrabajador" :estado="trabajador.usuario?.estado" :is-fetching="isLoading(trabajador.id)"
-                        :clickable="true"
+                        :clickable="false"
                         :view="'trabajadores'"
                         @asignar-horario="abrirModalHorarios(trabajador)"
                         />
