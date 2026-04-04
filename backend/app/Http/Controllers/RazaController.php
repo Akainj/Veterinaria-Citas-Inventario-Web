@@ -61,9 +61,9 @@ class RazaController extends Controller
     {
         try {
             return response()->json([
-                'auth' => auth()->check(),
                 'user' => auth()->user(),
-                'token' => request()->bearerToken(),
+                'rol_directo' => auth()->user()->rol_id,
+                'rol_relacion' => auth()->user()->rol,
             ]);
             $this->authorize('viewAny', Raza::class);
 
