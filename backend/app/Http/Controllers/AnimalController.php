@@ -57,11 +57,6 @@ class AnimalController extends Controller
 
     public function index()
     {
-        return response()->json([
-            'user' => auth()->user(),
-            'rol_directo' => auth()->user()->rol_id,
-            'rol_relacion' => auth()->user()->rol,
-        ]);
         $animales = Animales::where('visibilidad', '!=', 'removido')->paginate(15);
 
         $data = AnimalResource::collection($animales);

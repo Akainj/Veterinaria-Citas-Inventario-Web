@@ -60,11 +60,6 @@ class RazaController extends Controller
     public function index(Request $request)
     {
         try {
-            return response()->json([
-                'user' => auth()->user(),
-                'rol_directo' => auth()->user()->rol_id,
-                'rol_relacion' => auth()->user()->rol,
-            ]);
             $this->authorize('viewAny', Raza::class);
 
             $query = Raza::with('animal');
