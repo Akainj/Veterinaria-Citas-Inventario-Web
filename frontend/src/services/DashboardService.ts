@@ -3,7 +3,7 @@ import apiResponse from "@/Types/ApiResponse";
 import { Cita } from "@/Types/Cita";
 
 export const dashboardService = {
-    getProximasCitas: () => {
-        return api<apiResponse<{ data: Cita[], paginacion: any }>>('/citas/dashboard').get().json();
+    getProximasCitas: (filtros: object = {}) => {
+        return api<apiResponse<{ data: Cita[], paginacion: any }>>('v1/cita/search').post(filtros).json();
     }
 };

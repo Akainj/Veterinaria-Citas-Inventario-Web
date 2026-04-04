@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import {useUserStore} from "@/stores/user";
+import { Cita } from '@/Types/Cita';
 const pinia = useUserStore();
 const props = defineProps<{
   modelValue?: string       // fecha seleccionada en formato YYYY-MM-DD
+  citas?: Cita[]
   allowFuture?: boolean     // permite fechas futuras
   allowPast?: boolean       // permite fechas pasadas
   allowFetcing?:boolean
@@ -131,6 +133,38 @@ function nextMonth() {
     console.log('fallback q no deberia de existir')
   }
 }
+
+// para verificar si un dia tiene al menos una cita registrada
+function tieneCita(dia: number){
+  if(!props.citas) return false;
+
+  const fechaActual = dateStr(dia); 
+  return props.citas.some(cita => {
+    const fechaCita = cita.fecha.split('T')[0]; 
+    return fechaCita === fechaActual;
+  });
+}
+
+// contar las citas en un dia
+function conteoCitas(dia: number){
+  if(!props.citas) return 0;
+  const fechaActual = dateStr(dia); 
+  
+  return props.citas.filter(cita => {
+    const fechaCIta = cita.fecha.split('T')[0];
+    return fechaCIta === fechaActual;
+  }).length;
+}
+
+// funcion para la intensidad
+function getIntensidad(dia: number){
+  const total = conteoCitas(dia);
+  if(total === 0) return '';
+  if(total === 1) return 'has-appointment-low';
+  if(total >= 2 && total <= 3) return 'has-appointment-medium';
+  return 'has-appointment-high';
+}
+
 </script>
 
 
@@ -159,12 +193,13 @@ function nextMonth() {
         v-for="day in currentDays"
         :key="'cur-'+day"
         class="day"
-        :class="{
+        :class="[{
           'today': isToday(day),
           'selected': isSelected(day),
           'disabled': isDisabled(day) || shouldBeClienteDissableref,
-          'allowed': !isDisabled(day) && !shouldBeClienteDissableref
-        }"
+          'allowed': !isDisabled(day) && !shouldBeClienteDissableref,
+        }, getIntensidad(day)
+        ]"
         @click="selectDay(day)"
       >{{ day }}</div>
 
@@ -269,5 +304,32 @@ function nextMonth() {
 
 .day.other-month {
   color: #C9B5A8;
+}
+
+.day.has-appointment-low {
+  border: 1.5px solid #D4B8A0; 
+  color: #5C3D2E;
+}
+
+
+.day.has-appointment-medium {
+  border: 2px solid #BE570D; 
+  color: #BE570D;
+  font-weight: 700;
+}
+
+
+.day.has-appointment-high {
+  background: #BE570D; 
+  color: #F5EBE0 !important; 
+  border: 2px solid #4a2c10;
+  font-weight: 900;
+  box-shadow: 0 0 5px rgba(190, 87, 13, 0.4);
+}
+
+
+.day.today.has-appointment-high {
+  outline: 2px solid #4a2c10;
+  outline-offset: 1px;
 }
 </style>
