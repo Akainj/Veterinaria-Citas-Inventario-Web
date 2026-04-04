@@ -12,7 +12,7 @@ defineProps<{
     clickable?: boolean;
 }>();
 
-const emits = defineEmits<{
+const emit = defineEmits<{
     (e: 'asignarHorario', id: number): void;
     (e: 'showMascotas', id: number): void;
     (e: 'modalData', id: number): void;
@@ -54,7 +54,7 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
                 estado === 'registrado' ? 'bg-[#fcf7f2] text-[#523013]' : 'bg-[#fcf7f290] text-[#523013b2]',
                 clickable ? 'hover:scale-97 hover:cursor-pointer' : ''
             ]"
-            @click="clickable ? $emit('modalData', item.id) : null"
+           @click="clickable ? emit('modalData', item.id) : null"
             >
 
             <div class="flex justify-center items-center h-full w-16 font-extrabold text-base"
@@ -68,8 +68,8 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
                     <template v-if="c.key === 'opciones'">
                         <div @click.stop>
                         <UsersCardButton :id="item.id" :estado="estado" :view="view" 
-                            @showMascotas="$emit('showMascotas', item.id)"
-                            @asignarHorario="$emit('asignarHorario', item.id)" />
+                            @showMascotas="emit('showMascotas', item.id)"
+                            @asignarHorario="emit('asignarHorario', item.id)" />
                         </div>
                     </template>
                     <template v-else>
