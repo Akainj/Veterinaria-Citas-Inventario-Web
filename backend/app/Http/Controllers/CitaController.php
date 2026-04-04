@@ -50,6 +50,7 @@ class CitaController extends Controller
 
     public function update(CitaRequest $request, $id){
         $cita = Cita::With('mascota')->where('id',$id)->first();
+        
         $this->authorize('update',[$cita,$request]);
         $citaservice = new CitaService();
         $event = $citaservice->updateCita($cita,$request);
