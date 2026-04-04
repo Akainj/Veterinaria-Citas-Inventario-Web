@@ -15,7 +15,8 @@ class AnimalController extends Controller
 {
     use ApiResponse, AuthorizesRequests;
 
-    public function fullAndroid(){
+    public function fullAndroid()
+    {
         try {
             // no lo vuelvo a poner
             $razas = Animales::all();
@@ -56,6 +57,11 @@ class AnimalController extends Controller
 
     public function index()
     {
+        return response()->json([
+            'auth' => auth()->check(),
+            'user' => auth()->user(),
+            'token' => request()->bearerToken(),
+        ]);
 
         $animales = Animales::where('visibilidad', '!=', 'removido')->paginate(15);
 

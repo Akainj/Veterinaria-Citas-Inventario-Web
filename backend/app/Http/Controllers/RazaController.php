@@ -61,7 +61,9 @@ class RazaController extends Controller
     {
         try {
             return response()->json([
-                'user' => auth('sanctum')->user(),
+                'auth' => auth()->check(),
+                'user' => auth()->user(),
+                'token' => request()->bearerToken(),
             ]);
             $this->authorize('viewAny', Raza::class);
 
