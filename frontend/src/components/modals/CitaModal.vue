@@ -23,7 +23,7 @@ onMounted(()=>{
 onUnmounted(()=>document.addEventListener('click',handdler));
 
 if(props.cita.consulta){
-    props.cita.consulta.consulta_servicios.forEach(element => {
+    props.cita.consulta.consulta_servicios.forEach((element:any) => {
     element['visible'] = false
     });
 }
