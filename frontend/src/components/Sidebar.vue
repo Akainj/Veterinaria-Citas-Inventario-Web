@@ -6,12 +6,38 @@ import SidebarItemDesplegable from './SidebarItemDesplegable.vue';
 import SidebarShortcut from './SidebarShortcut.vue';
 import { useRouter } from 'vue-router';
 import { useUserStore } from '@/stores/user';
+import { useToast } from '@/composables/useToast';
+// composable para manejar todos los modales
+import { useGlobalModal } from '@/composables/useGlobalModal';
+// modal de cita (empaquetado pq si no no aguanta el composable)
+import CitaModalWrapper from './CitaModalWrapper.vue';
+// para modal de cliente y mascota
+import { camposCliente } from '@/data/CamposCliente';
+import { camposMascota } from '@/data/CamposMascota';
+// composables para los datos
+import { useMascota } from '@/composables/useMascota';
+import { useCliente } from '@/composables/useCliente';
+import { useCita } from '@/composables/useCita';
+import GenericModal from './modals/GenericModal.vue';
+import { User } from '@/data/RegistroCliente';
+// destructuracion para los modales
+const {openGlobalModal, closeGlobalModal} = useGlobalModal();
+const {storeMascota, 
+    animalList,
+    clientesList,
+    getFullList,
+    getFullListRazas,
+    getFullClientes,
+    filtrarRazas, 
+    configurarCamposMascota} = useMascota();
+const {storeCliente} = useCliente();
+const {citastore} = useCita();
+const {showToast, ToastStatus} = useToast();
 
 const UserStore = useUserStore();
 const router = useRouter();
 const sidebarExpanded = ref(true);
 
-// Usamos activeDropdown que es el nombre que definimos en el composable
 const { activeDropdown, toggle } = useSidebar();
 
 const permiso = computed(() => {
@@ -28,6 +54,55 @@ const navegarA = (nombreRuta) => {
     itemSelected.value = nombreRuta;
     router.push({ name: nombreRuta })
 }
+
+// funciones de atajos
+const nuevoCliente = () => {
+    openGlobalModal({
+        component: GenericModal,
+        header: 'Añadir nuevo cliente',
+        props: {
+            campos: camposCliente
+        },
+        onAccept: async (data) => {
+            await storeCliente(data);
+        }
+    });
+};
+
+const nuevaMascota = async () => {
+    if (animalList.value.length === 0 || clientesList.value.length === 0) {
+        await Promise.all([
+            getFullList(),
+            getFullListRazas(),
+            getFullClientes()
+        ]);
+    }
+
+    const campos = configurarCamposMascota(camposMascota, UserStore);
+
+    openGlobalModal({
+        component: GenericModal,
+        header: 'Añadir nueva mascota',
+        props: {
+            campos: campos, 
+            show: true
+        },
+        onAccept: async (data) => {
+            await storeMascota(data);
+        }
+    });
+}
+
+const agendarCita = () => {
+    openGlobalModal({
+        component: CitaModalWrapper,
+        header: 'Agendar cita',
+        onAccept: (mensaje) => {
+            showToast({ status: ToastStatus.CREATED, customMessage: mensaje });
+            closeGlobalModal();
+        }
+    })
+};
 </script>
 
 <template>
@@ -238,7 +313,7 @@ const navegarA = (nombreRuta) => {
                 </template>
 
                 <template #sub-items>
-                    <SidebarShortcut texto="Añadir Cliente" :isExpanded="sidebarExpanded"
+                    <SidebarShortcut texto="Añadir Cliente" @click="nuevoCliente" :isExpanded="sidebarExpanded"
                         class="px-15 hover:pl-20" v-if="permiso">
                         <template #icono>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
@@ -249,7 +324,7 @@ const navegarA = (nombreRuta) => {
                         </template>
                     </SidebarShortcut>
 
-                    <SidebarShortcut texto="Añadir Mascota" :isExpanded="sidebarExpanded"
+                    <SidebarShortcut texto="Añadir Mascota" @click="nuevaMascota" :isExpanded="sidebarExpanded"
                         class="px-15 hover:pl-20">
                         <template #icono>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
@@ -263,7 +338,7 @@ const navegarA = (nombreRuta) => {
                         </template>
                     </SidebarShortcut>
 
-                    <SidebarShortcut texto="Agendar Cita" :isExpanded="sidebarExpanded"
+                    <SidebarShortcut texto="Agendar Cita" @click="agendarCita" :isExpanded="sidebarExpanded"
                         class="px-15 hover:pl-20">
                         <template #icono>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
