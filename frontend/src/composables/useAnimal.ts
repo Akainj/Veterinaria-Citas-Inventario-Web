@@ -2,10 +2,11 @@ import { animalService } from "@/services/animalService";
 import { useToast } from '../composables/useToast';
 import { ref } from "vue";
 
+const animales = ref<any>([]);
+const animalList = ref<any[]>([]);
+const loading = ref<boolean>(false);
+
 export function useAnimal() {
-    const animales = ref<any>([]);
-    const animalList = ref<any[]>([]);
-    const loading = ref<boolean>(false);
     const paginacion = ref<any>({
         current_page: 1,
         last_page: 1,

@@ -37,7 +37,8 @@ class RazaController extends Controller
         }
     }
 
-    public function fullAndroid(){
+    public function fullAndroid()
+    {
         try {
             // $this->authorize('viewAny', Raza::class);
             $razas = Raza::with('animal')->get();
@@ -59,7 +60,7 @@ class RazaController extends Controller
     public function index(Request $request)
     {
         try {
-            // $this->authorize('viewAny', Raza::class);
+            $this->authorize('viewAny', Raza::class);
 
             $query = Raza::with('animal');
 
@@ -74,7 +75,7 @@ class RazaController extends Controller
                     case 'animal':
                         $query->join('animales', 'razas.animal_id', '=', 'animales.id')
                             ->orderBy('animales.nombre', 'asc')
-                            ->select('razas.*'); 
+                            ->select('razas.*');
                         break;
                 }
             } else {
@@ -110,7 +111,7 @@ class RazaController extends Controller
     public function store(RazaRequest $request)
     {
         try {
-            // $this->authorize('create', Raza::class);
+            $this->authorize('create', Raza::class);
 
             $raza = Raza::create($request->validated());
             return $this->Respuesta(
@@ -173,7 +174,7 @@ class RazaController extends Controller
 
             $raza = Raza::findOrFail($id);
             // Un cambio para que funcione el backend
-            // $this->authorize('update', $raza);
+            $this->authorize('update', $raza);
             $raza->update($request->validated());
 
             return $this->Respuesta(
@@ -212,7 +213,7 @@ class RazaController extends Controller
     {
         try {
             $raza = Raza::findOrFail($id);
-            // $this->authorize('delete', $raza);
+            $this->authorize('delete', $raza);
             $raza->delete();
 
             return $this->Respuesta(
@@ -235,7 +236,7 @@ class RazaController extends Controller
     {
         try {
             $raza = Raza::findOrFail($id);
-            // $this->authorize('state', $raza);
+            $this->authorize('state', $raza);
             $raza->visibilidad = $raza->visibilidad === 'visible' ? 'invisible' : 'visible';
             $raza->save();
             return $this->Respuesta(

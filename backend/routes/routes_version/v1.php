@@ -58,12 +58,12 @@ Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
 });
 
 // manejo de razas
-Route::prefix('raza')->group(function(){
+Route::middleware('auth:sanctum')->prefix('raza')->group(function(){
 Route::apiResource('raza',RazaController::class); 
 Route::patch('cambiar-estado/{id}',[RazaController::class,'cambiarEstado']); 
 Route::get('full', [RazaController::class, 'fullList']);
 Route::get('fullAndroid', [RazaController::class, 'fullAndroid']);
-})->middleware('auth:sanctum');
+});
 
 
 Route::middleware('auth:sanctum')->prefix('cita')->group(function(){

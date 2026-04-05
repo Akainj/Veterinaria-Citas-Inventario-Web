@@ -4,10 +4,11 @@ import { useRaza } from './useRaza';
 import { ref, watch } from "vue";
 import { useCliente } from "./useCliente";
 
-export function useMascota() {
-    const mascotas = ref<any[]>([]);
-    const loading = ref<boolean>(false);
+const mascotas = ref<any[]>([]);
+const loading = ref<boolean>(false);
+const clienteFiltroActivo = ref<number | null>(null);
 
+export function useMascota() {
     const paginacion = ref({
         current_page: 1,
         last_page: 1,
@@ -26,13 +27,22 @@ export function useMascota() {
         return razaList.value.filter((r: any) => Number(r.animal_id) === Number(animalId));
     };
 
-    const obtenerMascotas = async (pageParam?: number) => {
+    const obtenerMascotas = async (pageParam?: number, clienteId?: number) => {
         const page = pageParam ?? paginacion.value.current_page;
 
+        if (clienteId !== undefined) {
+        clienteFiltroActivo.value = clienteId;
+        }
+        const idReal = clienteId ?? clienteFiltroActivo.value;
         try {
             loading.value = true;
 
-            const { data } = await mascotaService.getMascotas(filtros.value, page);
+            const filtrosActuales = filtros.value || {};
+            const fullFiltros = idReal ?
+            { ...filtrosActuales, cliente_id: idReal }
+            : filtrosActuales;            
+
+            const { data } = await mascotaService.getMascotas(fullFiltros, page);
 
             const response = data.value?.data;
 
@@ -136,6 +146,37 @@ export function useMascota() {
         }
     };
 
+    const configurarCamposMascota = (camposBase: any[], userStore: any) => {
+        const camposFiltrados = camposBase.filter(campo => {
+            if (userStore.isCliente() && campo.modelKey === 'cliente_id') return false;
+            return true; 
+        });
+
+        return camposFiltrados.map(campo => {
+            const nuevoCampo = { ...campo };
+
+            if (nuevoCampo.modelKey === 'animal_id') {
+                nuevoCampo.options = animalList.value.map((a: any) => ({ label: a.nombre, value: a.id }));
+            }
+
+            if (nuevoCampo.modelKey === 'cliente_id') {
+                nuevoCampo.options = clientesList.value.map((c: any) => ({
+                    label: c.user?.nombre ?? c.nombre,
+                    value: c.id
+                }));
+            }
+
+            if (nuevoCampo.modelKey === 'raza_id') {
+                nuevoCampo.dependsOn = 'animal_id';
+                nuevoCampo.filterFn = (animalId: any) => {
+                    return filtrarRazas(animalId).map((r: any) => ({ label: r.nombre, value: r.id }));
+                };
+            }
+
+            return nuevoCampo;
+        });
+    };
+
     return {
         mascotas,
         loading,
@@ -145,6 +186,7 @@ export function useMascota() {
         filtrarRazas,
         razaList,
         animalList,
+        configurarCamposMascota,
         obtenerMascotas,
         storeMascota,
         editarMascota,
