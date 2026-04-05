@@ -158,7 +158,7 @@ function showModal(){
         flex-direction:column;
         position:absolute;
         right:16px;
-        z-index:100;
+        z-index:50;
     }
     .dots-sub{
         align-self:end;

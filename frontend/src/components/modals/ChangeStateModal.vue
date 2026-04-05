@@ -1,11 +1,11 @@
 <script setup  lang="ts">
 import {useCita} from '@/composables/useCita.ts';
 import {ref,watch} from 'vue';
+import {useToast} from '@/composables/useToast.ts';
 const props = defineProps<{
     state:string
     id:number
 }>()
-console.log(props.state);
 const emit = defineEmits<{
     (e:'cerrar'):void,
     (e:'aceptar'):void,
@@ -14,15 +14,17 @@ const emit = defineEmits<{
 const result = ref<any>(null);
 const loading = ref<any>(null);
 const code = ref<any>(null);
-function CambiarEstado(state:string){
+async function CambiarEstado(state:string){
     if(props.state == 'cancelada'){
-        const {isFetching,data,statusCode }  = useCita().cancelCita(props.id);
-        loading.value = isFetching;
+        loading.value = true;
+        const {data,statusCode }  = await useCita().cancelCita(props.id);
+        loading.value = false;
         result.value = data
         code.value = statusCode
     }else{
-        const {isFetching,data,statusCode }= useCita().changestatus(props.id,{estado:state.toLowerCase()});
-        loading.value = isFetching;
+        loading.value = true;
+        const {data,statusCode }= await useCita().changestatus(props.id,{estado:state.toLowerCase()});
+        loading.value = false;
         result.value = data
         code.value = statusCode
     }
@@ -32,6 +34,11 @@ function CambiarEstado(state:string){
 watch(code,(nuevovalor)=>{
     if(nuevovalor.value==200){
         emit('aceptar')
+    }else{
+        loading.value = false;
+        const {showToast} = useToast();
+         emit('aceptar')
+        showToast({status:'error',customMessage:result.value.value.error??result.value.value.message})
     }
 },{deep:true})
 
