@@ -2,6 +2,7 @@
 import { camposCliente } from '@/data/CamposCliente';
 import CatalogosOptionbar from '@/components/CatalogosOptionbar.vue';
 import { onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { useToast } from '@/composables/useToast';
 import { useCliente } from '@/composables/useCliente';
 import { ColumnasCliente } from '@/data/ColumnasCliente';
@@ -23,6 +24,8 @@ const {
     setLoading,
     clearLoading
 } = useItemLoading();
+
+const route = useRouter();
 
 const {
   clientes, 
@@ -99,6 +102,13 @@ const handleSave = async (data: Record<string, any>) => {
   }
 };
 
+const mascotasCliente = (clienteId: number) => {
+  route.push({
+    name: 'perfil-mascotas',
+    query: {cliente_id: clienteId}
+  });
+};
+
 const calculatedPage = ref(1);
 
 watch(clientes, () => {
@@ -145,7 +155,9 @@ watch(clientes, () => {
                 :columnas="ColumnasCliente" :estado="cliente.user?.estado" :is-fetching="isLoading(cliente.id)"
                 :clickable="true"
                 :view="'clientes'"
-                @modal-data="abrirModalData(cliente)"/>
+                @modal-data="abrirModalData(cliente)"
+                @show-mascotas="mascotasCliente(cliente.id)"
+                />
           </template>
 
           <template #pagination>
