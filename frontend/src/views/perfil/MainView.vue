@@ -5,7 +5,7 @@ import CitaCard from '@/components/CitaCard.vue';
 import { useDashboard } from '@/composables/useDashboard';
 import { onMounted } from 'vue';
 
-const { loading, citas, obtenerCitas, cantidadCitas } = useDashboard();
+const { /*loading,*/ citas, obtenerCitas, cantidadCitas } = useDashboard();
 
 onMounted(() => {
     obtenerCitas();
