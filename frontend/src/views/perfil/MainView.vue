@@ -3,85 +3,79 @@ import StatsGrid from '@/components/StatsGrid.vue';
 import CalendarComponent from '@/components/CalendarComponent.vue';
 import CitaCard from '@/components/CitaCard.vue';
 import { useDashboard } from '@/composables/useDashboard';
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
+import Loader from '@/components/Loader.vue';
+
 
 const { /*loading*/ citas, obtenerCitas, cantidadCitas } = useDashboard();
+const loaderState = ref<string | null>('loading');
 
-onMounted(() => {
-    obtenerCitas();
+onMounted(async () => {
+    let result;
+    result = await obtenerCitas();
+    result ? loaderState.value = 'success'
+    : loaderState.value = 'error';
+
+    setTimeout(() => loaderState.value = null, 800);
 });
-
-
 </script>
 
 <template>
-    <div class="relative min-h-screen w-full overflow-hidden bg-[#f3e5d8]">
+    <div class="flex w-full h-full">
+        <div class="h-full w-4/6">
+            <StatsGrid :citas-pendientes-count="cantidadCitas" :proxima-cita="citas[0]" 
+            :loading="loaderState === 'loading'"
+            />
 
-        <div class="absolute inset-0 z-0 pointer-events-none blur-[100px] opacity-50">
-            <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-[#BE570D]/30 rounded-full"></div>
-            <div class="absolute bottom-[10%] right-[-5%] w-[40%] h-[40%] bg-[#4a2c10]/20 rounded-full"></div>
-        </div>
-
-        <div class="relative z-10 grid grid-cols-12 gap-8 p-8 w-full items-start">
-
-            <div class="col-span-12 lg:col-span-8 space-y-12">
-
-                <StatsGrid :citas-pendientes-count="cantidadCitas" :proxima-cita="citas[0]" />
-
-                <section class="flex flex-col gap-6">
-                    <div class="flex justify-between items-center px-2">
-                        <h2 class="text-[#2F1D01] text-3xl font-black tracking-tight">Citas agendadas</h2>
-                        <button class="text-[#BE570D] font-bold text-sm hover:scale-105 transition-transform">
+                <section class="flex flex-col gap-2">
+                    <div class="flex justify-between items-center px-5">
+                        <h2 class="text-[#2F1D01] text-xl font-black tracking-tight">Citas agendadas</h2>
+                        <button class="text-[#812c8f] font-bold text-sm hover:scale-105 transition-transform cursor-pointer">
                             Ver historial →
                         </button>
                     </div>
 
-                    <div class="flex flex-col gap-4 overflow-y-auto pr-2 custom-scroll max-h-[calc(100vh-400px)] pb-20">
-                        <CitaCard v-for="cita in citas" :key="cita.id" :cita="cita" />
-
-                        <div v-if="citas.length === 0" class="text-center py-10 opacity-30 italic">
-                            No hay citas para mostrar
+                    <div class="content bg-[#52301338] rounded-[20px] h-[78vh] flex flex-col overflow-hidden "
+                    :class="loaderState ? '' : 'py-2 px-5'">
+                        <Transition name="fade-tabla" mode="out-in">
+                        <div v-if="loaderState" class="w-full h-full flex items-center justify-center">
+                        <Loader :state="loaderState" />
                         </div>
+                        <div v-else-if="citas.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3"
+                                stroke="currentColor" class="size-6">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
+                            </svg>
+                            <p class="text-lg font-extrabold py-2">No se encontraron Citas. Intenta agregar una.</p>
+                        </div>
+                        <div v-else class="w-full h-full flex flex-col gap-2 min-h-0 py-2">
+                        <CitaCard v-for="cita in citas" :key="cita.id" :cita="cita" />
+                        </div>
+                    </Transition>
                     </div>
                 </section>
-            </div>
+        </div>
 
-            <div class="col-span-12 lg:col-span-4 sticky top-8 h-fit">
-                <div class="flex flex-col gap-6">
-                    <h2 class="text-[#4e342e] text-xs font-black uppercase opacity-50 tracking-[0.3em] ml-4">
-                        Calendario
-                    </h2>
-                    <div class="p-2 flex justify-center">
-                        <CalendarComponent :citas="citas" :allow-future="true" />
-                    </div>
-                </div>
+        <div class="h-full w-2/6">
+            <h2 class="text-[#4e342e] text-xs font-black uppercase opacity-50 tracking-[0.3em] ml-4">
+                Calendario
+            </h2>
+            <div class="p-2 flex justify-center">
+                <CalendarComponent :citas="citas" :allow-future="true" />
             </div>
-
         </div>
     </div>
 </template>
 
 <style scoped>
-.custom-scroll::-webkit-scrollbar {
-    width: 6px;
+.fade-tabla-enter-active,
+.fade-tabla-leave-active {
+  transition: opacity 0.2s ease;
 }
 
-.custom-scroll::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.custom-scroll::-webkit-scrollbar-thumb {
-    background: #D4B8A0;
-    border-radius: 10px;
-}
-
-.custom-scroll::-webkit-scrollbar-thumb:hover {
-    background: #BE570D;
-}
-
-.custom-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: #D4B8A0 transparent;
-    scroll-behavior: smooth;
+.fade-tabla-enter-from,
+.fade-tabla-leave-to {
+  opacity: 0;
 }
 </style>

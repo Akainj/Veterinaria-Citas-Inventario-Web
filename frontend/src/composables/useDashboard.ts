@@ -10,6 +10,7 @@ export function useDashboard(){
     const {showToast, ToastStatus} = useToast();
 
     const obtenerCitas = async () => {
+        let success = false;
         try{
             loading.value = true;
             const {data, response} = await dashboardService.getProximasCitas({
@@ -20,6 +21,7 @@ export function useDashboard(){
                 citas.value = data.value.data.data  ?? [];
                 cantidadCitas.value = data.value.data.total ?? 0;
                 console.log("citas?: ", citas.value);
+                success = true;
             }else{
                 showToast({
                     status: ToastStatus.ERROR,
@@ -33,6 +35,7 @@ export function useDashboard(){
                 })
         }finally{
             loading.value = false;
+            return success;
         }
     }
 

@@ -5,6 +5,7 @@ import { computed } from 'vue';
 const props = defineProps<{
   citasPendientesCount: number | null
   proximaCita: Cita | null
+  loading: boolean
 }>()
 
 const fechaFormato = computed(() => {
@@ -25,39 +26,45 @@ const horaFormato = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col md:flex-row gap-6 p-4 w-full">
+  <div class="flex flex-col md:flex-row gap-6 py-2 w-full">
     
-    <div class="flex-1 bg-[#f2e9e0] border-2 border-[#e5d5c5] rounded-3xl p-7 flex items-center justify-between transition-all duration-300 hover:border-[#d4a373] shadow-sm">
-      <div class="flex flex-col gap-1">
-        <span class="text-[#4a2c10] text-[10px] font-bold uppercase opacity-60 tracking-wider">Citas</span>
-        <h4 class="text-[#4a2c10] text-2xl font-black">Pendientes</h4>
-      </div>
-      <div class="text-[#8b0000] text-5xl font-black">
+    <div class="flex-1 bg-[#fcf7f2] rounded-[20px] px-5 py-4 flex items-center justify-between transition-all duration-300 shadow-lg">
+      <h4 class="text-[#523013] text-2xl font-extrabold">Citas Pendientes</h4>
+      <span v-if="loading" class="text-base font-extrabold text-[#812c8f]">
+        Cargando...
+      </span>
+      <span v-else class="text-2xl font-extrabold text-[#812c8f]">
         {{ citasPendientesCount ?? 0 }}
-      </div>
+      </span>
     </div>
 
-    <div class="flex-1 bg-[#f2e9e0] border-2 border-[#e5d5c5] rounded-3xl p-7 flex items-center justify-between transition-all duration-300 hover:border-[#d4a373] shadow-sm">
-      <div class="flex flex-col gap-1">
-        <h3 class="text-[#4a2c10] text-2xl font-black leading-tight">Próxima cita</h3>
-        <span v-if="proximaCita" class="text-[#BE570D] text-[11px] font-bold uppercase tracking-widest opacity-80">
-            {{ proximaCita.mascota.nombre }}
+    <div class="flex-1 bg-[#fcf7f2] rounded-[20px] px-5 py-4 flex items-center justify-between transition-all duration-300 shadow-lg">
+        <h3 class="text-[#523013] text-2xl font-extrabold leading-tight">Próxima cita</h3>
+        <span v-if="loading" class="text-base font-extrabold text-[#b51f1f]">
+        Cargando...
         </span>
-      </div>
+        <span v-else-if="proximaCita" class="text-[#b51f1f] text-base font-bold">
+            {{ fechaFormato }} - {{ horaFormato }}
+        </span>
+        <span v-else class="text-[#523013] text-base font-bold">
+            Sin citas
+        </span>
       
+      <!--
       <div class="text-right flex flex-col gap-1">
         <template v-if="proximaCita">
-          <p class="text-[#4a2c10] text-[10px] font-bold opacity-60 tracking-tighter">
+          <p class="text-[#523013] text-[10px] font-bold opacity-60 tracking-tighter">
             {{ fechaFormato }}
           </p>
-          <p class="text-[#4a2c10] text-xl font-black">
+          <p class="text-[#b51f1f] text-xl font-bold">
             {{ horaFormato }}
           </p>
         </template>
         <template v-else>
-          <p class="text-[#4a2c10]/40 text-sm font-bold italic">Sin citas</p>
+          <p class="text-[#523013] text-sm font-bold italic">Sin citas</p>
         </template>
       </div>
+      -->
     </div>
     
   </div>
