@@ -148,6 +148,16 @@ function nextMonth() {
   }
 }
 
+// para verificar si un dia tiene al menos una cita registrada
+/*function tieneCita(dia: number){
+  if(!props.citas) return false;
+
+  const fechaActual = dateStr(dia); 
+  return props.citas.some(cita => {
+    const fechaCita = cita.fecha.split('T')[0]; 
+    return fechaCita === fechaActual;
+  });
+}*/
 
 // contar las citas en un dia
 function conteoCitas(dia: number){
