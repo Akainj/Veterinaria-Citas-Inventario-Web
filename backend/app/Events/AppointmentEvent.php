@@ -28,14 +28,14 @@ class AppointmentEvent implements ShouldBroadcast
         public string $action
     )
     {
-    $cita->load(
-        'consulta.consultaServicios.ConsultaServicioProductos.producto',
-        'consulta.consultaServicios.servicio',
+    $cita->load([
+        'consulta.consultaServicios.ConsultaServicioProductos.producto'=>function($q){$q->withTrashed();},
+        'consulta.consultaServicios.servicio'=>function($q){$q->withTrashed();},
         'horarioTrabajador.trabajador.user',
         'horarioTrabajador.horario',
         'mascota.cliente.user',
         'mascota.raza.animal'
-    );
+    ]);
 
     $this->trabajadorid = $cita->horarioTrabajador?->trabajador?->user?->id;
     $this->clientid = $cita->mascota?->cliente?->user?->id;
