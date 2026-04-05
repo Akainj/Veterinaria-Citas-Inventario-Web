@@ -12,14 +12,12 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside, true
 const handleClickOutside = (event: MouseEvent) => {
   if (ownerRef.value && !ownerRef.value.contains(event.target as Node)) {
     isOpen.value = false
-  }else{
-    console.log('falso')
   }
 }
 const emit = defineEmits<{
     (e:'search',search:any):void
 }>();
-/*modal search inputs */
+
 const raza = ref<string>('');
 const animal = ref<string>('');
 const mascota = ref<string>('');
@@ -61,8 +59,6 @@ const limpiar = ()=>{
 const toggleDropdown = () => {
     isOpen.value = !isOpen.value;
 };
-console.log('ghooa');
-console.log(props.user.getUser.rol);
 </script>
 
 <template>

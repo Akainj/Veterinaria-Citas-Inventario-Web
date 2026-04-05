@@ -23,7 +23,6 @@ async function submit(){
   const result = registerValidator(formData.value as Record<string,string>);
   Object.keys(errors.value).forEach((key: string) => delete (errors.value as any)[key])
   Object.assign(errors.value, result.errors);
-  console.log(errors.value.email)
  if(result.isValid){
     const payload = {...formData.value};
     if(props_.type=="reclamar"){

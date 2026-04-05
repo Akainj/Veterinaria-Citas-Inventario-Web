@@ -22,17 +22,13 @@ async function sendPassword(){
     const result = registerValidator(formData);
     Object.keys(errors).forEach(key => delete errors[key])
     Object.assign(errors, result.errors);
-    console.log(result);
     if(result.isValid){
         const payload = {...formData};
         data.value=await useAuth().setpassword(payload,route.query.token as string);
-        console.log(data);
        if(data.value.statusCode==200){
-            console.log('llego');
             emit('success');
         }else{
-            console.log('no llego');
-            emit('error'/*,data.value.data.message*/);
+            emit('error');
         }
     }
 }
