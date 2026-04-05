@@ -19,7 +19,6 @@ export function useDashboard(){
             if(response.value?.ok && data.value){
                 citas.value = data.value.data.data  ?? [];
                 cantidadCitas.value = data.value.data.total ?? 0;
-                console.log("citas?: ", citas.value);
             }else{
                 showToast({
                     status: ToastStatus.ERROR,
