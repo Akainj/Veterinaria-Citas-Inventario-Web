@@ -28,8 +28,8 @@ const horaFormato = computed(() => {
 <template>
   <div class="flex flex-col md:flex-row gap-6 py-2 w-full">
     
-    <div class="flex-1 bg-[#fcf7f2] rounded-[20px] px-5 py-4 flex items-center justify-between transition-all duration-300 shadow-lg">
-      <h4 class="text-[#523013] text-2xl font-extrabold">Citas Pendientes</h4>
+    <div class="flex-1 bg-[#fcf7f2] rounded-[20px] px-5 py-4 flex items-baseline justify-between transition-all duration-300 shadow-lg">
+      <h4 class="text-[#523013] text-xl font-extrabold">Citas Pendientes</h4>
       <span v-if="loading" class="text-base font-extrabold text-[#812c8f]">
         Cargando...
       </span>
@@ -39,7 +39,7 @@ const horaFormato = computed(() => {
     </div>
 
     <div class="flex-1 bg-[#fcf7f2] rounded-[20px] px-5 py-4 flex items-center justify-between transition-all duration-300 shadow-lg">
-        <h3 class="text-[#523013] text-2xl font-extrabold leading-tight">Próxima cita</h3>
+        <h3 class="text-[#523013] text-xl font-extrabold leading-tight">Próxima cita</h3>
         <span v-if="loading" class="text-base font-extrabold text-[#b51f1f]">
         Cargando...
         </span>

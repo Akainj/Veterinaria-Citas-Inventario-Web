@@ -20,30 +20,9 @@ const emit = defineEmits<{
         <p> hohola como la</p>
        </div>
     </div>-->
-    <button type="button" class="btn-style" @click.stop="emit('modal',state)">
+    <button type="button" 
+    class="btn-style px-5 py-2 rounded-md bg-[#fcf7f2] text-[#812c8f] font-extrabold hover:bg-[#812c8f] hover:text-[#fcf7f2] hover-scale-105 cursor-pointer" 
+    @click.stop="emit('modal',state)">
         {{props.message}}
     </button>
 </template>
-
-<style scoped>
-    .btn-style{
-        align-self: start;
-        padding: 10px 20px;
-        border-radius: 10px;
-        margin-left:auto;
-        color: #523013;
-        border: 1.5px solid rgba(109, 76, 65, 0.51);
-        cursor: pointer;
-        overflow-wrap: break-word;
-        max-width: 150px;
-        min-width:fit-content;
-    }
-    .btn-style:hover{
-        background-color: #6D4C41;
-        color: white;
-        box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.15);
-        transition: 0.1s background-color ease-in-out;
-    }
-
-    
-</style>
