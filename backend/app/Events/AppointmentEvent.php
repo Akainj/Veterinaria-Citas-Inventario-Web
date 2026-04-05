@@ -29,8 +29,12 @@ class AppointmentEvent implements ShouldBroadcast
     )
     {
     $cita->load(
+        'consulta.consultaServicios.ConsultaServicioProductos.producto',
+        'consulta.consultaServicios.servicio',
         'horarioTrabajador.trabajador.user',
-        'mascota.cliente.user'
+        'horarioTrabajador.horario',
+        'mascota.cliente.user',
+        'mascota.raza.animal'
     );
 
     $this->trabajadorid = $cita->horarioTrabajador?->trabajador?->user?->id;
