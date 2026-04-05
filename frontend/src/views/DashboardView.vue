@@ -171,7 +171,7 @@ async function verCita(notification:any){
      <div v-show="notifications.length <= 0" class="empty-state">
         <p class="empty-title">Nada por aquí</p>
         <p class="empty-subtitle">
-            Te notificaremos cuando algo nuevo suceda
+            Te notificaremos cuando algo nuevo succeda
         </p>
      </div>
     </div>
