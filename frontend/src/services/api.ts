@@ -2,8 +2,7 @@ import { createFetch } from '@vueuse/core'
 import { token as useToken } from '@/stores/auth'
 
 export const api = createFetch({
- // baseUrl: 'https://vet-backend-mzyt.onrender.com/api',
-  baseUrl: 'http://localhost:8000/api',
+ baseUrl: 'https://vet-backend-mzyt.onrender.com/api'
 
   options: {
     async beforeFetch({ options }) {
