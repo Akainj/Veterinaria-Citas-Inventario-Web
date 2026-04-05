@@ -8,7 +8,6 @@ const rol = useUSer.getUser.rol;
 const modal = ref<HTMLElement|null>(null);
 defineProps<{
     cita:any,
-    type:string
 }>()
 const emit = defineEmits<{
     (e:'cerrar'):void

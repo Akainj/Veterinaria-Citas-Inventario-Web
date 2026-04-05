@@ -10,11 +10,10 @@ import {computePosition, shift, flip} from '@floating-ui/dom';
 import {createSocket,adminConnection,userConnection,leaveConnection} from '@/services/broadcastingService.ts';
 import { useRoute } from 'vue-router'
 import ModalConfirm from '@/components/ModalConfirm.vue';
+import CitaModal from '@/components/modals/CitaModal.vue';
 
 const route = useRoute()
-watch(() => route.path, (newPath) => {
-    console.log(newPath)
-})
+
 createSocket()
 
 const UserStore = useUserStore()
@@ -24,25 +23,16 @@ const notifications = ref<any[]>([]);
 const button = ref<any>(null);
 const notwrapper = ref<any>(null);
 const notifyme = ref<boolean>(false);
-
-
-watch(notifications,()=>{
-    console.log(notifications);
-})
+const showCitaModal = ref<boolean>(false);
+const selectedCita = ref<any>(null);
 
 const visibilityHanddler = (event : MouseEvent)=>{
     if (notwrapper.value && ((!button.value.contains(event.target as Node) ) && !notwrapper.value.contains(event.target as Node))) {
     notifyme.value = false
-    }else{
-
     }
 }
 
 const confirmAction = ref<string | null>('');
-
-onUnmounted(() => {
-    window.addEventListener('click', visibilityHanddler, true);
-}),
 
 onMounted(() => {
     const updatePosition = async ()=>{
@@ -79,6 +69,7 @@ onMounted(() => {
 
     if(UserStore.getUser?.rol=='cliente'|| UserStore.getUser?.rol=='trabajador'){
        userConnection((e)=>{
+        console.log('trying to conenct to users channel')
             console.log(e);
             notifications.value.push(e)
             //notifications.value.push(e);
@@ -86,9 +77,8 @@ onMounted(() => {
     }
 
 });
-
 onUnmounted(() => {
- 
+    window.addEventListener('click', visibilityHanddler, true);
     const connectionName = UserStore.getUser?.rol == 'administrador' ? `App.Appointment.Admin.${UserStore.getUser.id}` : `App.Appointment.User.${UserStore.getUser.id}`;
     leaveConnection(connectionName);
 });
@@ -102,8 +92,7 @@ async function cerrarSesion(){
     const response = await fetchWithVerifying('auth/logout').post().json();
     if(response.statusCode.value==200){
         UserStore.removeToken();
-       // UserStore.removeUser();
-       // authStore.removeToken();
+        UserStore.setUser({rol:"",name:"",id:""});
         router.push('/login');
     }
     console.log(response.statusCode.value);
@@ -114,7 +103,33 @@ function asRead(notification:any){
        return  element.data.uuid == notification.data.uuid;
     })
     notifications.value.splice(index,1);
-    console.log(notifications.value.length);
+}
+const pendingAppointment = ref<any>(null);
+watch( () => route.path, async(newPath) => {
+    if(newPath==='/dashboard/perfil/citas' && pendingAppointment.value){
+        await nextTick();
+        selectedCita.value =pendingAppointment.value;
+        pendingAppointment.value = null;
+        showCitaModal.value = true;
+    }
+})
+
+async function verCita(notification:any){
+    notifyme.value = false;
+    if(route.path === '/dashboard/perfil/citas'){
+        selectedCita.value = notification.cita;
+        showCitaModal.value = true;
+    }else{
+        pendingAppointment.value = notification.cita;
+        await router.replace('/dashboard/perfil/citas')
+    }
+    
+    
+    const index = notifications.value.findIndex((element)=>{
+       return  element.data.uuid == notification.data.uuid;
+    })
+    notifications.value.splice(index,1);
+
 }
 </script>
 
@@ -123,61 +138,41 @@ function asRead(notification:any){
     @confirm="cerrarSesion(), confirmAction = ''"
     @close="confirmAction = ''"
     />
+    <CitaModal v-if="showCitaModal" :cita="selectedCita" @cerrar="showCitaModal=false" />
 
     <div :class="['wrapper-notis', { visible: notifyme }]" id="wrapper-not" ref="notwrapper">
      <div class="text-wrapper" v-for="notification in notifications" >
         <div>
-            <p style="overflow-wrap: break-word; font-size:13px;">{{notification.cita.mascota.nombre}}</p>
-            <div v-if="notification?.action=='estado'">
-                <div class="notification-wrapper">
+            <p class="text-notification">{{notification.cita.mascota.nombre}}</p>
+                <div class="notification-wrapper" >
                     <div>
-                        <div style="display:flex; align-items:center; ">
-                            <span  :class="notification.data.antiguo" >{{notification.data.antiguo.replace('_', ' ')}}</span>
+                        <p class="notification-message">{{notification.data?.mensaje}}</p>
+                        <div class="status-row" v-if="notification?.action=='estado'">
+                            <span  :class="['tag', notification.data.antiguo]" >{{notification.data.antiguo.replace('_', ' ')}}</span>
                             <span> → </span>
-                            <span  :class="notification.data.nuevo"  >{{notification.data.nuevo.replace('_', ' ')}}</span>
+                            <span  :class="['tag', notification.data.nuevo]">{{notification.data.nuevo.replace('_', ' ')}}</span>
+                        </div>
+                        <div style="display:flex; align-items:center;" v-else-if="notification?.action=='creation'">
+                            <span  class="tag creation" >Cita nueva</span>
+                        </div>
+                        <div  v-else-if="notification?.action=='modificacion'">
+                            <span  class="tag modification">Cita modificada</span>
                         </div>
                         <p class="name-noti">por {{notification.sendBy.nombre}}</p>
                     </div>
                     
                     <div class="btn-action-wrapper">
                         <button type="button" class="btn-actions" @click="asRead(notification)">Leido</button>
-                        <button type="button" class="btn-actions">Ver cita</button>
+                        <button type="button" class="btn-actions primary" @click.stop="verCita(notification)">Ver cita</button>
                     </div>
                 </div>
-            </div> 
-            <div v-else-if="notification?.action=='creation'">
-                <div class="notification-wrapper">
-                    <div>
-                        <div style="display:flex; align-items:center; ">
-                            <span  :class="notification.data.antiguo" >Cita nueva</span>
-                        </div>
-                        <p class="name-noti">por {{notification.sendBy.nombre}}</p>
-                    </div>
-                    
-                    <div class="btn-action-wrapper">
-                        <button type="button" class="btn-actions" @click="asRead(notification)">Leido</button>
-                        <button type="button" class="btn-actions">Ver cita</button>
-                    </div>
-                        
-                </div>
-            </div>
-            <div v-else-if="notification?.action=='modificacion'">
-                <div class="notification-wrapper">
-                    <div style="display:flex; align-items:center; ">
-                        <span  :class="notification.data.nuevo"  >Cita modificada</span>
-                    </div>
-                    <p class="name-noti">por {{notification.sendBy.nombre}}</p>
-                </div>
-                <div class="btn-action-wrapper">
-                        <button type="button" class="btn-actions" @click="asRead(notification)">Leido</button>
-                        <button type="button" class="btn-actions">Ver cita</button>
-                </div>
-            </div>   
         </div>
      </div>
-     <div v-show="notifications.length<=0">
-        <p>Todo parece estar muy vacio por aqui</p>
-        <p>Te notificaremos cuando algo nuevo suceda</p>
+     <div v-show="notifications.length <= 0" class="empty-state">
+        <p class="empty-title">Nada por aquí</p>
+        <p class="empty-subtitle">
+            Te notificaremos cuando algo nuevo succeda
+        </p>
      </div>
     </div>
     <div class = "dashboard-layout flex w-full h-screen">
@@ -247,82 +242,92 @@ function asRead(notification:any){
     .noti:hover{
         cursor:pointer;
     }
+    .notification-message{
+    font-size:13px;
+    color:#7a6a5a;
+    line-height:1.4;
+}
     .wrapper-notis{
+        scrollbar-width: none;
         border-radius:8px;
         background-color:#f0e6da;
         display:flex;
         flex-direction:column;  
         gap:10px;
         margin-top:10px;
+        width:100%;
         max-width:350px;
         max-height:250px;
         overflow-y:auto;
         position:absolute;
-        width: max-content;
         top: 0;
         left: 0;
         z-index:30;
         visibility: hidden;
+         box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
     .visible{
         visibility:visible;
     }
     .text-wrapper{
-        padding:10px;
-        width:100%;
-        display:flex;
+    padding:10px;
+    width:100%;
+    border-radius:8px;
+    transition: background .2s ease;
+}
 
-    }
-    .text-wrapper:hover{
-        background-color:#e2d2c4;
-        cursor:pointer;
-        
-    }
+.text-wrapper:hover{
+    background-color:#e2d2c4;
+    cursor:pointer;
+}
     .agendada{
-        overflow-wrap: break-word;
-        border-radius: 10px;
-        padding: 2px 4px;
-        background-color:#f1efe8;
-        color: #BE570D;
-        font-weight: bold;
-        font-size: 13px;
-    }
-    .en_proceso{
-        overflow-wrap: break-word;
-        border-radius: 10px;
-        padding: 2px 4px;
-        background-color:#e1f5ee;
-        color: #2F1D01;
-        font-weight: bold;
-        font-size: 13px;
-    }
-    .cancelada{
-        overflow-wrap: break-word;
-        border-radius: 10px;
-        padding: 2px 4px;
-        background-color:#eecdcd;
-        color: #a32d2d;
-        font-weight: bold;
-        font-size: 13px;
-    }
-    .consulta{
-        overflow-wrap: break-word;
-        border-radius: 10px;
-        padding: 2px 4px;
-        background-color:#dcdcdc;
-        color: #000000;
-        font-weight: bold;
-        font-size: 13px;
-    }
+    background-color:#f1efe8;
+    color:#BE570D;
+}
+
+.en_proceso{
+    background-color:#e1f5ee;
+    color:#2F1D01;
+}
+
+.cancelada{
+    background-color:#eecdcd;
+    color:#a32d2d;
+}
+.consulta{
+    background-color:#dcdcdc;
+    color:#000000;
+}
+    .event-tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:500;
+    padding:2px 6px;
+    border-radius:6px;
+    background-color:#e6ded4;
+    color:#5a4a3a;
+}
+.tag.creation{
+    background-color:#e6ded4;
+    color:#5a4a3a;
+}
+
+.tag.modification{
+    background-color:#e6ded4;
+    color:#5a4a3a;
+}
+.tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:500;
+    padding:2px 6px;
+    border-radius:6px;
+    line-height:1.2;
+}
     .realizada{
-        overflow-wrap: break-word;
-        border-radius: 10px;
-        padding: 2px 4px;
-        background-color:#c8e6c9;
-        color: #256029;
-        font-weight: bold;
-        font-size: 13px;
-    }
+    background-color:#c8e6c9;
+    color:#256029;
+}
     .name-noti{
         overflow-wrap: break-word; font-size:13px;
     }
@@ -355,23 +360,81 @@ function asRead(notification:any){
         border-radius:50%;
     }
     .notification-wrapper{
-        display:flex;
-        gap:6px;
-    }
-    .btn-actions{
-        cursor:pointer;
-        padding:3px;
+    width:100%;
+    display:grid;
+    grid-template-columns: 1fr auto;
+    gap:10px;
+    align-items:center;
+}
+   .btn-actions{
+    cursor:pointer;
+    padding:5px 10px;
+    font-size:12px;
+    border:none;
+    border-radius:6px;
+    background-color:#e6ded4;
+    color:#3a2a1a;
+    transition: all .2s ease;
+}
+
+.btn-actions:hover{
+    background-color:#d8cbbd;
+}
+.btn-actions.primary{
+    background-color:#523013;
+    color:#fff;
+}
+
+.btn-actions.primary:hover{
+    background-color:#3f240d;
+}
+.btn-action-wrapper{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+    .text-notification{
+        overflow-wrap: break-word;
         font-size:13px;
-        background-color:gray;
-        border:1px solid blue;
-        border-radius:4px;
+        font-size:14px;
+    font-weight:600;
+    color:#3a2a1a;
+    margin-bottom:4px;
     }
-    .btn-actions:hover{
-        background-color:green;
-    }
-    .btn-action-wrapper{
-        display:flex;
-        flex-direction:column;
-        gap:5px;
-    }
+    .name-noti{
+    font-size:12px;
+    color:#6b5a4a;
+    margin-top:4px;
+}
+.status-row{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-top:4px;
+}
+    .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 20px;
+  text-align: center;
+  color: #7a6a5a;
+  opacity: 0.9;
+}
+
+.empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #523013;
+  margin-bottom: 6px;
+}
+
+.empty-subtitle {
+  font-size: 13px;
+  color: #8a7a6a;
+  max-width: 220px;
+  line-height: 1.4;
+}
 </style>
