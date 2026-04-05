@@ -43,7 +43,7 @@ class CitaController extends Controller
         }else{
             $user->load('rol');
         }
-        event(new AppointmentEvent(['mensaje'=>'se ha agendado una cita'],$value,$user,'creation'));
+        event(new AppointmentEvent(['mensaje'=>'se ha agendado una nueva cita','uuid'=>Str::random(20)],$value,$user,'creation'));
         return $this->Respuesta(new CitaResource($value), 'Cita creada exitosamente', 201,null);
     }
 
@@ -52,7 +52,7 @@ class CitaController extends Controller
         $this->authorize('update',[$cita,$request]);
         $citaservice = new CitaService();
         $event = $citaservice->updateCita($cita,$request);
-        Event(new AppointmentEvent(['modificacion'=>$cita],$event,$request->user(),'modificacion'));
+        Event(new AppointmentEvent(['modificacion'=>$cita,'mensaje'=>'se ha actualizado una cita','uuid'=>Str::random(20)],$event,$request->user(),'modificacion'));
         return $this->Respuesta(new CitaResource($event),'cita actualizada',200,null);
     }
 
@@ -62,7 +62,7 @@ class CitaController extends Controller
         $citaservice = new CitaService();
         $estado = $cita->estado;
         $event = $citaservice->CancelCita($cita,$request);
-        Event(new AppointmentEvent(['antiguo' => $estado,'nuevo' => $event->estado],$event,$request->user(),'estado'));
+        Event(new AppointmentEvent(['antiguo' => $estado,'nuevo' => $event->estado,'mensaje'=>'se ha cancelado una cita','uuid'=>Str::random(20)],$event,$request->user(),'estado'));
         return $this->Respuesta(new CitaResource($event),'cita cancelada',200,null);
     }
 
@@ -79,7 +79,7 @@ class CitaController extends Controller
         $this->authorize('changeStatus',[$cita,$request]);
             $citaservice = new CitaService();
             $value = $citaservice->changeStatus($cita,$request);
-            Event(new AppointmentEvent(['antiguo' => $state, 'nuevo' => $request->estado,'uuid'=>Str::random(13)],$value,$request->user(),'estado'));
+            Event(new AppointmentEvent(['antiguo' => $state, 'nuevo' => $request->estado,'mensaje'=>'se ha modificado el estado de una cita','uuid'=>Str::random(20)],$value,$request->user(),'estado'));
             return $this->Respuesta(new CitaResource($value),'cita actualizada',200,null);
         // Lógica para cambiar el estado de una cita a en proceso o a agendada
     }

@@ -328,7 +328,7 @@ class CitaService{
             $query->where('estado','en_proceso')->orWhere('estado','agendada');
          });})
          ->where('trabajador_id',$id)->where('asignado','asignado')->get();
-         
+        $horario = $horario->sortBy('horario.inicio_hora')->values();
          return [
             'horas'=>$horario
          ];

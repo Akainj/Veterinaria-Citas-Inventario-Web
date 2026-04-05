@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory /*, createWebHistory*/ } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import CitasView from '@/views/perfil/CitasView.vue';
 import type { RouteRecordRaw } from 'vue-router'
 
 const routes: RouteRecordRaw[] = [
@@ -69,7 +70,8 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'perfil/citas',
         name: 'perfil-citas',
-        component: () => import('../views/perfil/CitasView.vue'),
+       // query:'',
+        component: CitasView,
         meta: {
           requiresAuth: true
         }
