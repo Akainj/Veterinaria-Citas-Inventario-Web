@@ -25,7 +25,7 @@ class CitaService{
     }
     public function CancelCita($cita,$request)
     {
-        if($cita->consulta || $cita->estado == 'cancelada' || $cita->estado =='realizada'){
+        if($cita->consulta || $cita->estado !='agendada'){
             throw new CitaException('el estado actual de la cita no permite generar cancelaciones');
         }
         $user = $request->user();
@@ -111,8 +111,13 @@ class CitaService{
     
     public function changeStatus(Cita $cita,Request $request)
     {
-        $cita->update(['estado'=>$request->estado]);
-        return $cita;
+        if($cita->estado != $request->estado){
+            $cita->update(['estado'=>$request->estado]);
+            return $cita;
+        }
+        throw new CitaException('no se pudo cambiar el estado de la cita',400);
+        
+        
     }
 
     public function index(Request $request){
@@ -307,7 +312,9 @@ class CitaService{
             'clientes'=>User::WhereHas('rol',function($query){
                 $query->where('nombre','cliente');
             })->whereHas('cliente', function($query) {
-             $query->whereHas('mascotas'); 
+             $query->whereHas('mascotas',function($q){
+                $q->where('visibilidad','visible');
+             }); 
             })->where(function($query) use ($payload){
                 $query->where('nombre','like','%'.$payload.'%')
                 ->orWhere('telefono','like','%'.$payload.'%');

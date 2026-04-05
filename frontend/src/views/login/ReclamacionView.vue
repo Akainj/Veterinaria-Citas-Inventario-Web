@@ -13,9 +13,7 @@ onMounted(async () => {
    data.value=await useAuth().verificartoken(route.query.token as string);
 })
 
-// watch(data,(nuevoValor:any)=>{
-//    console.log(data.value.data.message);
-// })
+
 </script>
 
 <template>

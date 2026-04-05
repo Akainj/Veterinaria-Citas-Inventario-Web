@@ -35,6 +35,15 @@ class ConsultaController extends Controller
                 null
             );
         }
+        
+        if($cita->consulta){
+            return $this->Respuesta(
+                null,
+                'esta cita ya tiene una consulta',
+                403,
+                'la cita ya tiene una consulta activa'
+            );
+        }
 
         DB::beginTransaction();
         try {

@@ -67,9 +67,7 @@ watch(payload, async ()=>{
 const pagination = ref<any>(null);
 watch(()=>response.value?.data?.data?.data,()=>{
     if(response.value?.data?.data?.data){
-        console.log(response.value.data.data.last_page);
         pagination.value = response.value?.data?.data;
-        console.log(pagination);
         data.value = response.value.data?.data?.data;
     }
 })
@@ -96,10 +94,8 @@ function updated(message:string){
 function quitCard(cita:any){
     showToast({status:'status_changed',customMessage:'El estado de la cita ha sido cambiado'})
     data.value = data.value.filter((item:any)=>item.id !== cita.id)
-    //response.value.data.value.data.data = response.value.data.value.data.data.filter((item:any)=>item.id !== cita.id)
 }
 function createdFicha(cita:any){
-    console.log(cita);
     showToast({status:'created',customMessage:'La ficha medica ha sido creada'})
     data.value = data.value.filter((item:any)=>item.id !== cita.id)
 }
@@ -166,7 +162,7 @@ const selectedCita = ref<any>(null);
         <ToggleType :type="'Canceladas'" :selected="state" @selected="(val) => state=val"/>
     </div>
     <div class="cita-card-wrapper">
-       <!-- <MiComponeteCita v-if="response.isLoading"/>-->
+
         <LoadingCitasCard v-if="response?.isFetching"/>
         <CitaCard v-for="cita in data" :key="cita.id" :cita="cita" 
         @editModal="editModal($event)" 

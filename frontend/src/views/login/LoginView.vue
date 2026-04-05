@@ -44,24 +44,6 @@ onMounted(async () => {
     router.push({ name: 'main' });
   }
 });
-/*onMounted(async () => {
-  const automaticLogin= await fetchWithVerifying('auth/user').get().json();
-    if(automaticLogin.statusCode.value==200){
-        localStorage.setItem('user',JSON.stringify({
-            name:'nombre',
-            rol:'rol'
-        }));
-      // const data2 = localStorage.getItem('user');
-       UserStore.setUser({
-           name:automaticLogin.data.value.data.nombre,
-           rol:automaticLogin.data.value.data.rol.nombre
-       });
-        console.log(UserStore.getUser.name);
-        
-       // useUserStore.setUser(automaticLogin.data.value.data.nombre,automaticLogin.data.value.data.rol.nombre)
-        router.push({name:'dashboard'});
-    }
-});*/
 
 const loginService = ref<any>(null);
 async function loginFuncion(){
@@ -81,7 +63,6 @@ async function loginFuncion(){
  function validator(){
     if(regex()){
         campo.value = campo.value.toLowerCase();
-        console.log(campo.value);
         loginFuncion();
     }
 }

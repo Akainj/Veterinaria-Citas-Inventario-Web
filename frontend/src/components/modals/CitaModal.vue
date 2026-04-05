@@ -6,7 +6,7 @@ import {onMounted,onUnmounted,ref} from 'vue';
 const useUSer = useUserStore();
 const rol = useUSer.getUser.rol;
 const modal = ref<HTMLElement|null>(null);
-defineProps<{
+const props = defineProps<{
     cita:any,
 }>()
 const emit = defineEmits<{
@@ -21,6 +21,14 @@ onMounted(()=>{
     document.addEventListener('click',handdler);
 });
 onUnmounted(()=>document.addEventListener('click',handdler));
+
+if(props.cita.consulta){
+    props.cita.consulta.consulta_servicios.forEach(element => {
+    element['visible'] = false
+    });
+}
+
+
 </script>
 
 <template>
@@ -123,11 +131,11 @@ onUnmounted(()=>document.addEventListener('click',handdler));
                                 <p class="header-text-service">{{servicio.servicio.nombre}}</p>
                             </div>
                             <div>
-                               <p class="btn-ocultar">inivisble</p>
+                               <p class="btn-ocultar" @click="servicio.visible = !servicio.visible">{{servicio.visible?'ocultar':'mostrar'}}</p>
                             </div>
                         </div>
 
-                        <div>
+                        <div v-if="servicio.visible">
                             <p class="text-color font-size-text margin-service">Detalles del servicio</p> 
                             <p class="text-tarea-consulta">{{servicio.detalles_servicio}}</p>
                             <div class="grid-productos">
