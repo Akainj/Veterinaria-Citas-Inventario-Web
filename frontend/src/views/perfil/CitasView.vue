@@ -147,8 +147,8 @@ const selectedCita = ref<any>(null);
 <template>
 <EditModalAppointment v-if="showModalEdit" :cita="selectedCita" @cerrar="showModalEdit=false" @enviado="(message)=>updated(message)"/>
 <div class="flex flex-col h-full">
-    <div class="sticky top-0 z-40 bg-[#eddcce] pt-3.5">
-        <h1 class="w-full z-50 bg-[#523013] rounded-md px-5 py-3.5 flex justify-start items-center text-[#fcf7f2] text-3xl font-extrabold border-2 border-[#523013]">
+    <div class="sticky top-0 z-40 bg-[#eddcce] ">
+        <h1 class="w-full z-50 bg-[#523013] rounded-md px-5 py-2 flex justify-start items-center text-[#fcf7f2] text-xl font-extrabold border-2 border-[#523013]">
                Citas
         </h1>
     </div>
