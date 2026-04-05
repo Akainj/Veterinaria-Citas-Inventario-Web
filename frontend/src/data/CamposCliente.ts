@@ -13,7 +13,9 @@ export const camposCliente: CampoForm[] = [
             modelKey: 'telefono',
             type: 'text',
             required: true,
-            placeholder: 'Ingresa tu telefono'
+            placeholder: 'Ingresa tu telefono',
+            min:10,
+            pattern: '^[0-9]{10}$'
         },
         {
             label: 'Email',

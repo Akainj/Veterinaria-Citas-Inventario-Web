@@ -2,19 +2,45 @@
 import { RouterView, useRoute } from 'vue-router'
 import Toast from './components/Toast.vue'
 import { useToast } from './composables/useToast';
-import {watch} from 'vue';
-
+import { watch } from 'vue';
+import { useGlobalModal } from './composables/useGlobalModal';
 const route = useRoute();
-const {hideToast} = useToast();
+const { hideToast } = useToast();
+const { isVisible, config, closeGlobalModal } = useGlobalModal();
+
 watch(() => route.fullPath, () => {
   hideToast();
 });
 
+const handleAccept = async (data: any) => {
+  const currentConfig = config.value;
+  if (currentConfig?.onAccept) {
+    try {
+      await currentConfig.onAccept(data);
+      closeGlobalModal();
+    } catch (error) {
+      console.error("Error en onAccept del modal global:", error);
+    }
+  }
+};
 </script>
 
 <template>
   <RouterView />
   <Toast />
+
+  <Teleport to="body">
+    <component 
+      :is="config.component" 
+      v-if="isVisible && config" 
+      :key="config.header" 
+      v-bind="config.props" 
+      :show="isVisible"
+      :header="config.header" 
+      @close="closeGlobalModal" 
+      @accept="handleAccept" 
+    />
+  </Teleport>
 </template>
 
 <style scoped>
