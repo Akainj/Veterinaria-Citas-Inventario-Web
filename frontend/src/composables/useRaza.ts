@@ -3,11 +3,10 @@ import { useToast } from '../composables/useToast';
 import { ref, onMounted } from "vue";
 import { useAnimal } from "./useAnimal";
 
-
+const razas = ref<any[]>([]);
+const loading = ref<boolean>(false);
+const razaList = ref<any[]>([]);
 export function useRaza() {
-    const razas = ref<any[]>([]);
-    const loading = ref<boolean>(false);
-    const razaList = ref<any[]>([]);
     const paginacion = ref<any>({
         current_page: 1,
         last_page: 1,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, watch } from 'vue';
+import { ref, reactive, watch, onMounted } from 'vue';
 import { CampoForm } from '../../interfaces/CamposForm';
 
 const props = defineProps<{
@@ -19,6 +19,58 @@ const emit = defineEmits<{
 const isActive = ref<boolean>(false);
 const formData = reactive<Record<string, any>>({});
 const isEdit = ref<boolean>(false);
+
+const cerrarModal = () => {
+    isActive.value = false;
+    resetModal();
+    setTimeout(() => {
+        emit('close');
+    }, 400)
+};
+
+const aceptarModal = () => {
+
+    for (const c of props.campos) {
+
+        const value = formData[c.modelKey];
+
+        if (c.required && !value) {
+            emit('invalid', `Falta el campo: ${c.label}`);
+            return;
+        }
+
+        if (c.pattern) {
+            const regex = new RegExp(c.pattern);
+
+            if (!regex.test(value)) {
+                emit('invalid', `Formato inválido en: ${c.label}`);
+                return;
+            }
+        }
+
+    }
+
+    emit('accept', { ...formData });
+    cerrarModal();
+};
+
+const resetModal = () => {
+    props.campos.forEach(c => {
+        if (c.type === 'number') {
+            formData[c.modelKey] = 0;
+        } else if (c.type === 'select') {
+            formData[c.modelKey] = null;
+        } else {
+            formData[c.modelKey] = '';
+        }
+    });
+};
+
+onMounted(() => {
+    if (props.show) {
+        isActive.value = true;
+    }
+});
 
 watch(formData, (newForm) => {
 
@@ -71,60 +123,14 @@ watch(() => props.show, (val) => {
             }
         });
     }
-});
-
-const cerrarModal = () => {
-    isActive.value = false;
-    resetModal();
-    setTimeout(() => {
-        emit('close');
-    }, 400)
-};
-
-const aceptarModal = () => {
-
-    for (const c of props.campos) {
-
-        const value = formData[c.modelKey];
-
-        if (c.required && !value) {
-            emit('invalid', `Falta el campo: ${c.label}`);
-            return;
-        }
-
-        if (c.pattern) {
-            const regex = new RegExp(c.pattern);
-
-            if (!regex.test(value)) {
-                emit('invalid', `Formato inválido en: ${c.label}`);
-                return;
-            }
-        }
-
-    }
-
-    emit('accept', { ...formData });
-    cerrarModal();
-};
-
-const resetModal = () => {
-    props.campos.forEach(c => {
-        if (c.type === 'number') {
-            formData[c.modelKey] = 0;
-        } else if (c.type === 'select') {
-            formData[c.modelKey] = null;
-        } else {
-            formData[c.modelKey] = '';
-        }
-    });
-};
+}, {immediate: true});
 
 </script>
 
 <template>
-    <div class="modal-fondo fixed inset-0 bg-black/40 z-[999] backdrop-blur-sm transition-all duration-300"
+    <div class="modal-fondo fixed inset-0 bg-black/40 backdrop-blur-sm transition-all duration-300" style="z-index: 9999999"
         :class="{ 'opacity-100 visible': isActive, 'opacity-0 invisible': !isActive }" @click="cerrarModal">
-        <div class="modal-wrapper fixed max-h-[90vh] transition-all duration-300 gap-20 flex flex-col"
+        <div class="modal-wrapper z-[10000] fixed max-h-[90vh] transition-all duration-300 gap-20 flex flex-col"
             :class="{
                 'opacity-100 visible -translate-x-1/2 -translate-y-1/2 scale-100 top-1/2 left-1/2': isActive,
                 'opacity-0 invisible': !isActive
