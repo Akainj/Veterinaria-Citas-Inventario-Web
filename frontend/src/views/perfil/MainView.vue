@@ -3,9 +3,10 @@ import StatsGrid from '@/components/StatsGrid.vue';
 import CalendarComponent from '@/components/CalendarComponent.vue';
 import CitaCard from '@/components/CitaCard.vue';
 import { useDashboard } from '@/composables/useDashboard';
-import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue';
+import { onMounted, onBeforeUnmount, ref, watch, nextTick, onUnmounted } from 'vue';
 import Loader from '@/components/Loader.vue';
-
+import { useUserStore } from '@/stores/user';
+import { createSocket, userConnection, adminConnection, leaveConnection } from '@/services/broadcastingService.ts';
 
 const { /*loading*/ citas, obtenerCitas, cantidadCitas } = useDashboard();
 const loaderState = ref<string | null>('loading');
@@ -42,12 +43,9 @@ onMounted(async () => {
     : loaderState.value = 'error';
 
     setTimeout(() => loaderState.value = null, 800);
-    console.log('citas: ' +cantidadCitas.value);
-import { useUserStore } from '@/stores/user';
-import { createSocket, userConnection, adminConnection, leaveConnection } from '@/services/broadcastingService.ts';
-import { onMounted, onUnmounted } from 'vue';
+});
 
-const { loading, citas, obtenerCitas, cantidadCitas } = useDashboard();
+
 const userStore = useUserStore();
 
 const handleCitaEvent = (e: any) => {
