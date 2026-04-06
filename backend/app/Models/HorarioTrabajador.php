@@ -5,9 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 class HorarioTrabajador extends Pivot
 {
+    use HasFactory;
     protected $table = 'horario_trabajador';
 
     protected $fillable = ['horario_id', 'trabajador_id', 'asignado'];

@@ -25,7 +25,7 @@ class MascotaSeeder extends Seeder
             ]
         );
 
-        Mascota::firstOrCreate(
+       /* Mascota::firstOrCreate(
             ['nombre' => 'Sapito de la suerte'],
             [
                 'sexo'=>'macho',
@@ -35,7 +35,7 @@ class MascotaSeeder extends Seeder
                 'raza_id'=>1,
                 'visibilidad'=>'visible'
             ]
-        );
+        );*/
     }
 }
 
