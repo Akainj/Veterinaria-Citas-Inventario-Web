@@ -2,7 +2,6 @@ import { createRouter, createWebHashHistory /*, createWebHistory*/ } from 'vue-r
 import { useUserStore } from '@/stores/user'
 import CitasView from '@/views/perfil/CitasView.vue';
 import MascotasView from '@/views/perfil/MascotasView.vue';
-import FinanzasView from '@/views/admin/FinanzasView.vue';
 import type { RouteRecordRaw } from 'vue-router'
 
 const routes: RouteRecordRaw[] = [
@@ -44,11 +43,6 @@ const routes: RouteRecordRaw[] = [
       requiresAuth: true
     }, 
     children: [
-      {
-        path:'finanzas',
-        name:'finanzas',
-        component:FinanzasView
-      },
       // Perfil
       {
       path: 'main',
