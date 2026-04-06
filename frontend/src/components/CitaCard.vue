@@ -7,8 +7,10 @@ import ConsultaModal from '@/components/modals/ConsultaModal.vue';
 import {onMounted,onUnmounted,ref} from 'vue';
 import FichaModal from '@/components/modals/FichaModal.vue';
 import CitaModal from '@/components/modals/CitaModal.vue';
+import ModalConfirm from './ModalConfirm.vue';
 const Nav = ref<HTMLElement | null>(null)
 const isOpen = ref(false);
+const confirmAction = ref<string | null>('');
 onMounted(() =>document.addEventListener('click',enventHandlernav, true));
 onUnmounted(()=>document.addEventListener('click',enventHandlernav, true));
 
@@ -52,7 +54,8 @@ const visibilityModal = ref<boolean>(false);
 const citaState = ref<string>(props.cita.estado);
 function changeStatus(estado:string){
     state.value = estado;
-    visibilityModal.value = true;
+    emit('eliminado',props.cita)
+    //visibilityModal.value = true;
 }
 const showConsultaModal = ref<boolean>(false);
 const showFichaModal = ref<boolean>(false);
@@ -88,30 +91,25 @@ function showModal(){
     citaModal.value=true
 }
 
+const abrirModalConfirm = () => {
+    confirmAction.value = 'cancel';
+};
 </script>
 
 <template>
+<ModalConfirm :action="confirmAction !== '' ? 'cancel' : ''" 
+@confirm="changeStatus('cancelada'), confirmAction = ''"
+@close="confirmAction = ''"
+/>
 <CitaModal v-if="citaModal" :cita="cita" :type="citaState" @cerrar="citaModal=false"/>
 <ConsultaModal v-if="showConsultaModal":cita="cita" @cerrar="showConsultaModal=false" @creadoConsulta="(payload)=>{showConsultaModal=false;emit('creadoConsulta',props.cita,payload)}" @onFail="(message)=>emit('onFail',message)"/>
 <FichaModal v-if="showFichaModal":cita="cita" @cerrar="showFichaModal=false" @creado="createdficha()"/>
 <ChangeStateModal v-if="visibilityModal" :state="state":id="cita.id" @cerrar="visibilityModal=false" @aceptar="quitCard()"/>
-    <div class="card-wrapper rounded-md bg-[#fcf7f2] cursor-pointer shadow-sm px-5 py-2 hover:scale-97" @click.stop="showModal()"> <!--esto es el dot-->
-        <div class="dots" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown)" ref="Nav"@click.stop="isOpen=!isOpen">
-            <p class="dots-sub" >. . . </p>
-            <div  class="state-subnav" v-if="isOpen">
-                <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)" class="option-subnav">
-                    Editar
-                </div>
-                <div v-if="cita.estado!='agendada' " @click="changeStatus('agendada')" class="option-subnav">
-                    cambiar estado
-                </div>
-                <div v-if="cita.estado!='en_proceso'" @click="changeStatus('cancelada')" class="option-subnav">
-                    Cancelar
-                </div>
-            </div>
-        </div>
+    <div class="card-wrapper rounded-md bg-[#fcf7f2] cursor-pointer shadow-sm px-5 py-1 hover:scale-97" @click.stop="showModal()"> <!--esto es el dot-->
+        
         <div> <!--Esto es la cita-->
-            <div class="flex text-[#523013] font-extrabold text-lg border-b-2 border-[#523013] my-1 items-center">
+            <div class="flex text-[#523013] font-extrabold text-lg border-b-2 border-[#523013] mt-1 items-center">
+                <div class="flex items-center">
                 <svg xmlns="http://www.w3.org/2000/svg" 
                 class="size-5 mr-1.5"
                 fill="#523013" viewBox="0 0 24 24" stroke-width="" stroke="currentColor">
@@ -121,9 +119,32 @@ function showModal(){
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />
                 </svg>
                 <p>Mascota: {{cita.mascota.nombre}}</p>
+                </div>
+
+                <div class="dots flex flex-col ml-auto relative" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown)" ref="Nav"@click.stop="isOpen=!isOpen">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" 
+                class="lucide lucide-ellipsis-icon lucide-ellipsis size-6 hover:scale-120"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                    <div 
+                    class="state-subnav flex flex-col absolute px-5 py-2 bg-[#eddcce] rounded-[20px] rounded-tr-none shadow-2xl top-[50%] right-full mr-1.5" 
+                    v-if="isOpen">
+                        <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)" 
+                        class="option-subnav py-1 text-base text-[#523013] hover:text-[#812c8f]">
+                            Editar
+                        </div>
+                        <div v-if="cita.estado!='agendada' " @click="changeStatus('agendada')" 
+                        class="option-subnav py-1 text-base text-[#523013] hover:text-[#812c8f]">
+                            Cambiar estado
+                        </div>
+                        <div v-if="cita.estado!='en_proceso'" @click="abrirModalConfirm()" 
+                        class="option-subnav py-1 text-base text-[#523013] hover:text-[#b51f1f]">
+                            Cancelar
+                        </div>
+                    </div>
+                </div>
             </div>
+    
             <div class="flex">
-                <div class="time-wrapper flex flex-col gap-1 text-base py-2 mr-2">
+                <div class="flex flex-col gap-1 text-base py-1 mr-2">
                     <div class="flex text-[#812c8f] font-bold items-center">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                             stroke="currentColor" class="size-5 mr-1.5">
@@ -158,58 +179,7 @@ function showModal(){
    
 
 <style scoped>
-    .state-subnav{
-        padding:10px;
-        border: 1px solid #D7CCC8;
-        border-radius: 10px;
-        background-color:#e2d2c4;
-        display:flex;
-        flex-direction:column;
-        
-
-    }
     .option-subnav{
-        
-        box-sizing: border-box;
-        font-size: 14px;
-        color: #2F1D01;
-        font-weight: bold;
-        cursor: pointer;
         transition: all 0.2s ease-in-out;
     }
-    .option-subnav:hover{
-        color: #BE570D;
-    }
-    .dots{
-        display:flex;
-        flex-direction:column;
-        position:absolute;
-        right:16px;
-        z-index:50;
-    }
-    .dots-sub{
-        align-self:end;
-    }
-    .cancel-text{
-        color: #b51f1f;
-        font-weight: bold;
-        font-size: 16px;
-        margin-left:auto;
-    }
-    .time-wrapper{
-        display: flex;
-        gap: 10px;
-    }
-    .sub-wrapper{
-        display: flex;
-        gap: 10px;
-       /* background-color: blue;*/
-    }
-    .text-info-card{
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-line-clamp: 2; /* número de líneas */
-        -webkit-box-orient: vertical;
-    }
-   
 </style>

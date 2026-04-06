@@ -3,12 +3,37 @@ import StatsGrid from '@/components/StatsGrid.vue';
 import CalendarComponent from '@/components/CalendarComponent.vue';
 import CitaCard from '@/components/CitaCard.vue';
 import { useDashboard } from '@/composables/useDashboard';
-import { onMounted, ref } from 'vue';
+import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue';
 import Loader from '@/components/Loader.vue';
 
 
 const { /*loading*/ citas, obtenerCitas, cantidadCitas } = useDashboard();
 const loaderState = ref<string | null>('loading');
+
+const scrollContainer = ref<HTMLElement | null>(null);
+const hasScrollbar = ref(false);
+let resizeObserver: ResizeObserver | null = null;
+
+const checkScrollbar = () => {
+    if (scrollContainer.value) {
+        hasScrollbar.value = scrollContainer.value.scrollHeight > scrollContainer.value.clientHeight;
+    }
+};
+
+watch(loaderState, async (newVal) => {
+    if (newVal === null) {
+        await nextTick(); 
+        if (scrollContainer.value) {
+            resizeObserver = new ResizeObserver(checkScrollbar);
+            resizeObserver.observe(scrollContainer.value);
+            checkScrollbar(); 
+        }
+    }
+});
+
+onBeforeUnmount(() => {
+    if (resizeObserver) resizeObserver.disconnect();
+});
 
 onMounted(async () => {
     let result;
@@ -28,15 +53,17 @@ onMounted(async () => {
             />
 
                 <section class="flex flex-col gap-2">
-                    <div class="flex justify-between items-center px-5">
-                        <h2 class="text-[#2F1D01] text-xl font-black tracking-tight">Citas agendadas</h2>
-                        <button class="text-[#812c8f] font-bold text-sm hover:scale-105 transition-transform cursor-pointer">
-                            Ver historial →
+                    <div class="flex justify-between items-center px-5 mt-3">
+                        <h2 class="text-[#523013] text-2xl font-black tracking-tight">Citas agendadas</h2>
+                        <button class="text-[#812c8f] flex items-center font-bold text-lg hover:scale-105 transition-transform cursor-pointer">
+                            <span class="px-1">Ver historial</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" 
+                            class="lucide lucide-move-right-icon lucide-move-right"><path d="M18 8L22 12L18 16"/><path d="M2 12H22"/></svg>
                         </button>
                     </div>
 
-                    <div class="content bg-[#52301338] rounded-[20px] h-[78vh] flex flex-col overflow-hidden "
-                    :class="loaderState ? '' : 'py-2 px-5'">
+                    <div class="content bg-[#52301338] rounded-[20px] h-[76vh] flex flex-col overflow-hidden"
+                    :class="[loaderState ? '' : 'py-2', hasScrollbar ? 'pl-5 pr-2' : 'px-5']">
                         <Transition name="fade-tabla" mode="out-in">
                         <div v-if="loaderState" class="w-full h-full flex items-center justify-center">
                         <Loader :state="loaderState" />
@@ -49,8 +76,8 @@ onMounted(async () => {
                             </svg>
                             <p class="text-lg font-extrabold py-2">No se encontraron Citas. Intenta agregar una.</p>
                         </div>
-                        <div v-else class="w-full h-full flex flex-col gap-2 min-h-0 py-2">
-                        <CitaCard v-for="cita in citas" :key="cita.id" :cita="cita" />
+                        <div v-else ref="scrollContainer" class="w-full h-full flex flex-col gap-2 min-h-0 py-2 overflow-y-auto custom-scrollbar">
+                            <CitaCard v-for="cita in citas" :key="cita.id" :cita="cita" />
                         </div>
                     </Transition>
                     </div>
