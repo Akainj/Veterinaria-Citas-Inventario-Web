@@ -5,7 +5,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="w-full h-full rounded-[20px] z-[999] transition-all duration-300 flex items-center justify-center">
+    <div class="w-full h-full rounded-[20px] z-999 transition-all duration-300 flex items-center justify-center">
         <div class="modal-wrapper bg-[#fcf7f2] rounded-[20px] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex justify-center items-center flex-col w-[20vw] min-w-[20vw] h-[30vh] min-h-[30vh]">
             
             <transition name="fade" mode="out-in">

@@ -42,7 +42,7 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
 <template>
     <div class="flex items-center">
         <div v-if="isFetching"
-            class="flex items-center w-full h-14 my-2 rounded-md mr-2 shadow-sm overflow-hidden bg-gradient-to-r from-[#f3f4f6] to-[#e5e7eb] animate-pulse">
+            class="flex items-center w-full h-14 my-2 rounded-md mr-2 shadow-sm overflow-hidden bg-linear-to-r from-[#f3f4f6] to-[#e5e7eb] animate-pulse">
             <div class="flex justify-center items-center h-full w-16 bg-gray-300 rounded animate-pulse"></div>
             <div class="flex flex-1 px-5 h-full items-center space-x-4">
                 <div v-for="c in columnas" :key="'skel-' + c.key" class="flex-1 h-6 bg-gray-300 rounded animate-pulse">
@@ -73,7 +73,7 @@ const obtenerNombreColumna = (item: Record<string, any>, key: string) => {
                         </div>
                     </template>
                     <template v-else>
-                        <span class="whitespace-normal break-words truncate px2">
+                        <span class="whitespace-normal warp-break-words truncate px2">
                             {{ obtenerNombreColumna(item, c.key) }}
                         </span>
                     </template>
