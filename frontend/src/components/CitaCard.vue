@@ -10,7 +10,7 @@ import CitaModal from '@/components/modals/CitaModal.vue';
 //import ModalConfirm from './ModalConfirm.vue';
 const Nav = ref<HTMLElement | null>(null)
 const isOpen = ref(false);
-const confirmAction = ref<string | null>('');
+// const confirmAction = ref<string | null>('');
 onMounted(() =>document.addEventListener('click',enventHandlernav, true));
 onUnmounted(()=>document.addEventListener('click',enventHandlernav, true));
 
