@@ -18,7 +18,6 @@ const handleClose = () => {
 
 <template>
     <div v-if="show" class="global-modal-wrapper">
-        
         <AppointmentModalAdd 
             @cerrar="handleClose" 
             @enviado="handleEnviado" 
