@@ -43,6 +43,42 @@ onMounted(async () => {
 
     setTimeout(() => loaderState.value = null, 800);
     console.log('citas: ' +cantidadCitas.value);
+import { useUserStore } from '@/stores/user';
+import { createSocket, userConnection, adminConnection, leaveConnection } from '@/services/broadcastingService.ts';
+import { onMounted, onUnmounted } from 'vue';
+
+const { loading, citas, obtenerCitas, cantidadCitas } = useDashboard();
+const userStore = useUserStore();
+
+const handleCitaEvent = (e: any) => {
+    const reloadEvents = ['creation', 'modificacion', 'estado'];
+    if (reloadEvents.includes(e.action)) {
+        console.log('Evento cita detectado:', e.action, '- Recargando datos de MainView...');
+        obtenerCitas();
+    }
+};
+
+onMounted(() => {
+    obtenerCitas();
+    
+    createSocket();
+    
+    if (userStore.getUser?.rol === 'cliente' || userStore.getUser?.rol === 'trabajador') {
+        userConnection(handleCitaEvent);
+    } else if (userStore.getUser?.rol === 'administrador' && userStore.getUser?.id) {
+        adminConnection(handleCitaEvent);
+    }
+});
+
+onUnmounted(() => {
+    const rol = userStore.getUser?.rol;
+    const userId = userStore.getUser?.id;
+    if (userId) {
+        const channelName = rol === 'administrador' 
+            ? `App.Appointment.Admin.${userId}` 
+            : `App.Appointment.User.${userId}`;
+        leaveConnection(channelName);
+    }
 });
 </script>
 
