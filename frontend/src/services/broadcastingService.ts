@@ -2,11 +2,16 @@ import { useUserStore } from '@/stores/user';
 import { token } from '@/stores/auth';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
-window.Pusher  = Pusher;
-const channels = new Map<string,string>();
-const UserStore = useUserStore();
+
+window.Pusher = Pusher;
+
+const listeners = new Map<string, Array<(e: any) => void>>();
+
 export const createSocket = () => {
-    const AuthStore = token();
+    if (window.Echo) return;
+
+    const authStore = token();
+    
     window.Echo = new Echo({
         broadcaster: import.meta.env.VITE_BROADCAST_CONNECTION,
         key: import.meta.env.VITE_REVERB_APP_KEY,
@@ -17,41 +22,53 @@ export const createSocket = () => {
         authEndpoint: import.meta.env.VITE_AUTH_ENDPOINT,
         auth: {
             headers: {
-                Authorization: `Bearer ${AuthStore.getToken()}`
+                Authorization: `Bearer ${authStore.getToken()}`
             }
         }
     });
-}
+};
 
+function subscribeToSharedChannel(channelName: string, callback: (e: any) => void) {
+    createSocket();
 
-export function adminConnection(callback: (e:any)=>void):void{
-    console.log('connection admin')
-const channelName = `App.Appointment.Admin.${UserStore.getUser.id}`;
-   const channel =  window.Echo.private(channelName)
-    .listen('.AppointmentEvent',(e:any)=>{
-        callback(e);
-    });
-    channels.set(channelName, channel);
-}
-
-
-
-export function userConnection(callback: (e:any)=>void):void{
-    console.log('connection user')
-    const channelName = `App.Appointment.User.${UserStore.getUser.id}`;
-    const channel = window.Echo.private(channelName)
-    .listen('.AppointmentEvent',(e:any)=>{
-        callback(e);
-    });
-    channels.set(channelName, channel);
-}
-
-
-export function leaveConnection(connectionName:string){
-    console.log('the connection has been stopped');
-    if(channels.has(connectionName)){
-        window.Echo.leave(connectionName);
-        channels.delete(connectionName);
+    if (!listeners.has(channelName)) {
+        listeners.set(channelName, []);
+        
+        console.log(`[WS] Estableciendo suscripción privada a: ${channelName}`);
+        
+        window.Echo.private(channelName)
+            .listen('.AppointmentEvent', (e: any) => {
+                console.log(`[WS] Evento recibido en ${channelName}:`, e.action);
+                const callbacks = listeners.get(channelName);
+                callbacks?.forEach(cb => cb(e));
+            });
     }
+
+    listeners.get(channelName)?.push(callback);
+}
+
+export function adminConnection(callback: (e: any) => void): void {
+    const userStore = useUserStore();
+    const userId = userStore.getUser?.id;
     
+    if (userId) {
+        subscribeToSharedChannel(`App.Appointment.Admin.${userId}`, callback);
+    }
+}
+
+export function userConnection(callback: (e: any) => void): void {
+    const userStore = useUserStore();
+    const userId = userStore.getUser?.id;
+
+    if (userId) {
+        subscribeToSharedChannel(`App.Appointment.User.${userId}`, callback);
+    }
+}
+
+export function leaveConnection(connectionName: string) {
+    if (listeners.has(connectionName)) {
+        window.Echo.leave(connectionName);
+        listeners.delete(connectionName);
+        console.log(`[WS] Canal abandonado y listeners limpiados: ${connectionName}`);
+    }
 }
