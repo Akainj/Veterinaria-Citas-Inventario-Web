@@ -3,6 +3,7 @@
 use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RazaController;
+use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\MascotaController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\ServiciosController;
 use App\Http\Controllers\TrabajadorController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ReporteController;
 use Illuminate\Http\Request;    
 
 // autenticación y manejo de cuentas
@@ -27,6 +29,11 @@ Route::post('/reclamarcuenta',[AuthController::class,'ReclamarCuenta']);
 Route::post('/verificartoken',[AuthController::class,'ValidarToken']);
 Route::post('/recuperarpassword',[AuthController::class,'RecuperarPassword']);
 Route::patch('/setpassword',[AuthController::class,'SetContraseña']);
+});
+
+// reportes
+Route::middleware(['auth:sanctum', AdminMiddleware::class])->prefix('reporte')->group(function(){
+    Route::post('/get-reporte', [ReporteController::class, 'getReporte']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){
