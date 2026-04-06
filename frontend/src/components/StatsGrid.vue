@@ -2,11 +2,33 @@
 import { Cita } from '@/Types/Cita';
 import { computed } from 'vue';
 
+type StatsData = {
+  pendientes?: number,
+  usuarios?: number,
+  mascotas?: number
+}
+
 const props = defineProps<{
-  citasPendientesCount: number | null
+  stats?: StatsData
   proximaCita: Cita | null
   loading: boolean
 }>()
+
+const citasPendientesCount = computed(() => {
+  return props.stats?.pendientes ?? 0;
+});
+
+const modoReporte = computed(() => {
+   return props.stats?.usuarios !== undefined || props.stats?.mascotas !== undefined;
+});
+
+const usuarios = computed(() => {
+  return props.stats?.usuarios ?? 0;
+});
+
+const mascotas = computed(() => {
+  return props.stats?.mascotas ?? 0;
+});
 
 const fechaFormato = computed(() => {
     if(!props.proximaCita) return '';

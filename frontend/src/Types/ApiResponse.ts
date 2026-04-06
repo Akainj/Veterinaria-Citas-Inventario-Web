@@ -3,4 +3,4 @@ export default interface ApiResponse<T = any>{
     message: string | null,
     error: string | null,
     code?: number
-}
+} 
