@@ -2,11 +2,15 @@ import { useUserStore } from '@/stores/user';
 import { token } from '@/stores/auth';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
-window.Pusher  = Pusher;
-const channels = new Map<string,string>();
-const UserStore = useUserStore();
+
+window.Pusher = Pusher;
+const channels = new Map<string, any>();
+
 export const createSocket = () => {
-    const AuthStore = token();
+    if (window.Echo) return;
+
+    const authStore = token();
+    
     window.Echo = new Echo({
         broadcaster: import.meta.env.VITE_BROADCAST_CONNECTION,
         key: import.meta.env.VITE_REVERB_APP_KEY,
@@ -17,41 +21,62 @@ export const createSocket = () => {
         authEndpoint: import.meta.env.VITE_AUTH_ENDPOINT,
         auth: {
             headers: {
-                Authorization: `Bearer ${AuthStore.getToken()}`
+                Authorization: `Bearer ${authStore.getToken()}`
             }
         }
     });
 }
 
+export function adminConnection(callback: (e: any) => void): void {
+    const userStore = useUserStore();
+    const userId = userStore.getUser?.id;
+    
+    if (!userId) return;
 
-export function adminConnection(callback: (e:any)=>void):void{
-    console.log('connection admin')
-const channelName = `App.Appointment.Admin.${UserStore.getUser.id}`;
-   const channel =  window.Echo.private(channelName)
-    .listen('.AppointmentEvent',(e:any)=>{
-        callback(e);
-    });
-    channels.set(channelName, channel);
-}
+    const channelName = `App.Appointment.Admin.${userId}`;
 
+    if (channels.has(channelName)) {
+        console.log(`[WS] Ya existe una suscripción activa para: ${channelName}`);
+        return;
+    }
 
+    console.log('[WS] Conectando como Admin al canal:', channelName);
 
-export function userConnection(callback: (e:any)=>void):void{
-    console.log('connection user')
-    const channelName = `App.Appointment.User.${UserStore.getUser.id}`;
     const channel = window.Echo.private(channelName)
-    .listen('.AppointmentEvent',(e:any)=>{
-        callback(e);
-    });
+        .listen('.AppointmentEvent', (e: any) => {
+            callback(e);
+        });
+
     channels.set(channelName, channel);
 }
 
+export function userConnection(callback: (e: any) => void): void {
+    const userStore = useUserStore();
+    const userId = userStore.getUser?.id;
 
-export function leaveConnection(connectionName:string){
-    console.log('the connection has been stopped');
-    if(channels.has(connectionName)){
+    if (!userId) return;
+
+    const channelName = `App.Appointment.User.${userId}`;
+
+    if (channels.has(channelName)) {
+        console.log(`[WS] Ya existe una suscripción activa para: ${channelName}`);
+        return;
+    }
+
+    console.log('[WS] Conectando como Usuario al canal:', channelName);
+
+    const channel = window.Echo.private(channelName)
+        .listen('.AppointmentEvent', (e: any) => {
+            callback(e);
+        });
+
+    channels.set(channelName, channel);
+}
+
+export function leaveConnection(connectionName: string) {
+    if (channels.has(connectionName)) {
         window.Echo.leave(connectionName);
         channels.delete(connectionName);
+        console.log(`[WS] Conexión cerrada y removida: ${connectionName}`);
     }
-    
 }

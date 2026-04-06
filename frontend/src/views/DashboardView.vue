@@ -69,7 +69,11 @@ onMounted(() => {
 });
 onUnmounted(() => {
     window.addEventListener('click', visibilityHanddler, true);
-    const connectionName = UserStore.getUser?.rol == 'administrador' ? `App.Appointment.Admin.${UserStore.getUser.id}` : `App.Appointment.User.${UserStore.getUser.id}`;
+
+    const connectionName = UserStore.getUser?.rol == 'administrador' 
+        ? `App.Appointment.Admin.${UserStore.getUser.id}` 
+        : `App.Appointment.User.${UserStore.getUser.id}`;
+        
     leaveConnection(connectionName);
 });
 
