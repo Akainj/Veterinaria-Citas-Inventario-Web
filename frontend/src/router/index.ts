@@ -2,7 +2,9 @@ import { createRouter, createWebHashHistory /*, createWebHistory*/ } from 'vue-r
 import { useUserStore } from '@/stores/user'
 import CitasView from '@/views/perfil/CitasView.vue';
 import MascotasView from '@/views/perfil/MascotasView.vue';
+//import Sidebar from '@/components/Sidebar.vue';
 import type { RouteRecordRaw } from 'vue-router'
+
 
 const routes: RouteRecordRaw[] = [
   {

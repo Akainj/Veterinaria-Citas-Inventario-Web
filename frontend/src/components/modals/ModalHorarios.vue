@@ -59,7 +59,6 @@ const guardar = () => {
 </script>
 
 <template>
-    <!-- Fondo oscuro -->
     <Transition name="fade">
         <div v-if="isActive"
             class="fixed inset-0 bg-black/50 z-[998] backdrop-blur-sm"
@@ -67,30 +66,25 @@ const guardar = () => {
         </div>
     </Transition>
 
-    <!-- Caja del modal -->
     <Transition name="slide-up">
         <div v-if="isActive"
             class="fixed z-[999] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2
                    w-[95%] max-w-[960px] max-h-[90vh] bg-[#e2d2c4] rounded-[20px] p-6
                    shadow-[0_20px_60px_rgba(0,0,0,0.3)] flex flex-col">
 
-            <!-- Título -->
              <div class="flex justify-center items-center w-full mb-6">
                 <h2 class="text-2xl font-extrabold text-[#523013]">
                     Asignar Horarios - <span class="text-[#523013b2]">{{ nombreTrabajador }}</span>
                 </h2>
             </div>
 
-            <!-- Las dos columnas -->
             <div class="flex gap-4 flex-1 min-h-0">
 
-                <!-- ── Columna izquierda: NO ASIGNADOS ── -->
                 <div class="flex-1 flex flex-col min-h-0">
                     <h3 class="font-extrabold text-[#523013] text-center mb-2">
                         No Asignados
                     </h3>
 
-                    <!-- Zona scrolleable -->
                     <div class="bg-[#fcf7f2] rounded-[20px] p-3 flex-1 overflow-y-auto">
                         <draggable
                             v-model="noAsignados"
@@ -119,12 +113,10 @@ const guardar = () => {
                     </div>
                 </div>
 
-                <!-- Flecha del centro -->
                 <div class="flex items-center justify-center text-[#523013a4] text-lg font-bold flex-shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left-right-icon lucide-arrow-left-right"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
                 </div>
 
-                <!-- ── Columna derecha: ASIGNADOS ── -->
                 <div class="flex-1 flex flex-col min-h-0">
                     <h3 class="font-extrabold text-[#812c8f] text-center mb-2">
                         Asignados
@@ -160,7 +152,6 @@ const guardar = () => {
                 </div>
             </div>
 
-            <!-- Botones -->
             <div class="flex gap-4 mt-6 pt-4 border-t-2 border-[#a07a58] flex-shrink-0">
                 <button
                     class="flex-1 py-3 font-extrabold rounded-md cursor-pointer

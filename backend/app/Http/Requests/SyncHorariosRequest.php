@@ -22,17 +22,18 @@ class SyncHorariosRequest extends FormRequest
       public function rules(): array
     {
         return [
-            'horarios'   => ['required','array',],
-            'horarios.*' => ['required','integer','exists:horarios,id'],
+            'horarios'   => ['present','array',],
+            'horarios.*' => ['present','integer','exists:horarios,id'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'horarios.required'   => 'Debe enviar al menos un horario',
+            //los horarios ya no horarean
+            //'horarios.required'   => 'Debe enviar al menos un horario',
             'horarios.array'      => 'Los horarios deben ser un arreglo',
-            'horarios.min'        => 'El trabajador debe tener al menos un horario',
+            //'horarios.min'        => 'El trabajador debe tener al menos un horario',
             'horarios.*.exists'   => 'Uno o más horarios no existen',
         ];
     }

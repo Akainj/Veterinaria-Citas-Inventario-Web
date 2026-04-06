@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useSidebar } from '@/composables/useSidebar';
 import SidebarItem from './SidebarItem.vue';
 import SidebarItemDesplegable from './SidebarItemDesplegable.vue';
@@ -48,12 +48,32 @@ const toggleSidebar = () => {
     sidebarExpanded.value = !sidebarExpanded.value;
 };
 
-const itemSelected = ref('Inicio')
-
+// Cositas para que no se borre la navegacion al actualizar mi pagina
+const itemSelected = ref(localStorage.getItem('menuSeleccionado') || 'main');
 const navegarA = (nombreRuta) => {
     itemSelected.value = nombreRuta;
-    router.push({ name: nombreRuta })
+    localStorage.setItem('menuSeleccionado', nombreRuta); 
+    router.push({ name: nombreRuta }); 
 }
+
+
+const mantenerMenuAbierto = () => {
+    const rutasCatalogos = ['animales', 'razas', 'productos', 'servicios'];
+    const rutasUsuarios = ['users-trabajadores', 'users-clientes'];
+    if (rutasCatalogos.includes(itemSelected.value)) {
+        activeDropdown.value = 'catalogos';
+    } else if (rutasUsuarios.includes(itemSelected.value)) {
+        activeDropdown.value = 'usuarios';
+    }
+};
+
+onMounted(() => {
+    mantenerMenuAbierto();
+});
+
+watch(itemSelected, () => {
+    mantenerMenuAbierto();
+});
 
 // funciones de atajos
 const nuevoCliente = () => {

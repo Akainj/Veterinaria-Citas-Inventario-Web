@@ -17,6 +17,7 @@ onUnmounted(()=>document.addEventListener('click',enventHandlernav, true));
 
 const pinia = useUserStore();
 const props = defineProps<{
+    main?: boolean
     cita: any
 }>();
 
@@ -119,13 +120,13 @@ const abrirModalConfirm = () => {
                 <p>Mascota: {{cita.mascota.nombre}}</p>
                 </div>
 
-                <div class="dots flex flex-col ml-auto relative" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown)" ref="Nav"@click.stop="isOpen=!isOpen">
+                <div class="dots flex flex-col ml-auto relative" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown)&&props.main" ref="Nav"@click.stop="isOpen=!isOpen" >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" 
                 class="lucide lucide-ellipsis-icon lucide-ellipsis size-6 hover:scale-120"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
                     <div 
                     class="state-subnav flex flex-col absolute px-5 py-2 bg-[#eddcce] rounded-[20px] rounded-tr-none shadow-2xl top-[50%] right-full mr-1.5" 
                     v-if="isOpen">
-                        <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)" 
+                        <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)"
                         class="option-subnav py-1 text-base text-[#523013] hover:text-[#812c8f]">
                             Editar
                         </div>
