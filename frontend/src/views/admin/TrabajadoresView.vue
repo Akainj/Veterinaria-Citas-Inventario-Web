@@ -92,13 +92,10 @@ const handleSave = async (data: Record<string, any>) => {
         }
     }
 
-    // Cerrar el modal
     showModal.value = false;
 
-    // Limpiar el trabajador seleccionado
     trabajadorSeleccionado.value = null;
 
-    // Quitar el loader después de 800ms
     window.setTimeout(() => {
         loaderState.value = null;
     }, 800);
