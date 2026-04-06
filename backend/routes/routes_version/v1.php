@@ -34,6 +34,7 @@ Route::patch('/setpassword',[AuthController::class,'SetContraseña']);
 // reportes
 Route::middleware(['auth:sanctum', AdminMiddleware::class])->prefix('reporte')->group(function(){
     Route::post('/get-reporte', [ReporteController::class, 'getReporte']);
+    Route::post('/getReporte2',[ReporteController::class,'getReporte2']);
 });
 
 Route::middleware('auth:sanctum')->prefix('producto')->group(function(){

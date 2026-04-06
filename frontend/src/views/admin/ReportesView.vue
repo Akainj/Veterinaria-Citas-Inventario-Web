@@ -2,7 +2,7 @@
 import apexchart from 'vue3-apexcharts';
 import type { ApexOptions } from 'apexcharts';
 import { useReportes } from '@/composables/useReportes';
-import { onMounted, computed } from 'vue';
+import { onMounted, computed,watch,ref } from 'vue';
 import StatsGrid from '@/components/StatsGrid.vue';
 
 const {
@@ -10,8 +10,11 @@ const {
     fin,
     infoGeneral,
     trabajadores,
+    ingresosPromedios,
+    finanzasTipoCita,
+    finanzasPorVeterinario ,
     loading,
-    obtenerReporteGeneral
+    obtenerReporteGeneral,obtenerReporteGeneral2
 } = useReportes();
 
 
@@ -73,6 +76,7 @@ const chartSeriesCitas = computed(() => {
 
 onMounted(() => {
     obtenerReporteGeneral();
+    obtenerReporteGeneral2();
 });
 
 const statsMapeadas = computed(() => {
@@ -122,8 +126,8 @@ const statsMapeadas = computed(() => {
                     <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#BE570D] mb-4"></div>
                     <p class="font-bold opacity-60 italic">Generando reporte...</p>
                 </div>
-
-                <div v-else-if="infoGeneral" class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div v-else>
+                 <div v-if="infoGeneral" class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
 
                     <StatsGrid :stats="statsMapeadas" :proxima-cita="null" :loading="loading"/>
 
@@ -250,6 +254,110 @@ const statsMapeadas = computed(() => {
                     </div>
 
                 </div>
+                <div class="table-2">
+                    <div class="table">
+                        <div class="grid-header">
+                                <p>Tipo</p>
+                                <p> servicios</p>
+                                <p> productos</p>
+                                <p>Total Citas</p>
+                        </div>
+                        <div v-for="promedio in ingresosPromedios" class="grid-header">
+                            <p>{{promedio.tipo}}</p>
+                            <p style="overflow-x:auto;">{{promedio.promedio_servicios}}</p>
+                            <p>{{promedio.promedio_producto}}</p>
+                            <p>{{promedio.total_citas}}</p>
+                        </div>
+                    </div>
+                    <div class="table">
+                        <div class="grid-header-table-2">
+                                <p>Tipo</p>
+                                <p>servicios</p>
+                                <p>productos</p>
+                                <p>Total</p>
+                                <p>Total Citas</p>
+                        </div>
+                        <div v-for="finanzas in finanzasTipoCita" class="grid-header-table-2">
+                            <p>{{finanzas.tipo}}</p>
+                            <p>{{finanzas.sutotal}}</p>
+                            <p>{{finanzas.diferencia}}</p>
+                            <p>{{finanzas.total}}</p>
+                            <p>{{finanzas.total_citas}}</p>
+                        </div>
+                    </div>
+                </div>
+                <!--aqui poner coso-->
+                <div class="bg-white rounded-[2.5rem] border border-[#e5d5c5] shadow-sm flex flex-col overflow-hidden max-h-[400px]">
+                    
+                        <div class="p-8 border-b border-[#f2e9e0] flex justify-between items-center bg-white z-10">
+                            <div>
+                                <h3 class="font-black text-[#4a2c10] text-xl tracking-tight leading-none">Finanzas</h3>
+                                <p class="text-[10px] text-[#4a2c10]/50 font-bold uppercase tracking-widest mt-2">
+                                    Seguimiento de finanzas</p>
+                            </div>
+                            <div
+                                class="bg-[#f2e9e0] text-[#4a2c10] text-[11px] font-black px-4 py-2 rounded-xl uppercase border border-[#e5d5c5]">
+                                {{ infoGeneral?.trabajadores_activos }} Activos
+                            </div>
+                        </div>
+                    
+                        <div class="overflow-y-auto custom-scroll flex-1 bg-white">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="sticky top-0 z-20">
+                                    <tr class="bg-[#faf7f2]">
+                                        <th
+                                            class="p-5 text-[10px] font-bold text-[#4a2c10]/40 uppercase tracking-widest bg-[#faf7f2] border-b border-[#f2e9e0]">
+                                            Trabajador</th>
+                                        <th
+                                            class="p-5 text-[10px] font-bold text-[#4a2c10]/40 uppercase tracking-widest text-center bg-[#faf7f2] border-b border-[#f2e9e0]">
+                                            Total de citas</th>
+                                        <th
+                                            class="p-5 text-[10px] font-bold text-[#4a2c10]/40 uppercase tracking-widest text-right bg-[#faf7f2] border-b border-[#f2e9e0]">
+                                            Ganancias en productos</th>
+                                        <th
+                                            class="p-5 text-[10px] font-bold text-[#4a2c10]/40 uppercase tracking-widest text-right bg-[#faf7f2] border-b border-[#f2e9e0]">
+                                            Ganancias en servicios</th>
+                                        <th
+                                            class="p-5 text-[10px] font-bold text-[#4a2c10]/40 uppercase tracking-widest text-right bg-[#faf7f2] border-b border-[#f2e9e0]">
+                                            Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-[#f2e9e0]">
+                                    <tr v-for="vet in finanzasPorVeterinario"
+                                        class="hover:bg-[#faf7f2]/70 transition-colors group">
+                                        <td class="p-5 font-bold text-[#4a2c10] flex items-center gap-4">
+                                            <div
+                                                class=" h-10 text-[#4a2c10] flex items-center justify-center font-black text-sm  transition-all transform group-hover:scale-105">
+                                                {{ vet.nombre }}
+                                            </div>
+                                        </td>
+                                        <td class="p-5 text-center text-[#4a2c10]/70 font-black">{{ vet.total_citas }}
+                                        </td>
+                                        <td class="p-5 text-right">
+                                            <span
+                                                class="bg-[#f2e9e0] px-4 py-1.5 rounded-xl font-black text-[#4a2c10] inline-block min-w-[55px] text-center border border-transparent group-hover:border-[#BE570D]/20 transition-colors">
+                                                {{ vet.ganancia_productos }}
+                                            </span>
+                                        </td>
+                                        <td class="p-5 text-right">
+                                            <span
+                                                class="bg-[#f2e9e0] px-4 py-1.5 rounded-xl font-black text-[#4a2c10] inline-block min-w-[55px] text-center border border-transparent group-hover:border-[#BE570D]/20 transition-colors">
+                                                {{ vet.ganancia_servicios }}
+                                            </span>
+                                        </td>
+                                        <td class="p-5 text-right">
+                                            <span
+                                                class="bg-[#f2e9e0] px-4 py-1.5 rounded-xl font-black text-[#4a2c10] inline-block min-w-[55px] text-center border border-transparent group-hover:border-[#BE570D]/20 transition-colors">
+                                                {{ vet.total }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>-
+                        </div>
+                </div>
+                </div>
+                
             </main>
         </div>
     </div>
@@ -277,5 +385,25 @@ const statsMapeadas = computed(() => {
 .custom-scroll {
     scrollbar-width: thin;
     scrollbar-color: #e5d5c5 transparent;
+}
+
+.grid-header{
+    display:grid;
+    gap:5px;
+    grid-template-columns:25% 25% 25% 25%;
+}
+.grid-header-table-2{
+    display:grid;
+    gap:5px;
+    grid-template-columns:20% 20% 20% 20% 20%;
+
+}
+.table{
+    width:100%;
+}
+.table-2{
+    display:grid;
+    grid-template-columns: 50% 50%;
+    gap: 10px;
 }
 </style>
