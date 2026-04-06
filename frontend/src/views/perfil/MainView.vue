@@ -3,15 +3,35 @@ import StatsGrid from '@/components/StatsGrid.vue';
 import CalendarComponent from '@/components/CalendarComponent.vue';
 import CitaCard from '@/components/CitaCard.vue';
 import { useDashboard } from '@/composables/useDashboard';
-import { onMounted } from 'vue';
+import { useUserStore } from '@/stores/user';
+import { createSocket, userConnection, leaveConnection } from '@/services/broadcastingService.ts';
+import { onMounted, onUnmounted } from 'vue';
 
 const { loading, citas, obtenerCitas, cantidadCitas } = useDashboard();
+const userStore = useUserStore();
 
 onMounted(() => {
     obtenerCitas();
+    
+    // WebSocket para recarga automática de citas
+    createSocket();
+    
+    const channelName = `App.Appointment.User.${userStore.getUser.id}`;
+    const handleCitaEvent = (e: any) => {
+        const reloadEvents = ['creation', 'modificacion', 'estado', 'cancelada'];
+        if (reloadEvents.includes(e.action)) {
+            console.log('Evento cita detectado:', e.action, '- Recargando datos...');
+            obtenerCitas();
+        }
+    };
+    
+    userConnection(handleCitaEvent);
 });
 
-
+onUnmounted(() => {
+    const channelName = `App.Appointment.User.${userStore.getUser.id}`;
+    leaveConnection(channelName);
+});
 </script>
 
 <template>
