@@ -29,7 +29,7 @@ const payload = computed<CitaInterface>(()=>({
 }));
 const currentpage = ref<number>(1)
 
-const loaderState = ref<string | null>(null);
+const loaderState = ref<string | null>('loading');
 
 onMounted(()=>{
     response.value = fetching(payload,currentpage.value)
@@ -72,9 +72,19 @@ watch(payload, async ()=>{
 });
 const pagination = ref<any>(null);
 watch(()=>response.value?.data?.data?.data,()=>{
+    if(response.value.statusCode!=200){
+        loaderState.value ='error';
+        setTimeout(() => {
+            loaderState.value =null;
+        }, 800);
+    }
     if(response.value?.data?.data?.data){
+        loaderState.value ='success';
+        setTimeout(() => {
+            loaderState.value =null;
+        }, 800);
         pagination.value = response.value?.data?.data;
-        data.value = response.value.data?.data?.data;
+        data.value = response.value.data?.data?.data; 
     }
 })
 function editModal(cita:any){
@@ -92,6 +102,7 @@ function enviado(message:string){
 }
 
  function fetching(payload:any,currentpage:number){
+    loaderState.value = 'loading';
     return useCita().ObtenerCita(payload,currentpage);
 }
 
@@ -192,7 +203,7 @@ const selectedCita = ref<any>(null);
         <div v-else class="w-full h-full flex flex-col min-h-0">
             <CatalogosContainer :header="false">
                 <template #content-cards>
-                    <CitaCard v-for="cita in data" :key="cita.id" :cita="cita" 
+                    <CitaCard v-for="cita in data" :key="cita.id" :cita="cita"  :main="true"
                     @editModal="editModal($event)" 
                     @eliminado="(cita:any)=>quitCard(cita)" 
                     @creado="(cita :any)=>createdFicha(cita)" 
