@@ -2,7 +2,7 @@
 import apexchart from 'vue3-apexcharts';
 import type { ApexOptions } from 'apexcharts';
 import { useReportes } from '@/composables/useReportes';
-import { onMounted, computed,watch,ref } from 'vue';
+import { onMounted, computed } from 'vue';
 import StatsGrid from '@/components/StatsGrid.vue';
 
 const {
