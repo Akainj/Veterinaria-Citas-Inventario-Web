@@ -11,7 +11,6 @@ const { loading, citas, obtenerCitas, cantidadCitas } = useDashboard();
 const userStore = useUserStore();
 
 const handleCitaEvent = (e: any) => {
-    // Eventos que afectan próximas citas
     const reloadEvents = ['creation', 'modificacion', 'estado'];
     if (reloadEvents.includes(e.action)) {
         console.log('Evento cita detectado:', e.action, '- Recargando datos de MainView...');
@@ -22,7 +21,6 @@ const handleCitaEvent = (e: any) => {
 onMounted(() => {
     obtenerCitas();
     
-    // WebSocket real-time citas (igual DashboardView)
     createSocket();
     
     if (userStore.getUser?.rol === 'cliente' || userStore.getUser?.rol === 'trabajador') {
