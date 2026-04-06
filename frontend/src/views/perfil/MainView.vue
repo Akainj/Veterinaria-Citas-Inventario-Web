@@ -29,6 +29,7 @@ const checkScrollbar = () => {
 
 const handleCitaEvent = async (e: any) => {
 
+    console.log(`[WS MainView] Evento detectado: ${e.action}`);
     const reloadEvents = ['creation', 'modificacion', 'estado'];
 
     const action = e.action;
