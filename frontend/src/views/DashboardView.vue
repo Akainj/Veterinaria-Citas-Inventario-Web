@@ -1,129 +1,119 @@
- <script setup lang="ts">
-
+<script setup lang="ts">
 import Sidebar from '@/components/Sidebar.vue';
 import ButtonVoid from '@/components/ButtonVoid.vue';
-import {fetchWithVerifying} from '@/services/api2';
+import { fetchWithVerifying } from '@/services/api2';
 import router from '@/router';
-import {useUserStore} from '@/stores/user';
-import {onMounted,onUnmounted,ref,watch, nextTick} from 'vue';
-import {computePosition, shift, flip} from '@floating-ui/dom';
-import {createSocket,adminConnection,userConnection,leaveConnection} from '@/services/broadcastingService.ts';
+import { useUserStore } from '@/stores/user';
+import { onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
+import { computePosition, shift, flip } from '@floating-ui/dom';
+import { createSocket, adminConnection, userConnection, leaveConnection } from '@/services/broadcastingService.ts';
 import { useRoute } from 'vue-router'
 import ModalConfirm from '@/components/ModalConfirm.vue';
 import CitaModal from '@/components/modals/CitaModal.vue';
 
 const route = useRoute()
-
-createSocket()
-
 const UserStore = useUserStore()
 
 const notifications = ref<any[]>([]);
-
-const button = ref<any>(null);
-const notwrapper = ref<any>(null);
 const notifyme = ref<boolean>(false);
 const showCitaModal = ref<boolean>(false);
 const selectedCita = ref<any>(null);
-
-const visibilityHanddler = (event : MouseEvent)=>{
-    if (notwrapper.value && ((!button.value.contains(event.target as Node) ) && !notwrapper.value.contains(event.target as Node))) {
-    notifyme.value = false
-    }
-}
-
 const confirmAction = ref<string | null>('');
 
-onMounted(() => {
-    const updatePosition = async ()=>{
-        await nextTick();
-        if (!button.value || !notwrapper.value) return;
+const button = ref<any>(null);
+const notwrapper = ref<any>(null);
 
-        computePosition(button.value,notwrapper.value,{
-             placement: 'bottom-start',
-            middleware: [
-        flip(), // cambia de lado si no cabe
-        shift({ padding: 8 }) // lo mueve para que no se salga
-    ]}).then(({x,y})=>{
-        Object.assign(notwrapper.value?.style,{
-            left:`${x}px`,
-            top:`${y}px`
-        });
-    });
+const visibilityHanddler = (event: MouseEvent) => {
+    if (notwrapper.value && ((!button.value.contains(event.target as Node)) && !notwrapper.value.contains(event.target as Node))) {
+        notifyme.value = false
     }
-    updatePosition()
-    window.addEventListener('resize', updatePosition)
-    window.addEventListener('click', visibilityHanddler, true);
-   if(!window.Echo){
-    console.error('no connection available');
-    return;
-   }
-    if(UserStore.getUser?.rol=='administrador'){
-       adminConnection((e)=>{notifications.value.push(e);})
-    }
+}
 
-    if(UserStore.getUser?.rol=='cliente'|| UserStore.getUser?.rol=='trabajador'){
-       userConnection((e)=>{notifications.value.push(e)})
-    }
-
-});
-onUnmounted(() => {
-    window.addEventListener('click', visibilityHanddler, true);
-
-    const connectionName = UserStore.getUser?.rol == 'administrador' 
-        ? `App.Appointment.Admin.${UserStore.getUser.id}` 
-        : `App.Appointment.User.${UserStore.getUser.id}`;
-        
-    leaveConnection(connectionName);
-});
-
-const abrirModalConfirm = () => {
-    confirmAction.value = 'logout';
+const getChannelName = () => {
+    const user = UserStore.getUser;
+    if (!user?.id) return null;
+    return user.rol === 'administrador' 
+        ? `App.Appointment.Admin.${user.id}` 
+        : `App.Appointment.User.${user.id}`;
 };
 
-//const authStore = token();
-async function cerrarSesion(){
-    const response = await fetchWithVerifying('auth/logout').post().json();
-    if(response.statusCode.value==200){
-        UserStore.removeToken();
-        UserStore.setUser({rol:"",name:"",id:""});
-        router.push('/login');
+onMounted(() => {
+    const updatePosition = async () => {
+        await nextTick();
+        if (!button.value || !notwrapper.value) return;
+        computePosition(button.value, notwrapper.value, {
+            placement: 'bottom-start',
+            middleware: [flip(), shift({ padding: 8 })]
+        }).then(({ x, y }) => {
+            Object.assign(notwrapper.value?.style, {
+                left: `${x}px`,
+                top: `${y}px`
+            });
+        });
     }
 
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('click', visibilityHanddler, true);
+
+    createSocket();
+    
+    const user = UserStore.getUser;
+    if (user?.rol === 'administrador') {
+        adminConnection((e) => { notifications.value.push(e); });
+    } else if (user?.rol === 'cliente' || user?.rol === 'trabajador') {
+        userConnection((e) => { notifications.value.push(e); });
+    }
+});
+
+onUnmounted(() => {
+    window.removeEventListener('click', visibilityHanddler, true);
+    
+    const channel = getChannelName();
+    if (channel) leaveConnection(channel);
+});
+
+async function cerrarSesion() {
+    const response = await fetchWithVerifying('auth/logout').post().json();
+    if (response.statusCode.value == 200) {
+        // Antes de limpiar el store, cerramos la conexión
+        const channel = getChannelName();
+        if (channel) leaveConnection(channel);
+
+        UserStore.removeToken();
+        UserStore.setUser({ rol: "", name: "", id: "" });
+        router.push('/login');
+    }
 }
-function asRead(notification:any){
-    const index = notifications.value.findIndex((element)=>{
-       return  element.data.uuid == notification.data.uuid;
-    })
-    notifications.value.splice(index,1);
+
+function asRead(notification: any) {
+    const index = notifications.value.findIndex(n => n.data.uuid === notification.data.uuid);
+    if (index !== -1) notifications.value.splice(index, 1);
 }
+
 const pendingAppointment = ref<any>(null);
-watch( () => route.path, async(newPath) => {
-    if(newPath==='/dashboard/perfil/citas' && pendingAppointment.value){
+watch(() => route.path, async (newPath) => {
+    if (newPath === '/dashboard/perfil/citas' && pendingAppointment.value) {
         await nextTick();
-        selectedCita.value =pendingAppointment.value;
+        selectedCita.value = pendingAppointment.value;
         pendingAppointment.value = null;
         showCitaModal.value = true;
     }
 })
 
-async function verCita(notification:any){
+async function verCita(notification: any) {
     notifyme.value = false;
-    if(route.path === '/dashboard/perfil/citas'){
+    if (route.path === '/dashboard/perfil/citas') {
         selectedCita.value = notification.cita;
         showCitaModal.value = true;
-    }else{
+    } else {
         pendingAppointment.value = notification.cita;
-        await router.replace('/dashboard/perfil/citas')
+        await router.push('/dashboard/perfil/citas'); 
     }
-    
-    
-    const index = notifications.value.findIndex((element)=>{
-       return  element.data.uuid == notification.data.uuid;
-    })
-    notifications.value.splice(index,1);
-
+    asRead(notification);
 }
+
+const abrirModalConfirm = () => { confirmAction.value = 'logout'; };
 </script>
 
 <template>

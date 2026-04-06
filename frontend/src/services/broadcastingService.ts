@@ -4,7 +4,8 @@ import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 
 window.Pusher = Pusher;
-const channels = new Map<string, any>();
+
+const listeners = new Map<string, Array<(e: any) => void>>();
 
 export const createSocket = () => {
     if (window.Echo) return;
@@ -25,58 +26,49 @@ export const createSocket = () => {
             }
         }
     });
+};
+
+function subscribeToSharedChannel(channelName: string, callback: (e: any) => void) {
+    createSocket();
+
+    if (!listeners.has(channelName)) {
+        listeners.set(channelName, []);
+        
+        console.log(`[WS] Estableciendo suscripción privada a: ${channelName}`);
+        
+        window.Echo.private(channelName)
+            .listen('.AppointmentEvent', (e: any) => {
+                console.log(`[WS] Evento recibido en ${channelName}:`, e.action);
+                const callbacks = listeners.get(channelName);
+                callbacks?.forEach(cb => cb(e));
+            });
+    }
+
+    listeners.get(channelName)?.push(callback);
 }
 
 export function adminConnection(callback: (e: any) => void): void {
     const userStore = useUserStore();
     const userId = userStore.getUser?.id;
     
-    if (!userId) return;
-
-    const channelName = `App.Appointment.Admin.${userId}`;
-
-    if (channels.has(channelName)) {
-        console.log(`[WS] Ya existe una suscripción activa para: ${channelName}`);
-        return;
+    if (userId) {
+        subscribeToSharedChannel(`App.Appointment.Admin.${userId}`, callback);
     }
-
-    console.log('[WS] Conectando como Admin al canal:', channelName);
-
-    const channel = window.Echo.private(channelName)
-        .listen('.AppointmentEvent', (e: any) => {
-            callback(e);
-        });
-
-    channels.set(channelName, channel);
 }
 
 export function userConnection(callback: (e: any) => void): void {
     const userStore = useUserStore();
     const userId = userStore.getUser?.id;
 
-    if (!userId) return;
-
-    const channelName = `App.Appointment.User.${userId}`;
-
-    if (channels.has(channelName)) {
-        console.log(`[WS] Ya existe una suscripción activa para: ${channelName}`);
-        return;
+    if (userId) {
+        subscribeToSharedChannel(`App.Appointment.User.${userId}`, callback);
     }
-
-    console.log('[WS] Conectando como Usuario al canal:', channelName);
-
-    const channel = window.Echo.private(channelName)
-        .listen('.AppointmentEvent', (e: any) => {
-            callback(e);
-        });
-
-    channels.set(channelName, channel);
 }
 
 export function leaveConnection(connectionName: string) {
-    if (channels.has(connectionName)) {
+    if (listeners.has(connectionName)) {
         window.Echo.leave(connectionName);
-        channels.delete(connectionName);
-        console.log(`[WS] Conexión cerrada y removida: ${connectionName}`);
+        listeners.delete(connectionName);
+        console.log(`[WS] Canal abandonado y listeners limpiados: ${connectionName}`);
     }
 }
