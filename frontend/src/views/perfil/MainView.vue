@@ -63,7 +63,7 @@ onMounted(async () => {
                         </button>
                     </div>
 
-                    <div class="content bg-[#52301338] rounded-[20px] h-[76vh] flex flex-col overflow-hidden"
+                    <div class="content bg-[#52301338] rounded-[20px] h-[73vh] flex flex-col overflow-hidden"
                     :class="[loaderState ? '' : 'py-2', hasScrollbar ? 'pl-5 pr-2' : 'px-5']">
                         <Transition name="fade-tabla" mode="out-in">
                         <div v-if="loaderState" class="w-full h-full flex items-center justify-center">
