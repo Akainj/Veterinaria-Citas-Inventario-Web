@@ -25,11 +25,11 @@ onMounted(() => {
             
             <div class="col-span-12 lg:col-span-8 space-y-12">
                 
-                <div v-if="loading" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div v-for="i in 3" :key="i" 
-                        class="h-32 bg-white/60 rounded-[2.5rem] border border-white/20 p-6 flex flex-col justify-center gap-3 animate-pulse">
-                        <div class="h-3 w-20 bg-[#4a2c10]/10 rounded-full"></div>
-                        <div class="h-8 w-12 bg-[#4a2c10]/20 rounded-lg"></div>
+                <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div v-for="i in 2" :key="i" 
+                        class="h-32 bg-white/60 rounded-[2.5rem] border border-white/20 p-8 flex flex-col justify-center gap-3 animate-pulse">
+                        <div class="h-3 w-24 bg-[#4a2c10]/10 rounded-full"></div>
+                        <div class="h-8 w-16 bg-[#4a2c10]/20 rounded-lg"></div>
                     </div>
                 </div>
                 <StatsGrid v-else :stats="{pendientes: cantidadCitas}" :proxima-cita="citas[0]" />
