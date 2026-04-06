@@ -164,7 +164,7 @@ const selectedCita = ref<any>(null);
     <div class="cita-card-wrapper">
 
         <LoadingCitasCard v-if="response?.isFetching"/>
-        <CitaCard v-for="cita in data" :key="cita.id" :cita="cita" 
+        <CitaCard v-for="cita in data" :key="cita.id" :cita="cita" :main="true"
         @editModal="editModal($event)" 
         @eliminado="(cita:any)=>quitCard(cita)" 
         @creado="(cita :any)=>createdFicha(cita)" 

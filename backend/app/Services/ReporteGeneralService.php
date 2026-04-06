@@ -37,7 +37,7 @@ class ReporteGeneralService
             ]);
         }
 
-        $stmt = DB::getPdo()->prepare('call finanzas_general(?,?)');
+        $stmt = DB::getPdo()->prepare('call sp_Reporte_General(?,?)');
         $stmt->execute([
             $inicio->format('Y-m-d'),
             $fin->format('Y-m-d')

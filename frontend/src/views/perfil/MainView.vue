@@ -115,7 +115,10 @@ onBeforeUnmount(() => {
                             <p class="text-lg font-extrabold py-2">No se encontraron Citas. Intenta agregar una.</p>
                         </div>
                         <div v-else ref="scrollContainer" class="w-full h-full flex flex-col gap-2 min-h-0 py-2 overflow-y-auto custom-scrollbar">
-                            <CitaCard v-for="cita in citas" :key="cita.id" :cita="cita" />
+                            <CitaCard v-for="cita in citas" :key="cita.id" :cita="cita" :main="false"
+                             @eliminado="obtenerCitas"
+                             @creado="obtenerCitas"
+                             @creadoConsulta="obtenerCitas"/>
                         </div>
                     </Transition>
                     </div>
