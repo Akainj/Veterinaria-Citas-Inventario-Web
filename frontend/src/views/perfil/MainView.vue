@@ -42,13 +42,14 @@ onMounted(async () => {
     : loaderState.value = 'error';
 
     setTimeout(() => loaderState.value = null, 800);
+    console.log('citas: ' +cantidadCitas.value);
 });
 </script>
 
 <template>
     <div class="flex w-full h-full">
         <div class="h-full w-4/6">
-            <StatsGrid :citas-pendientes-count="cantidadCitas" :proxima-cita="citas[0]" 
+            <StatsGrid :stats="{pendientes: cantidadCitas}" :proxima-cita="citas[0]" 
             :loading="loaderState === 'loading'"
             />
 

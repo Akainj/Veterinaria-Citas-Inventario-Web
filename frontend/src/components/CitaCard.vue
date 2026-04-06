@@ -7,7 +7,7 @@ import ConsultaModal from '@/components/modals/ConsultaModal.vue';
 import {onMounted,onUnmounted,ref} from 'vue';
 import FichaModal from '@/components/modals/FichaModal.vue';
 import CitaModal from '@/components/modals/CitaModal.vue';
-import ModalConfirm from './ModalConfirm.vue';
+//import ModalConfirm from './ModalConfirm.vue';
 const Nav = ref<HTMLElement | null>(null)
 const isOpen = ref(false);
 const confirmAction = ref<string | null>('');
@@ -90,17 +90,15 @@ function showModal(){
     }
     citaModal.value=true
 }
-
+/*
 const abrirModalConfirm = () => {
     confirmAction.value = 'cancel';
 };
+*/
 </script>
 
 <template>
-<ModalConfirm :action="confirmAction !== '' ? 'cancel' : ''" 
-@confirm="changeStatus('cancelada'), confirmAction = ''"
-@close="confirmAction = ''"
-/>
+
 <CitaModal v-if="citaModal" :cita="cita" :type="citaState" @cerrar="citaModal=false"/>
 <ConsultaModal v-if="showConsultaModal":cita="cita" @cerrar="showConsultaModal=false" @creadoConsulta="(payload)=>{showConsultaModal=false;emit('creadoConsulta',props.cita,payload)}" @onFail="(message)=>emit('onFail',message)"/>
 <FichaModal v-if="showFichaModal":cita="cita" @cerrar="showFichaModal=false" @creado="createdficha()"/>
@@ -135,7 +133,7 @@ const abrirModalConfirm = () => {
                         class="option-subnav py-1 text-base text-[#523013] hover:text-[#812c8f]">
                             Cambiar estado
                         </div>
-                        <div v-if="cita.estado!='en_proceso'" @click="abrirModalConfirm()" 
+                        <div v-if="cita.estado!='en_proceso'" @click="changeStatus('cancelada')" 
                         class="option-subnav py-1 text-base text-[#523013] hover:text-[#b51f1f]">
                             Cancelar
                         </div>
