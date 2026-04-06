@@ -130,7 +130,7 @@ watch(animales, () => {
             <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Animales. Intenta agregar uno.</p>
         </div>
       <div v-else class="w-full h-full flex flex-col min-h-0">
-        <CatalogosContainer>
+        <CatalogosContainer :header="true">
         <template #headers v-if="loaderState === null">
           <div v-for="col in AnimalColumns" :key="'header-' + col.key" class="flex-1 text-center w-full">
             {{ col.label }}
