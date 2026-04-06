@@ -39,8 +39,8 @@ class DatabaseSeeder extends Seeder
             HorarioTrabajadorSeeder::class,
             
             
-            CitaSeeder::class,
-            ConsultaSeeder::class,
+          //  CitaSeeder::class,
+           // ConsultaSeeder::class,
         ]);
     }
 }

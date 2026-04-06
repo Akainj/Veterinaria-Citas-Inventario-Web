@@ -129,7 +129,7 @@ const statsMapeadas = computed(() => {
                 <div v-else>
                  <div v-if="infoGeneral" class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
 
-                    <StatsGrid :stats="statsMapeadas" :proxima-cita="null" />
+                    <StatsGrid :stats="statsMapeadas" :proxima-cita="null" :loading="loading"/>
 
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 

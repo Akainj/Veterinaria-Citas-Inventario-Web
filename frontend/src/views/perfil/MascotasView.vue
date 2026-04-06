@@ -205,3 +205,15 @@ const handleCambiarEstado = async (id: number) => {
     </Transition>
   </div>
 </template>
+
+<style scoped>
+.fade-tabla-enter-active,
+.fade-tabla-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-tabla-enter-from,
+.fade-tabla-leave-to {
+  opacity: 0;
+}
+</style>
