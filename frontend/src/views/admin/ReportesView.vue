@@ -266,7 +266,7 @@ watch([inicio, fin], ([nuevoInicio, nuevoFin]) => {
                                                 <span class="text-[9px] font-black text-[#4a2c10]/40 uppercase tracking-widest mb-1">Venta Productos</span>
                                                 <div class="flex items-baseline gap-1">
                                                     <span class="text-sm font-bold text-[#4a2c10]">$</span>
-                                                    <span class="text-2xl font-black text-[#BE570D]">{{ vet.ganancia_productos }}</span>
+                                                    <span class="text-2xl font-black text-[#BE570D]">{{ vet.ganancia_productos.toFixed(2) }}</span>
                                                 </div>
                                             </div>
                                             
@@ -299,8 +299,8 @@ watch([inicio, fin], ([nuevoInicio, nuevoFin]) => {
                                          class="flex items-center justify-between p-4 bg-[#faf7f2] rounded-2xl border border-[#f2e9e0]">
                                         <span class="font-black text-[#4a2c10]">{{ promedio.tipo }}</span>
                                         <div class="flex gap-4 text-sm font-bold">
-                                            <span class="text-[#2d5a27]">S: ${{ promedio.promedio_servicios }}</span>
-                                            <span class="text-[#BE570D]">P: ${{ promedio.promedio_producto }}</span>
+                                            <span class="text-[#2d5a27]">S: ${{ promedio.promedio_servicios.toFixed(2) }}</span>
+                                            <span class="text-[#BE570D]">P: ${{ promedio.promedio_producto.toFixed(2) }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -312,7 +312,7 @@ watch([inicio, fin], ([nuevoInicio, nuevoFin]) => {
                                     <div v-for="finanzas in finanzasTipoCita" :key="finanzas.tipo" 
                                          class="flex items-center justify-between p-4 bg-[#faf7f2] rounded-2xl border border-[#f2e9e0]">
                                         <span class="font-black text-[#4a2c10]">{{ finanzas.tipo }}</span>
-                                        <span class="font-black text-lg text-[#4a2c10]">${{ finanzas.total }}</span>
+                                        <span class="font-black text-lg text-[#4a2c10]">${{ finanzas.total.toFixed(2) }}</span>
                                     </div>
                                 </div>
                             </div>
