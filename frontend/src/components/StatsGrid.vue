@@ -8,6 +8,7 @@ type StatsData = {
   mascotas?: number
 }
 
+// LÓGICA: Mantenemos el prop "loading" del primer componente
 const props = defineProps<{
   stats?: StatsData
   proximaCita: Cita | null
