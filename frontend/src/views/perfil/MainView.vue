@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, nextTick, onMounted, onBeforeUnmount, onUnmounted } from 'vue';
+import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import StatsGrid from '@/components/StatsGrid.vue';
 import CalendarComponent from '@/components/CalendarComponent.vue';
 import CitaCard from '@/components/CitaCard.vue';
@@ -9,9 +9,8 @@ import { useUserStore } from '@/stores/user';
 import { 
   createSocket, 
   userConnection, 
-  adminConnection, 
-  leaveConnection 
-} from '@/services/broadcastingService.ts';
+  adminConnection 
+} from '@/services/broadcastingService.ts'; 
 
 const { citas, obtenerCitas, cantidadCitas } = useDashboard();
 const userStore = useUserStore();
@@ -27,18 +26,14 @@ const checkScrollbar = () => {
     }
 };
 
-const handleCitaEvent = async (e: any) => {
 
+const handleCitaEvent = async (e: any) => {
     console.log(`[WS MainView] Evento detectado: ${e.action}`);
     const reloadEvents = ['creation', 'modificacion', 'estado'];
-
-    const action = e.action;
     
-    if (reloadEvents.includes(action)) {
-        console.log(`[WS MainView] Evento de ${action} detectado. Sincronizando lista...`);
-
+    if (reloadEvents.includes(e.action)) {
+        console.log(`[WS MainView] Sincronizando lista por ${e.action}...`);
         await obtenerCitas();
-
         await nextTick();
         checkScrollbar();
     }
@@ -50,21 +45,10 @@ const connectWebSocket = () => {
 
     createSocket();
     
-    console.log(`[WS MainView] Escuchando cambios para el rol: ${user.rol}`);
-    if (user.rol === 'cliente' || user.rol === 'trabajador') {
-        userConnection(handleCitaEvent);
-    } else if (user.rol === 'administrador') {
+    if (user.rol === 'administrador') {
         adminConnection(handleCitaEvent);
-    }
-};
-
-const disconnectWebSocket = () => {
-    const user = userStore.getUser;
-    if (user?.id) {
-        const channelName = user.rol === 'administrador' 
-            ? `App.Appointment.Admin.${user.id}` 
-            : `App.Appointment.User.${user.id}`;
-        leaveConnection(channelName);
+    } else {
+        userConnection(handleCitaEvent);
     }
 };
 
@@ -96,10 +80,6 @@ watch(() => userStore.getUser?.id, (newId) => {
 
 onBeforeUnmount(() => {
     if (resizeObserver) resizeObserver.disconnect();
-});
-
-onUnmounted(() => {
-    disconnectWebSocket();
 });
 </script>
 
