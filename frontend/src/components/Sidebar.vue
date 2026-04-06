@@ -291,7 +291,7 @@ const agendarCita = () => {
 
             <SidebarItem texto="Reportes" :isExpanded="sidebarExpanded"
                 :isSelected="itemSelected === 'admin-reportes'"
-                @select="navegarA('admin-reportes')" v-if="permiso">
+                @select="navegarA('admin-reportes')" v-if="UserStore.isAdmin">
                 <template #icono>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                         stroke="currentColor" class="size-6">
