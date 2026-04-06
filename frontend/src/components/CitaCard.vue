@@ -54,9 +54,10 @@ const visibilityModal = ref<boolean>(false);
 //const state = ref<string>('')
 const citaState = ref<string>(props.cita.estado);
 function changeStatus(estado:string){
+    console.log('cambio de estado')
     state.value = estado;
-    emit('eliminado',props.cita)
-    //visibilityModal.value = true;
+  //  emit('eliminado',props.cita)
+    visibilityModal.value = true;
 }
 const showConsultaModal = ref<boolean>(false);
 const showFichaModal = ref<boolean>(false);

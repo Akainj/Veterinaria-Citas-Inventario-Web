@@ -22,6 +22,7 @@ const response = ref<any>(null);
 const showmodal = ref<boolean>(false);
 const user = useUserStore();
 const filtros = ref<CitaInterface>({});
+//import Loader from '@/components/Loader.vue';
 const payload = computed<CitaInterface>(()=>({
     ...filtros.value,
   estado:estado.value.toLowerCase().replace(' ', '_')
@@ -31,8 +32,8 @@ const currentpage = ref<number>(1)
 const loaderState = ref<string | null>(null);
 
 onMounted(()=>{
-    response.value = useCita().ObtenerCita(payload,currentpage.value);
-    //console.log('response: ' + response.value);
+    response.value = fetching(payload,currentpage.value)
+    //response.value = useCita().ObtenerCita(payload,currentpage.value);
 });
 const search = (payload2:CitaInterface)=>{
     filtros.value = payload2;
@@ -62,11 +63,11 @@ watch(state,()=>{
 })
 
 watch(payload, async ()=>{
-    response.value.abort();
+    response.value?.abort();
     // await nextTick();
      currentpage.value = 1;
     data.value = [];
-    response.value =  useCita().ObtenerCita(payload,currentpage.value)
+    response.value = fetching(payload,currentpage.value)
 
 });
 const pagination = ref<any>(null);
@@ -85,15 +86,20 @@ function enviado(message:string){
     if(state.value == 'Agendadas'){
         data.value = [];
         currentpage.value = 1;
-        response.value =  useCita().ObtenerCita(payload,currentpage.value)
+       response.value = fetching(payload,currentpage.value)
     }
     showToast({status:'created',customMessage:message})
 }
+
+ function fetching(payload:any,currentpage:number){
+    return useCita().ObtenerCita(payload,currentpage);
+}
+
 function updated(message:string){
     showModalEdit.value = false;
     data.value = [];
     currentpage.value = 1;
-    response.value =  useCita().ObtenerCita(payload,currentpage.value)
+   response.value = fetching(payload,currentpage.value)
     showToast({status:'updated',customMessage:message})
 }
 function quitCard(cita:any){
@@ -140,7 +146,7 @@ function createdConsulta(cita:any,payload:any){
 function cambiarpagina(numero:number){
     data.value =[];
     currentpage.value = numero;
-    response.value =  useCita().ObtenerCita(payload,currentpage.value)
+    response.value = fetching(payload,currentpage.value)
 }
 const selectedCita = ref<any>(null);
 </script>
