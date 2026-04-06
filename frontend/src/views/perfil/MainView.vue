@@ -4,33 +4,43 @@ import CalendarComponent from '@/components/CalendarComponent.vue';
 import CitaCard from '@/components/CitaCard.vue';
 import { useDashboard } from '@/composables/useDashboard';
 import { useUserStore } from '@/stores/user';
-import { createSocket, userConnection, leaveConnection } from '@/services/broadcastingService.ts';
+import { createSocket, userConnection, adminConnection, leaveConnection } from '@/services/broadcastingService.ts';
 import { onMounted, onUnmounted } from 'vue';
 
 const { loading, citas, obtenerCitas, cantidadCitas } = useDashboard();
 const userStore = useUserStore();
 
+const handleCitaEvent = (e: any) => {
+    // Eventos que afectan próximas citas
+    const reloadEvents = ['creation', 'modificacion', 'estado'];
+    if (reloadEvents.includes(e.action)) {
+        console.log('Evento cita detectado:', e.action, '- Recargando datos de MainView...');
+        obtenerCitas();
+    }
+};
+
 onMounted(() => {
     obtenerCitas();
     
-    // WebSocket para recarga automática de citas
+    // WebSocket real-time citas (igual DashboardView)
     createSocket();
     
-    const channelName = `App.Appointment.User.${userStore.getUser.id}`;
-    const handleCitaEvent = (e: any) => {
-        const reloadEvents = ['creation', 'modificacion', 'estado', 'cancelada'];
-        if (reloadEvents.includes(e.action)) {
-            console.log('Evento cita detectado:', e.action, '- Recargando datos...');
-            obtenerCitas();
-        }
-    };
-    
-    userConnection(handleCitaEvent);
+    if (userStore.getUser?.rol === 'cliente' || userStore.getUser?.rol === 'trabajador') {
+        userConnection(handleCitaEvent);
+    } else if (userStore.getUser?.rol === 'administrador' && userStore.getUser?.id) {
+        adminConnection(handleCitaEvent);
+    }
 });
 
 onUnmounted(() => {
-    const channelName = `App.Appointment.User.${userStore.getUser.id}`;
-    leaveConnection(channelName);
+    const rol = userStore.getUser?.rol;
+    const userId = userStore.getUser?.id;
+    if (userId) {
+        const channelName = rol === 'administrador' 
+            ? `App.Appointment.Admin.${userId}` 
+            : `App.Appointment.User.${userId}`;
+        leaveConnection(channelName);
+    }
 });
 </script>
 
