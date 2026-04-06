@@ -46,8 +46,10 @@ watch(code,(nuevovalor)=>{
 </script>
 
 <template>
+    <div class="flex w-full h-full fixed inset-0 bg-black/40 z-999 backdrop-blur-sm transition-all duration-300 items-center justify-center">
+    <transition name="fade" mode="out-in">
     <div class="modal">
-        <div class="wrapper-modal">
+        <div class="wrapper-modal ">
             <p v-if="state==='en_proceso'" class="main-text">¿Seguro que quieres iniciar la consulta?</p>
             <p v-else-if="state==='cancelada'" class="main-text">¿Seguro que quieres cancelar la cita?</p>
             <p v-else class="main-text">¿Seguro que quieres cambiar el estado de la cita a pendiente?</p>
@@ -60,6 +62,8 @@ watch(code,(nuevovalor)=>{
                         @click="emit('cerrar')":disabled="loading">Cancelar</button>
             </div>
         </div>
+    </div>
+    </transition>
     </div>
 </template>
 
