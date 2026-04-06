@@ -158,11 +158,11 @@ const selectedCita = ref<any>(null);
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info-icon lucide-info text-sm"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
         </div>
     
-    <div class="options-banner option-bar flex items-center justify-between py-2 w-full">
-        <div>
+    <div class="option-bar flex items-center justify-center py-2 w-full">
+        <div >
         <FilterButtonCita :user="user" @search="search"/>
         </div>
-        <ButtonAdd @abrirModal="showmodal = true"/>
+        <ButtonAdd :loading="!!loaderState" @abrirModal="showmodal = true" class=""/>
     </div>
     <div class="wrapper-toggle">
         <ToggleType :type="'Agendadas'" :selected="state" @selected="(val) => state=val" />

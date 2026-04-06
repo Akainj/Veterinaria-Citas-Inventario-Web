@@ -62,16 +62,16 @@ const toggleDropdown = () => {
 </script>
 
 <template>
-    <div class="dropdown-wrapper" ref="ownerRef">
-        <button class="btn-search" :class="{ open: isOpen }" @click="toggleDropdown">
-            <svg class="icon-search" viewBox="0 0 24 24">
+    <div ref="ownerRef">
+        <button class="btn-search flex h-auto dropdown-wrapper mr-auto text-base relative px-5 py-2 items-center justify-center text-[#fcf7f2] bg-[#dc7474] font-bold rounded-md hover:cursor-pointer hover:scale-105" :class="{ open: isOpen }" @click="toggleDropdown">
+          <svg class="icon-search size-5" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="7"/>
             <line x1="16.5" y1="16.5" x2="22" y2="22"/>
-        </svg>
-        Filtrar
-        <svg class="chevron" :class="{ rotated: isOpen }" viewBox="0 0 12 12">
-            <polyline points="2,4 6,8 10,4"/>
-        </svg>
+          </svg>
+          <span class="pl-1 pr-10">Filtrar</span>
+          <svg class="chevron " :class="{ rotated: isOpen }" viewBox="0 0 12 12">
+              <polyline points="2,4 6,8 10,4"/>
+          </svg>
         </button>
 
         <div class="dropdown" :class="{ show: isOpen }">
@@ -219,43 +219,16 @@ const toggleDropdown = () => {
     align-items: center;
     gap: 8px;
 }
-.dropdown-wrapper {
-    position: relative;
-}
-.text-color-calendar{
+
+.text-color-calendar{ 
   background-color: #F0E6DA;
 border: 1px solid #A7825D;
 border-radius:4px;
 color: #3B2A1A;
 }
-.btn-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  background: #dc7474;
-  border: none;
-  border-radius: 10px;
-  color: white;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
-  box-shadow: 0 2px 8px rgba(220, 116, 116, 0.35);
-}
-.btn-search:hover { background: #c45a5a; transform: translateY(-1px); }
-.btn-search:active { transform: scale(0.97); }
+ 
 .btn-search.open { background: #c45a5a; }
 
-.icon-search {
-  width: 16px;
-  height: 16px;
-  stroke: white;
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  flex-shrink: 0;
-}
 
 .chevron {
   width: 10px;
