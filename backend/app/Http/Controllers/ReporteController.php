@@ -22,4 +22,9 @@ class ReporteController extends Controller
         );    
 
     }
+
+    public function getReporte2(Request $request){
+        $data = $this->service->getReporte2($request);
+        return $this->Respuesta($data,'Reporte obtenido correctamente',200);
+    }
 }
