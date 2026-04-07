@@ -2,70 +2,103 @@
 
 namespace Database\Seeders;
 
+use App\Models\Cita;
 use App\Models\Consulta;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Servicio;
+use App\Models\Producto;
+use App\Models\Servicios;
+use App\Models\Productos;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
 
 class ConsultaSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        Consulta::firstOrCreate(
-            ['cita_id' => 1, 'pre_diagnostico' => 'Estado de salud general bueno'],
-            [
-                'descripcion_consulta'=>'Se realizó revisión general, vacunas al día',
-                'indicaciones'=>'Continuar con alimentación balanceada, ejercicio diario',
-                'total_servicios'=>0,
-                'total_producto'=>0,
-                'total'=>0
-            ]
-        );
+        Schema::disableForeignKeyConstraints();
+        Consulta::truncate();
+        DB::table('consulta_servicios')->truncate();
+        DB::table('consulta_servicios_productos')->truncate();
+        Schema::enableForeignKeyConstraints();
 
-        Consulta::firstOrCreate(
-            ['cita_id' => 2, 'pre_diagnostico' => 'Herida superficial en miembro posterior'],
-            [
-                'descripcion_consulta'=>'Se limpió la herida y se aplicó desinfectante',
-                'indicaciones'=>'Cambio de vendaje cada 24 horas, antibiótico vía oral por 5 días',
-                'total_servicios'=>150,
-                'total_producto'=>80,
-                'total'=>230
-            ]
-        );
+        $citasRealizadas = Cita::where('estado', 'realizada')->get();
+        $serviciosDisponibles = Servicios::all();
+        $productosDisponibles = Productos::all();
 
-        Consulta::firstOrCreate(
-            ['cita_id' => 3, 'pre_diagnostico' => 'Mejoría notable del paciente'],
-            [
-                'descripcion_consulta'=>'Seguimiento post-tratamiento, la herida está sanando correctamente',
-                'indicaciones'=>'Continuar con los medicamentos, regresar en una semana',
-                'total_servicios'=>100,
-                'total_producto'=>50,
-                'total'=>150
-            ]
-        );
+        if ($citasRealizadas->isEmpty() || $serviciosDisponibles->isEmpty()) {
+            $this->command->error('Faltan citas realizadas o servicios en la base de datos.');
+            return;
+        }
 
-        Consulta::firstOrCreate(
-            ['cita_id' => 4, 'pre_diagnostico' => 'Sin anomalías detectadas'],
-            [
-                'descripcion_consulta'=>'Chequeo general preventivo',
-                'indicaciones'=>'Vacunación aplicada, desparasitación cada 3 meses',
-                'total_servicios'=>200,
-                'total_producto'=>100,
-                'total'=>300
-            ]
-        );
+        foreach ($citasRealizadas as $cita) {
+            $consulta = Consulta::create([
+                'cita_id' => $cita->id,
+                'pre_diagnostico' => 'Revisión de rutina.',
+                'descripcion_consulta' => 'Paciente en observación, se aplicaron servicios preventivos.',
+                'indicaciones' => 'Reposo por 24 horas.',
+                'total_servicios' => 0, 
+                'total_producto' => 0,
+                'total' => 0,
+                'created_at' => $cita->fecha,
+                'updated_at' => $cita->fecha
+            ]);
 
-        Consulta::firstOrCreate(
-            ['cita_id' => 5, 'pre_diagnostico' => 'Paciente sano'],
-            [
-                'descripcion_consulta'=>'Revisión de rutina, peso y temperatura normales',
-                'indicaciones'=>'Mantener higiene, próxima cita en 6 meses',
-                'total_servicios'=>150,
-                'total_producto'=>0,
-                'total'=>150
-            ]
-        );
+            $sumaServicios = 0;
+            $sumaProductos = 0;
+            $serviciosAzar = $serviciosDisponibles->random(rand(1, 2));
+
+            foreach ($serviciosAzar as $servicio) {
+                $precioS = rand(200, 500);
+                
+
+                $consultaServicioId = DB::table('consulta_servicios')->insertGetId([
+                    'detalles_servicio' => 'Aplicación estándar de ' . $servicio->nombre,
+                    'precio_servicio' => $precioS,
+                    'precio_producto' => 0, 
+                    'total' => $precioS,
+                    'consulta_id' => $consulta->id,
+                    'servicio_id' => $servicio->id,
+                    'created_at' => $cita->fecha,
+                    'updated_at' => $cita->fecha
+                ]);
+
+                $sumaServicios += $precioS;
+
+                if (rand(0, 1) && !$productosDisponibles->isEmpty()) {
+                    $producto = $productosDisponibles->random();
+                    $cantidad = rand(1, 3);
+                    $subtotalP = $producto->precio_venta * $cantidad;
+
+                    DB::table('consulta_servicios_productos')->insert([
+                        'cantidad_usada' => $cantidad,
+                        'consulta_servicio_id' => $consultaServicioId,
+                        'tipo_venta' => 'Total',
+                        'producto_id' => $producto->id,
+                        'subtotal' => $subtotalP,
+                        'created_at' => $cita->fecha,
+                        'updated_at' => $cita->fecha
+                    ]);
+
+
+                    DB::table('consulta_servicios')->where('id', $consultaServicioId)->update([
+                        'precio_producto' => $subtotalP,
+                        'total' => $precioS + $subtotalP
+                    ]);
+
+                    $sumaProductos += $subtotalP;
+                }
+            }
+
+           
+            $consulta->update([
+                'total_servicios' => $sumaServicios,
+                'total_producto' => $sumaProductos,
+                'total' => $sumaServicios + $sumaProductos
+            ]);
+        }
+
+        $this->command->info('Consultas y detalles de servicios/productos generados.');
     }
 }

@@ -2,30 +2,40 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\HorarioTrabajador;
-use Illuminate\Support\Facades\DB;
+use App\Models\Trabajador;
+use App\Models\Horario;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
+
 class HorarioTrabajadorSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $trabajadores = [1, 2];
-        $horarios = range(1, 20);
-        
-        foreach ($trabajadores as $trabajadorId) {
-            foreach ($horarios as $horarioId) {
-                HorarioTrabajador::firstOrCreate(
-                    [
-                        'trabajador_id' => $trabajadorId, 
-                        'horario_id' => $horarioId
-                    ],
-                    ['asignado' => 'asignado']
-                );
+        Schema::disableForeignKeyConstraints();
+        HorarioTrabajador::truncate();
+        Schema::enableForeignKeyConstraints();
+
+        $trabajadoresIds = Trabajador::pluck('id')->toArray();
+        $horariosIds = Horario::pluck('id')->toArray();
+
+        if (empty($trabajadoresIds) || empty($horariosIds)) {
+            $this->command->error('Error: No hay trabajadores o horarios cargados.');
+            return;
+        }
+
+        foreach ($trabajadoresIds as $trabajadorId) {
+            $horariosAleatorios = array_rand(array_flip($horariosIds), rand(10, 20));
+
+            foreach ((array)$horariosAleatorios as $horarioId) {
+                HorarioTrabajador::create([
+                    'trabajador_id' => $trabajadorId,
+                    'horario_id' => $horarioId,
+                    'asignado' => 'asignado'
+                ]);
             }
         }
+
+        $this->command->info('Horarios asignados a los trabajadores exitosamente.');
     }
 }

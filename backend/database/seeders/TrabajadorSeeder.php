@@ -2,22 +2,27 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Models\Trabajador;
+use App\Models\User;
+use Illuminate\Support\Facades\Schema;
+
 class TrabajadorSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        Trabajador::firstOrCreate(
-            ['user_id' => 1]
-        );
-        
-        Trabajador::firstOrCreate(
-            ['user_id' => 2]
-        );
+        Schema::disableForeignKeyConstraints();
+        Trabajador::truncate();
+        Schema::enableForeignKeyConstraints();
+
+        $trabajadoresUsers = User::where('rol_id', 2)->get();
+
+        foreach ($trabajadoresUsers as $user) {
+            Trabajador::create([
+                'user_id' => $user->id,
+                'created_at' => now(),
+                'updated_at' => now()
+            ]);
+        }
     }
 }
