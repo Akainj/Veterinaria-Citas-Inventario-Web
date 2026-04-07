@@ -140,10 +140,10 @@ watch(() => props.show, (val) => {
             <div
                 class="modal-contenido rounded-[20px] p-5 bg-[#e2d2c4] shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex flex-col max-h-[90vh]">
                 <!-- Header -->
-                <h2 class="text-2xl font-extrabold text-[#523013] mb-4">{{ header }}</h2>
+                <h2 class="text-2xl font-extrabold text-[#523013] mb-1">{{ header }}</h2>
 
                 <!-- Contenedor scrolleable de campos por si se extiende mucho-->
-                <div class="flex-1 overflow-y-auto pr-2 -mr-2">
+                <div class="flex-1 overflow-y-auto pr-2 -mr-2 pt-2 border-t-2 border-[#a07a58]">
                      <form class="grid gap-x-3" :class="campos.length > 4 ? 'grid-cols-2 w-[80vh] max-w-[80vh]' : 'grid-cols-1 w-[90vh] max-w-[540px]'">
                         <div v-for="campo in campos" :key="campo.modelKey" class="campos-form" :class="{ 'col-span-2': campo.type === 'textarea' && campos.length > 4}">
                             <label class="block text-[#523013] mb-[6px] font-bold">

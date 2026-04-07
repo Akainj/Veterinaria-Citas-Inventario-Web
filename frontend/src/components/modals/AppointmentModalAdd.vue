@@ -186,124 +186,125 @@ async function enviarDatos(){
 </script>
 
 <template>
-    <div class="modal">
-        <div class="wrapper-modal">
+    
+    <div class="modal-fondo fixed flex justify-center items-center inset-0 bg-black/40 backdrop-blur-sm transition-all duration-300" style="z-index: 9999999">
+        <div class="rounded-[20px] p-5 bg-[#e2d2c4] shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex flex-col max-h-[90vh]">
+            <h2 class="text-2xl font-extrabold text-[#523013]">Crear cita</h2>
             <form @submit.prevent >
-                <div class="form">
-                    <div>
-                    <div v-if="pinia.getUser.rol != 'cliente'">
-                    <p class="text-color font-size-text">Dueño</p>
-                    <span class="error">{{errores?.['cliente']}}</span>
-                        <v-select
-                            :options="clientes??[]"
-                            label="nombre"
-                            v-model="clienteSeleccionado"
-                            @search="buscarClientes"
-                            :filterable="true"
-                            :filterBy="filtros"
-                            placeholder="seleccione un dueño..."
-                            :clearSearchOnBlur="()=>false"
-                            :loading="loadingClientes">
-                            <template #no-options>0 resultados</template>
-                            <template #option="option:any">
-                                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                                    <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px;">
+                <div class="form flex flex-col pt-2 border-t-2 border-[#a07a58]">
+                    <div class="grid grid-cols-2">
+                        <div class="selects mr-2 w-76">
+                            <div v-if="pinia.getUser.rol != 'cliente'">
+                            <p class="block text-[#523013] font-bold">Dueño</p>
+                            <span class="error">{{errores?.['cliente']}}</span>
+                                <v-select
+                                    :options="clientes??[]"
+                                    label="nombre"
+                                    v-model="clienteSeleccionado"
+                                    @search="buscarClientes"
+                                    :filterable="true"
+                                    :filterBy="filtros"
+                                    placeholder="Seleccione un dueño..."
+                                    :clearSearchOnBlur="()=>false"
+                                    :loading="loadingClientes">
+                                    <template #no-options>0 resultados</template>
+                                    <template #option="option:any">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px;">
+                                                {{ option.nombre }}
+                                            </span>
+                                            <small style="color: gray; flex-shrink: 0;">
+                                                {{ option.telefono }}
+                                            </small>
+                                        </div>
+                                    </template>
+                                    <template #selected-option="option:any">
                                         {{ option.nombre }}
-                                    </span>
-                                    <small style="color: gray; flex-shrink: 0;">
-                                        {{ option.telefono }}
-                                    </small>
-                                </div>
-                            </template>
-                            <template #selected-option="option:any">
-                                {{ option.nombre }}
-                            </template>
-                        </v-select>    
+                                    </template>
+                                </v-select>    
+                            </div>
+                            <div>
+                                <p class="block text-[#523013] font-bold">Mascota</p>
+                                <span class="error"> {{errores?.['mascota']}}</span>
+                                <v-select
+                                    :options="mascota?.data?.mascotas??[]"
+                                    label="nombre"
+                                    v-model="mascotaselected"
+                                    @search="buscarClientes"
+                                    placeholder="Seleccione una mascota..."
+                                    :searchable="false"
+                                    :loading="loadingMascotas"
+                                    :disabled="mascotaDisabled">
+                                    <template #no-options>0 resultados</template>
+                                </v-select>
+                            </div>
+                            <div>
+                                <p class="block text-[#523013] font-bold">Tipo de cita</p>
+                                <span class="error">{{errores?.['tipo']}}</span>
+                                <v-select
+                                    :options="[`medico`,`estetico`,'mixto']"
+                                    label="tipo"
+                                    v-model="tipocita"
+                                    :searchable="false"
+                                    placeholder="Seleccione un tipo de cita."/>
+                            </div>
+                            <div v-if="pinia.getUser.rol != 'trabajador'">
+                                <p class="block text-[#523013] font-bold">Trabajador</p>
+                                <span class="error"> {{errores?.['trabajador']}}</span>
+                                <v-select
+                                    :options="trabajador??[]"
+                                    :searchable="false"
+                                    :loading="loadingTrabajadores"
+                                    :getOptionLabel="(option:any)=>option.user?.nombre"
+                                    v-model="trabajadorselected"
+                                    :calculate-position=" withPopper"
+                                    append-to-body
+                                    placeholder="Seleccione un trabajador"
+                                    
+                                />
+                            </div>
+                            <div >
+                                <p class="block text-[#523013] font-bold">Horario</p>
+                                <span class="error">{{errores?.['horario']}}</span>
+                                <v-select 
+                                    :options="Hora??[]"
+                                    :getOptionLabel="(option:any)=>option.horario?.inicio_hora"
+                                    v-model="horaselected"
+                                    :loading="loadingHoras"
+                                    :searchable="false"
+                                    :disabled="horaDisabled"
+                                    :calculate-position=" withPopper"
+                                    append-to-body
+                                    placeholder="Seleccione una hora...">
+                                    <<template #no-options>
+                                        0 resultados
+                                    </template>
+                                </v-select>
+                            </div>
+                        </div>
+                        <div class="calendar ml-2">
+                            <p class="block text-[#523013] font-bold">Calendario</p>
+                            <span class="error">{{errores?.['fecha']}}</span>
+                            <CalendarComponent :allow-future="true" :isForAppointment="true" v-model:modelValue="fechaCita"   />
+                        </div>
                     </div>
+
                     <div>
-                        <p class="text-color font-size-text">Mascota</p>
-                        <span class="error"> {{errores?.['mascota']}}</span>
-                        <v-select
-                            :options="mascota?.data?.mascotas??[]"
-                            label="nombre"
-                            v-model="mascotaselected"
-                            @search="buscarClientes"
-                            placeholder="seleccione una mascota..."
-                            :searchable="false"
-                            :loading="loadingMascotas"
-                            :disabled="mascotaDisabled">
-                            <template #no-options>0 resultados</template>
-                        </v-select>
-                    </div>
-                    <div>
-                        <p class="text-color font-size-text">Tipo de cita</p>
-                        <span class="error">{{errores?.['tipo']}}</span>
-                        <v-select
-                            :options="[`medico`,`estetico`,'mixto']"
-                            label="tipo"
-                            v-model="tipocita"
-                            :searchable="false"
-                            placeholder="seleccione un tipo de cita."/>
-                    </div>
-                    <div v-if="pinia.getUser.rol != 'trabajador'">
-                        <p class="text-color font-size-text">Trabajador</p>
-                        <span class="error"> {{errores?.['trabajador']}}</span>
-                        <v-select
-                            :options="trabajador??[]"
-                            :searchable="false"
-                            :loading="loadingTrabajadores"
-                            :getOptionLabel="(option:any)=>option.user?.nombre"
-                            v-model="trabajadorselected"
-                            :calculate-position=" withPopper"
-                            append-to-body
-                            placeholder="seleccione un trabajador"
-                            
-                        />
-                    </div>
-                    <div >
-                        <p class="text-color font-size-text">Horario</p>
-                        <span class="error">{{errores?.['horario']}}</span>
-                        <v-select 
-                            :options="Hora??[]"
-                            :getOptionLabel="(option:any)=>option.horario?.inicio_hora"
-                            v-model="horaselected"
-                            :loading="loadingHoras"
-                            :searchable="false"
-                            :disabled="horaDisabled"
-                            :calculate-position=" withPopper"
-                            append-to-body
-                            placeholder="seleccione una hora...">
-                            <<template #no-options>
-                                0 resultados
-                            </template>
-                        </v-select>
-                    </div>
-                </div>
-                <div>
-                <div>
-                    <p class="text-color font-size-text">calendario</p>
-                    <span class="error">{{errores?.['fecha']}}</span>
-                    <CalendarComponent :allow-future="true" :isForAppointment="true" v-model:modelValue="fechaCita"   />
-                   <!-- <input type="date" name="" value="" v-model="fechaCita">-->
-                </div>
-                
-                
-                </div>
-                </div>
-                <div>
-                    <p class="text-color font-size-text">descripcion</p>
+                    <p class="block text-[#523013] font-bold">Descripción</p>
                     <span class="error">{{errores?.['descripcion']}}</span>
-                    <textarea class="text-tarea"  v-model="descripcion"></textarea>
-                </div> 
-               
-                <div class="buttons-wrapper">
-                <button type="button"
-                        class=" btn-hover flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
-                        @click="enviarDatos" :disabled="fetching"><div v-if="fetching" class="loader"></div><span v-else>Aceptar</span></button>
-                <button type="button"
+                    <textarea class="text-tarea modal-input w-full py-3 px-4  rounded-md bg-[#fcf7f2] box-border font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] resize-none"  v-model="descripcion"></textarea>
+
+                    <div class="flex gap-3.75 justify-center mt-5 pt-4 border-t-2 border-[#a07a58]">
+                        <button type="button"
                         class=" btn-hover flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
                         @click="emit('cerrar')" :disabled="fetching">Cerrar</button>
-                    
+                        <button type="button"
+                                class=" btn-hover flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
+                                @click="enviarDatos" :disabled="fetching"><div v-if="fetching" class="loader"></div><span v-else>Aceptar</span></button>
+                        
+                
+                </div> 
+                </div>
                 </div>
             </form>
         </div>
@@ -311,7 +312,7 @@ async function enviarDatos(){
 </template>
 
 <style scoped>
-
+@reference "tailwindcss";
 .loader {
     margin:auto;
   width: 25px;
@@ -322,9 +323,7 @@ async function enviarDatos(){
     l20-1 0.8s infinite linear alternate,
     l20-2 1.6s infinite linear;
 }
-.btn-hover:hover .loader{
-    border: 8px solid #ffffff;
-}
+
 @keyframes l20-1{
    0%    {clip-path: polygon(50% 50%,0       0,  50%   0%,  50%    0%, 50%    0%, 50%    0%, 50%    0% )}
    12.5% {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100%   0%, 100%   0%, 100%   0% )}
@@ -341,45 +340,11 @@ async function enviarDatos(){
   100%  {transform:scaleY(-1) rotate(-135deg)}
 }
     .error{
-        color: #C0392B;
-        font-size: 12px;
+        @apply text-sm text-[#b51f1f] font-bold;
     }
-    .buttons-wrapper{
-        margin-top:10px;
-        width:100%;
-        display:flex;
-        align-items:center;
-        justify-content: center;
-        gap: 10px;
-    }
-    .text-tarea{
-    margin-top:10px;
-    outline:none;
-    border: 1px solid #a7825d;
-    color: #3B2A1A;
-    background-color: #f0e6da;
-    border-radius: 8px;
-    resize: none;
-    padding: 8px;
-    width:100%
-}
-.text-tarea:focus{
-    border: 1px solid #BE570D;
-    box-shadow: 0 0 5px rgba(190, 87, 13, 0.5);
-}
-    .form{
-        gap:1rem;
-        width:100%;
-        height:100%;
-        display:grid;
-        grid-template-columns:1fr 1fr;
-    }
+    
     :deep(.vs__dropdown-toggle) {
-        width:200px;
-  background-color: #F5EBE0;
-  border: 0.5px solid #D4B8A0;
-  border-radius: 8px;
-  padding: 4px 8px;
+        @apply w-full w-full py-1 px-2 rounded-md bg-[#fcf7f2] cursor-pointer  font-medium text-[#523013] border-b-2 border-b-[#812c8f] overflow-hidden;
 }
 
 :deep(.vs__search) {
@@ -435,37 +400,4 @@ margin-top:4px;
         background-color: #A9F5F0;
     }
     
-    
-    .modal{
-        z-index: 90;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background-color:rgba(78, 78, 78, 0.05);
-        /* blur: 3px;*/ 
-        backdrop-filter: blur(1px);
-    }
-    .wrapper-modal{
-        border-radius:20px;
-        overflow-y:auto;
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%,-50%);
-        background-color: #F5EFE6;
-        padding: 10px 20px;
-        height:clamp(200px, 80%, 1200px);
-        border-radius: 10px;
-        
-    }
-    .text-color{
-    color: #a7825d;
-}
-.font-size-text{
-    font-size:14px;
-    margin-top: 3px;
-  margin-bottom: 5px;
-}
 </style>
