@@ -288,6 +288,16 @@ watch([inicio, fin], ([nuevoInicio, nuevoFin]) => {
                                         </div>
                                     </div>
                                 </div>
+                                <div v-if="finanzasPorVeterinario.length == 0" class="flex flex-col items-center justify-center py-10 px-4 gap-3 rounded-2xl border border-dashed border-stone-300 bg-stone-50">
+                                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="4" y="8" width="32" height="24" rx="4" stroke="#a8a29e" stroke-width="1.5"/>
+                                        <path d="M13 20h14M13 25h8" stroke="#a8a29e" stroke-width="1.5" stroke-linecap="round"/>
+                                            <circle cx="30" cy="10" r="6" fill="white" stroke="#a8a29e" stroke-width="1.5"/>
+                                        <path d="M30 8v4M28 10h4" stroke="#a8a29e" stroke-width="1.5" stroke-linecap="round"/>
+                                    </svg>
+                                    <p class="text-sm font-semibold text-stone-700 text-center m-0">Sin citas completadas aún</p>
+                                    <p class="text-xs text-stone-400 text-center max-w-xs m-0">Cuando un especialista finalice una consulta, aquí aparecerá el desglose de ingresos.</p>
+                                </div>
                             </div>
                         </section>
 
@@ -304,6 +314,15 @@ watch([inicio, fin], ([nuevoInicio, nuevoFin]) => {
                                             <span class="text-[#BE570D]">P: ${{ promedio.promedio_producto.toFixed(2) }}</span>
                                         </div>
                                     </div>
+                                    <div v-if="ingresosPromedios.length == 0" class="flex flex-col items-center justify-center py-10 gap-3 rounded-[2rem] border border-dashed border-[#e5d5c5] bg-[#faf7f2]">
+                                        <div class="w-12 h-12 rounded-2xl bg-[#f2e9e0] flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a2c10" stroke-width="2" stroke-opacity="0.3">
+                                                <path d="M2 20h20M6 20V10M12 20V4M18 20v-6"/>
+                                            </svg>
+                                        </div>
+                                    <p class="font-black text-[#4a2c10] text-sm text-center leading-none">Sin datos de ticket promedio</p>
+                                    <p class="text-[11px] text-[#4a2c10]/40 font-bold uppercase tracking-widest text-center">No hay citas completadas aún</p>
+                                    </div>
                                 </div>
                             </div>
 
@@ -317,6 +336,16 @@ watch([inicio, fin], ([nuevoInicio, nuevoFin]) => {
                                         <span class="text-[#2d5a27]">S: ${{ finanzas.sutotal.toFixed(2) }}</span>
                                         <span class="text-[#BE570D]">P: ${{ finanzas.diferencia.toFixed(2) }}</span>
                                         <span class="font-black text-lg text-[#4a2c10]">${{ finanzas.total.toFixed(2) }}</span>
+                                    </div>
+                                    <div v-if="finanzasTipoCita.length == 0"  class="flex flex-col items-center justify-center py-10 gap-3 rounded-[2rem] border border-dashed border-[#e5d5c5] bg-[#faf7f2]">
+                                        <div class="w-12 h-12 rounded-2xl bg-[#f2e9e0] flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a2c10" stroke-width="2" stroke-opacity="0.3">
+                                                <circle cx="12" cy="12" r="10"/>
+                                                <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>
+                                            </svg>
+                                        </div>
+                                        <p class="font-black text-[#4a2c10] text-sm text-center leading-none">Sin márgenes registrados</p>
+                                        <p class="text-[11px] text-[#4a2c10]/40 font-bold uppercase tracking-widest text-center">No hay citas completadas aún</p>
                                     </div>
                                 </div>
                             </div>
