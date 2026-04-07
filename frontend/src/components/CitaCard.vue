@@ -78,8 +78,10 @@ function modalestado(estado:string){
     }
 }
 function quitCard(){
-    visibilityModal.value = false;
+    console.log('si llego xd');
+    console.log(props.cita)
     emit('eliminado',props.cita)
+    visibilityModal.value = false;
 }
 
 function createdficha(){
