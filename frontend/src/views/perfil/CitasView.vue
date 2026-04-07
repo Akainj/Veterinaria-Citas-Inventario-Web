@@ -181,7 +181,7 @@ const selectedCita = ref<any>(null);
     
     <div class="option-bar flex items-center justify-center py-2 w-full">
         <div >
-        <FilterButtonCita :user="user" @search="search"/>
+        <FilterButtonCita :loading="!! loaderState" :user="user" @search="search"/>
         </div>
         <ButtonAdd :loading="!!loaderState" @abrirModal="showmodal = true" class=""/>
     </div>

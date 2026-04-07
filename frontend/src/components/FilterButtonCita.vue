@@ -5,6 +5,7 @@ import { ref,computed,onMounted,onUnmounted } from 'vue';
 const isOpen = ref(false);
 const props = defineProps<{
   user:any
+  loading: boolean
 }>();
 const ownerRef = ref<HTMLElement|null>(null)
 onMounted(() => document.addEventListener('click', handleClickOutside, true))
@@ -66,8 +67,11 @@ const toggleDropdown = () => {
 
 <template>
     <div ref="ownerRef" class="relative">
-        <button class="btn-search flex h-auto dropdown-wrapper mr-auto text-base px-5 py-2 items-center justify-center text-[#fcf7f2] bg-[#dc7474] font-bold rounded-md hover:cursor-pointer hover:scale-105" :class="{ open: isOpen }" 
-        @click="toggleDropdown">
+        <button class="btn-search flex h-auto dropdown-wrapper mr-auto text-base px-5 py-2 items-center justify-center text-[#fcf7f2] bg-[#dc7474] font-bold rounded-md hover:cursor-pointer hover:scale-105 disabled:cursor-wait" 
+        :class="{ 'open': isOpen, 'cursor-wait' : loading } " 
+        @click="toggleDropdown"
+        :disabled="loading"
+        >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" 
           class="lucide lucide-search-icon lucide-search size-4"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
           <span class="px-2">Filtrar</span>
