@@ -181,7 +181,7 @@ const selectedCita = ref<any>(null);
         </div>
         <ButtonAdd :loading="!!loaderState" @abrirModal="showmodal = true" class=""/>
     </div>
-    <div class="wrapper-toggle">
+    <div class="wrapper-toggle flex flex-1 gap-5">
         <ToggleType :type="'Agendadas'" :selected="state" @selected="(val) => state=val" />
         <ToggleType :type="'En proceso'" :selected="state" @selected="(val) => state=val" />
         <ToggleType :type="'Completadas'" :selected="state" @selected="(val) => state=val"/>

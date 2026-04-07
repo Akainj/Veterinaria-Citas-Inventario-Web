@@ -32,7 +32,7 @@ if(props.type == props.selected){
 </script>
 
 <template>
-    <div :class="['wrapper-toggle', style]" @click="emit('selected', props.type)">
+    <div :class="['wrapper-toggle flex w-full py-2 px-5 rounded-md cursor-pointer', style]" @click="emit('selected', props.type)">
         <div :class="['circle', props.type.replaceAll(' ', '-').toLowerCase()]"></div>
        <p :class="['type']"> {{props.type}}</p>
     </div>
@@ -40,13 +40,6 @@ if(props.type == props.selected){
 
 <style scoped>
 
-    .wrapper-toggle{
-        cursor: pointer;
-        border: 2px solid #D7CCC8;
-        padding: 3px;
-        border-radius: 5px;
-        display: flex;
-    }
     .agendadas{
         background-color: orange;
         color: #523013;
