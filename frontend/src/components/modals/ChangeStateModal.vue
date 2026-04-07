@@ -48,19 +48,42 @@ watch(code,(nuevovalor)=>{
 <template>
     <div class="flex w-full h-full fixed inset-0 bg-black/40 z-999 backdrop-blur-sm transition-all duration-300 items-center justify-center">
     <transition name="fade" mode="out-in">
-    <div class="modal">
-        <div class="wrapper-modal ">
-            <p v-if="state==='en_proceso'" class="main-text">¿Seguro que quieres iniciar la consulta?</p>
-            <p v-else-if="state==='cancelada'" class="main-text">¿Seguro que quieres cancelar la cita?</p>
-            <p v-else class="main-text">¿Seguro que quieres cambiar el estado de la cita a pendiente?</p>
-            <div class="button-wrapper">
-                <button type="button"
-                        class="btn-hover flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
-                        @click="CambiarEstado(state)" :disabled="loading"><div v-if="loading" class="loader"></div><span v-else>Aceptar</span></button>
-                <button type="button"
-                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
-                        @click="emit('cerrar')":disabled="loading">Cancelar</button>
-            </div>
+    <div class="modal-fondo fixed flex justify-center items-center inset-0 bg-black/40 backdrop-blur-sm transition-all duration-300" style="z-index: 9999999">
+        <div v-if="state === 'cancelada'" class="modal-wrapper bg-[#fcf7f2] rounded-[20px] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex justify-center items-center flex-col w-[20vw] min-w-[20vw] h-[30vh] min-h-[30vh]">
+            <!-- <p v-if="state==='en_proceso'" class="main-text">¿Seguro que quieres iniciar la consulta?</p> -->
+            <h2 class="font-extrabold text-2xl text-center text-[#b51f1f] my-2">¿Está seguro de cancelar cita?</h2>
+                    <button class="px-5 py-2 my-1 rounded-md bg-[#b51f1f] text-[#fcf7f2] font-extrabold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    @click="CambiarEstado(state)">
+                        Si, cancelar
+                    </button>
+                    <button class="px-5 py-2 my-1 rounded-md bg-[#fcf7f2] text-[#812c8f] font-bold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    @click="emit('cerrar')">
+                        Regresar
+                    </button>
+        </div>
+        <div v-else-if="state === 'en_proceso'" class="modal-wrapper bg-[#fcf7f2] rounded-[20px] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex justify-center items-center flex-col w-[20vw] min-w-[20vw] h-[30vh] min-h-[30vh]">
+            <!-- <p v-if="state==='en_proceso'" class="main-text">¿Seguro que quieres iniciar la consulta?</p> -->
+            <h2 class="font-extrabold text-2xl text-center text-[#812c8f] my-2">¿Está seguro de iniciar la consulta?</h2>
+                    <button class="px-5 py-2 my-1 rounded-md bg-[#812c8f] text-[#fcf7f2] font-extrabold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    @click="CambiarEstado(state)">
+                        Si, iniciar
+                    </button>
+                    <button class="px-5 py-2 my-1 rounded-md bg-[#fcf7f2] text-[#b51f1f] font-bold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    @click="emit('cerrar')">
+                        Regresar
+                    </button>
+        </div>
+        <div v-else class="modal-wrapper bg-[#fcf7f2] rounded-[20px] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex justify-center items-center flex-col w-[20vw] min-w-[20vw] h-[30vh] min-h-[30vh]">
+            <!-- <p v-if="state==='en_proceso'" class="main-text">¿Seguro que quieres iniciar la consulta?</p> -->
+            <h2 class="font-extrabold text-2xl text-center text-[#812c8f] my-2">¿Está seguro de cambiar estado de la cita a pendiente?</h2>
+                    <button class="px-5 py-2 my-1 rounded-md bg-[#812c8f] text-[#fcf7f2] font-extrabold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    @click="CambiarEstado(state)">
+                        Si, camibar
+                    </button>
+                    <button class="px-5 py-2 my-1 rounded-md bg-[#fcf7f2] text-[#b51f1f] font-bold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    @click="emit('cerrar')">
+                        Regresar
+                    </button>
         </div>
     </div>
     </transition>
