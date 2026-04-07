@@ -1,9 +1,11 @@
 <script setup lang="ts">
+//import { hide } from '@popperjs/core';
 import { ref,computed,onMounted,onUnmounted } from 'vue';
 //import CitaInterface from '../interfaces/CitaInterface';
 const isOpen = ref(false);
 const props = defineProps<{
   user:any
+  loading: boolean
 }>();
 const ownerRef = ref<HTMLElement|null>(null)
 onMounted(() => document.addEventListener('click', handleClickOutside, true))
@@ -42,9 +44,11 @@ const search = computed<any>(()=>({
 
 
 const buscar = ()=>{
+  isOpen.value = !isOpen;
   emit('search',search.value);
 }
 const limpiar = ()=>{
+  isOpen.value = !isOpen;
   raza.value = '';
   tipo.value = '';
   exclude_deleted.value = false;
@@ -62,230 +66,117 @@ const toggleDropdown = () => {
 </script>
 
 <template>
-    <div class="dropdown-wrapper" ref="ownerRef">
-        <button class="btn-search" :class="{ open: isOpen }" @click="toggleDropdown">
-            <svg class="icon-search" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7"/>
-            <line x1="16.5" y1="16.5" x2="22" y2="22"/>
-        </svg>
-        Filtrar
-        <svg class="chevron" :class="{ rotated: isOpen }" viewBox="0 0 12 12">
-            <polyline points="2,4 6,8 10,4"/>
-        </svg>
+    <div ref="ownerRef" class="relative">
+        <button class="btn-search flex h-auto dropdown-wrapper mr-auto text-base px-5 py-2 items-center justify-center text-[#fcf7f2] bg-[#dc7474] font-bold rounded-md hover:cursor-pointer hover:scale-105 disabled:cursor-wait" 
+        :class="{ 'open': isOpen, 'cursor-wait' : loading } " 
+        @click="toggleDropdown"
+        :disabled="loading"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" 
+          class="lucide lucide-search-icon lucide-search size-4"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="px-2">Filtrar</span>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" 
+          class="lucide lucide-chevron-down-icon lucide-chevron-down size-5"
+          :class="isOpen ? 'rotate-180' : ''"
+          ><path d="m6 9 6 6 6-6"/></svg>
         </button>
 
-        <div class="dropdown" :class="{ show: isOpen }">
-          <div class="wrapper-header-line">
-            <div class="line"></div><span class="header-dropdown">Filtros</span> <div class="line"> </div>
+        <div class="dropdown absolute left-full top-[50%] ml-1.5 bg-[#e2d2c4] w-2xl shadow-2xl px-5 py-4 border border-[#523013] rounded-[20px] rounded-tl-none z-1000" :hidden="!isOpen">
+          <div class="flex items-center justify-center">
+            <div class="flex-1 inline-block w-full h-0.5 bg-[#523013] px-1"></div>
+            <span class="header-dropdown text-[#523013] text-lg font-bold px-2">Filtros</span> 
+            <div class="flex-1 inline-block w-full h-0.5 bg-[#523013] px-1"> </div>
           </div>
           <div class="wrapper-filters">
-            <div>
-              <input type="checkbox" name="" v-model="exclude_deleted"> <span class="text-color font-size-text">Excluir mascotas eliminadas</span>
+            <div class="flex items-center w-full mt-2">
+              <input type="checkbox" name="" v-model="exclude_deleted"
+              class="bg-[#fcf7f2] size-4 border border-[#523013]"> 
+              <span class="text-color font-size-text text-[#523013] font-normal text-base px-1.5">Excluir mascotas eliminadas</span>
             </div>
-            <div class="wrapper-filter-generic">
-              <label for="razas" class="text-color font-size-text">Razas</label>
-              <input type="text" name="razas"  placeholder="Ingrese la raza" class="text-tarea" v-model="raza">
-            </div>
-            <div class="wrapper-filter-generic">
-              <label for="tipo" class="text-color font-size-text">Tipo</label>
-              <input type="text" name="tipo"  placeholder="Ingrese el tipo de cita" class="text-tarea " v-model="tipo">
-            </div>
-            <div v-if="props.user.getUser.rol !== 'cliente'" class="wrapper-filter-generic">
-              <label for="cliente" class="text-color font-size-text">Cliente</label>
-              <input type="text" name="cliente"  placeholder="Ingrese un cliente" class="text-tarea" v-model="cliente">
-            </div>
-            <div v-if="props.user.getUser.rol !== 'trabajador'" class="wrapper-filter-generic">
-              <label for="trabajador" class="text-color font-size-text">Veterinario</label>
-              <input type="text" name="trabajador"  placeholder="Ingrese un veterinario" class="text-tarea" v-model="trabajador">
-            </div>
-            <div class="wrapper-filter-generic">
-              <label for="mascota" class="text-color font-size-text">Mascota</label>
-              <input type="text" name="mascota"  placeholder="Ingrese una mascota" class="text-tarea" v-model="mascota"> 
-            </div>
-            <div class="wrapper-filter-generic">
-              <label for="animal" class="text-color font-size-text">Animal</label>
-              <input type="text" name="animal"  placeholder="Ingrese un animal" class="text-tarea" v-model="animal"> 
-            </div>
-            <div class="wrapper-header-line">
-            <div class="line"></div><span class="header-dropdown">Fecha</span> <div class="line"> </div>
-          </div>
-          <div class="date-wrapper">
-            <div class="date-subwrapper">
-              <label for="Tipo" class="tittle-wrapper-date text-color font-size-text" >Inicial</label>
-              <input type="date" name="Tipo"  placeholder="Tipo" v-model="f_inicial" class="text-color-calendar font-size-text">
-            </div>
-            <div class="date-subwrapper">
-              <label for="Tipo" class="tittle-wrapper-date text-color font-size-text">Final</label>
-              <input type="date" name="Tipo"  placeholder="Tipo" dissabled="false" v-model="f_final" class="text-color-calendar font-size-text">
-            </div>
-          </div>
-          <div class="wrapper-btn">
-            <button type="submit" class="btn-search-modal" @click="buscar">Buscar</button>
-            <button type="button" class="btn-search-modal" @click="limpiar">Limpiar</button>
-          </div>
-
-          </div>
-        <div>
             
-        </div>
+            <div class="grid grid-cols-2 mt-2">
+              <div class="wrap-left">
+                <div class="wrapper-filter-generic">
+                  <label for="animal">Animal</label>
+                  <input type="text" name="animal" placeholder="Ingrese un animal" v-model="animal"> 
+                </div>
+                <div v-if="props.user.getUser.rol !== 'cliente'" class="wrapper-filter-generic">
+                  <label for="cliente">Cliente</label>
+                  <input type="text" name="cliente" placeholder="Ingrese un cliente" v-model="cliente">
+                </div>
+                <div class="wrapper-filter-generic">
+                  <label for="tipo">Tipo</label>
+                  <input type="text" name="tipo" placeholder="Ingrese el tipo de cita" v-model="tipo">
+                </div>
+              </div>
+              <div class="wrap-right">
+                <div class="wrapper-filter-generic">
+                  <label for="razas">Raza</label>
+                  <input type="text" name="razas" placeholder="Ingrese la raza" v-model="raza">
+                </div>
+                <div class="wrapper-filter-generic">
+                  <label for="mascota">Mascota</label>
+                  <input type="text" name="mascota" placeholder="Ingrese una mascota" v-model="mascota"> 
+                </div>
+                <div v-if="props.user.getUser.rol !== 'trabajador'" class="wrapper-filter-generic">
+                  <label for="trabajador">Veterinario</label>
+                  <input type="text" name="trabajador" placeholder="Ingrese un veterinario" v-model="trabajador">
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-center mt-2">
+              <div class="flex-1 inline-block w-full h-0.5 bg-[#523013] px-1"></div>
+              <span class="header-dropdown text-[#523013] text-lg font-bold px-2">Fechas</span> 
+              <div class="flex-1 inline-block w-full h-0.5 bg-[#523013] px-1"> </div>
+            </div>
+            
+            <div class="grid grid-cols-2">
+              <div class="wrap-left">
+                <div class="wrapper-filter-generic">
+                  <label for="f_inicial">Inicial</label>
+                  <input type="date" name="f_inicial" v-model="f_inicial">
+                </div>
+              </div>
+              <div class="wrap-right">
+                <div class="wrapper-filter-generic">
+                  <label for="f_final">Final</label>
+                  <input type="date" name="f_final" v-model="f_final">
+                </div>
+              </div>
+            </div>
+
+            <div class="wrapper-btn grid grid-cols-2">
+              <button type="submit" 
+              class="mr-2 flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]" 
+              @click="buscar">Buscar</button>
+              <button type="button" 
+              class="ml-2 flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]" 
+              @click="limpiar">Limpiar</button>
+            </div>
+          </div>
         </div>
     </div>
 </template>
 
 <style scoped>
-.wrapper-btn{
-  margin-top: 15px;
-  display:flex;
-  justify-content: center;
-  gap: 8px;
-}
-.btn-search-modal{
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  border: none;
-  border-radius: 6px;
-  border: 1.5px solid rgba(109, 76, 65, 0.51);
-  color: #523013;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-}
-.btn-search-modal:hover{
-  background-color:#523013;
-  color:#ffffff;
-}
-.wrapper-input{
-  width: 100%;
-  box-sizing: border-box;
-  border: 1px solid #D7CCC8;
-  border-radius: 0.2rem;
-}
-.wrapper-input:focus{
-  outline: none;
-  background-color: #F9F5F0;
-}
+@reference "tailwindcss";
 
 .wrapper-filter-generic{
-  display:flex;
-  flex-direction:column;
+  @apply mb-3;
+  label {
+    @apply block text-[#523013] font-bold mb-1;
+  }
+  input {
+    @apply w-full py-2 px-4 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] placeholder-[#523013a4] box-border rounded-t-md border-b-2 border-b-[#812c8f] outline-none focus:bg-[#F9F5F0];
+  }
 }
 
-.date-wrapper{
-  display:flex;
-}
-.date-subwrapper{
-  width: 50%;
-  display:flex;
-  align-items:center;
-  flex-direction:column;
-}
-.tittle-wrapper-date{
-  text-align:center;
-}
-.text-color{
-        color: #a7825d;
-    }
-    .font-size-text{
-        font-size:14px;
-        margin-top:5px;
-    }
-.header-dropdown{
-    font-size: 20px;
-    font-weight: bold;
-    color: #c45a5a;
-}
-.text-tarea{
-    margin-top:5px;
-    outline:none;
-    border: 1px solid #a7825d;
-    color: #3B2A1A;
-    background-color: #f0e6da;
-    border-radius: 4px;
-    resize: none;
-    padding: 2px;
-    width:100%
-}
-.line{
-    display:inline-block;
-    width: 100%;
-    height: 1px;
-    background-color: #c45a5a;
-}
-.wrapper-header-line{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-}
-.dropdown-wrapper {
-    position: relative;
-}
-.text-color-calendar{
-  background-color: #F0E6DA;
-border: 1px solid #A7825D;
-border-radius:4px;
-color: #3B2A1A;
-}
-.btn-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  background: #dc7474;
-  border: none;
-  border-radius: 10px;
-  color: white;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
-  box-shadow: 0 2px 8px rgba(220, 116, 116, 0.35);
-}
-.btn-search:hover { background: #c45a5a; transform: translateY(-1px); }
-.btn-search:active { transform: scale(0.97); }
-.btn-search.open { background: #c45a5a; }
-
-.icon-search {
-  width: 16px;
-  height: 16px;
-  stroke: white;
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  flex-shrink: 0;
+.wrap-left {
+  @apply mr-2 py-2;
 }
 
-.chevron {
-  width: 10px;
-  height: 10px;
-  stroke: white;
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  transition: transform 0.2s;
-  flex-shrink: 0;
+.wrap-right {
+  @apply ml-2 py-2; 
 }
-.chevron.rotated { transform: rotate(180deg); }
-
-.dropdown {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 0;
-  width: 350px;
-  max-height: 200px;
-  overflow-y: auto;
-  background: #eddcce;
-  border: 0.5px solid #e8d5c4;
-  border-radius: 5px;
-  border:1px solid #d7ccc8;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
-  z-index: 100;
-  padding: 10px;
-  display: none;
-  flex-direction: column;
-  gap: 14px;
-}
-.dropdown.show { display: flex; }
 </style>
