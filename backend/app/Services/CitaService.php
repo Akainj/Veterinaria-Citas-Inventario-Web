@@ -143,7 +143,6 @@ class CitaService{
 {
     $user = $request->user();
 
-
         $queryBuilder = Cita::query()->with([
                 'mascota',
                 'mascota.raza',
