@@ -304,6 +304,8 @@ class CitaService{
                 $query->where('id',$id);
             })->whereHas('raza',function($q){
                 $q->where('visibilidad','visible');
+            })->where(function($q){
+                $q->where('visibilidad','visible');
             })->get()
         ];
     }
@@ -314,7 +316,9 @@ class CitaService{
                 $query->where('nombre','cliente');
             })->whereHas('cliente', function($query) {
              $query->whereHas('mascotas',function($q){
-                $q->where('visibilidad','visible');
+                $q->whereHas('raza',function($q){
+                    $q->where('visibilidad','visible');
+                })->where('visibilidad','visible');
              }); 
             })->where(function($query) use ($payload){
                 $query->where('nombre','like','%'.$payload.'%')
