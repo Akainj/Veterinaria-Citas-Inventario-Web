@@ -171,11 +171,85 @@ class RazaSeeder extends Seeder
             'visibilidad' => 'visible'
         ]);
 
+
         // GRANJERO - Vaca (animal_id: 16)
         Raza::firstOrCreate([
             'nombre' => 'Vaca Holstein',
             'animal_id' => 16,
             'visibilidad' => 'visible'
         ]);
+
+        // MÁS PERROS (animal_id: 1)
+        $dogBreeds = [
+            'Dachshund', 'Shih Tzu', 'Pug', 'French Bulldog', 'Boxer', 'Rottweiler', 'Doberman',
+            'Husky Siberiano', 'Malamute', 'San Bernardo', 'Gran Danés', 'Mastín', 'Shar Pei',
+            'Jack Russell Terrier', 'Border Collie', 'Australian Shepherd', 'Corgi', 'Dálmata',
+            'Weimaraner', 'Vizsla', 'Basset Hound', 'Bloodhound', 'Rhodesian Ridgeback', 'Akita',
+            'Shiba Inu', 'Samoyedo', 'Chow Chow', 'Basenji', 'Lhasa Apso'
+        ];
+        foreach ($dogBreeds as $breed) {
+            Raza::firstOrCreate([
+                'nombre' => $breed,
+                'animal_id' => 1
+            ], ['visibilidad' => 'visible']);
+        }
+
+        // MÁS GATOS (animal_id: 2)
+        $catBreeds = [
+            'Esfinge', 'Bengala', 'Abisinio', 'Scottish Fold', 'Gato de Gato', 'Orientales', 'Korat',
+            'Egipcio Mau', 'Siberiano', 'Nórico', 'Bobtail Americano', 'Selkirk Rex', 'LaPerm',
+            'Tonkinese', 'Burmés', 'Havana Brown', 'American Shorthair', 'Exótico', 'Colorado Rex'
+        ];
+        foreach ($catBreeds as $breed) {
+            Raza::firstOrCreate([
+                'nombre' => $breed,
+                'animal_id' => 2
+            ], ['visibilidad' => 'visible']);
+        }
+
+        // MÁS RAZAS PARA CONEJOS (animal_id: 6)
+        $rabbitBreeds = [
+            'Lionhead', 'Netherland Dwarf', 'Flemish Giant', 'Angora', 'Rex', 'Satin', 'Dwarf Hotot'
+        ];
+        foreach ($rabbitBreeds as $breed) {
+            Raza::firstOrCreate([
+                'nombre' => $breed,
+                'animal_id' => 6
+            ], ['visibilidad' => 'visible']);
+        }
+
+        // MÁS HÁMSTER (animal_id: 7)
+        $hamsterBreeds = [
+            'Hámster Enano', 'Hámster Chino', 'Hámster Roborowski'
+        ];
+        foreach ($hamsterBreeds as $breed) {
+            Raza::firstOrCreate([
+                'nombre' => $breed,
+                'animal_id' => 7
+            ], ['visibilidad' => 'visible']);
+        }
+
+        // MÁS CUY (animal_id: 8)
+        $cuyBreeds = [
+            'Cuy Americano', 'Cuy Abisinio', 'Cuy Peruvian'
+        ];
+        foreach ($cuyBreeds as $breed) {
+            Raza::firstOrCreate([
+                'nombre' => $breed,
+                'animal_id' => 8
+            ], ['visibilidad' => 'visible']);
+        }
+
+        // RAZAS PARA PECES (animal_ids aproximados post-seed, ajustar si necesario)
+        // Pez Betta (~20), Goldfish (~21), etc.
+        Raza::firstOrCreate(['nombre' => 'Betta Halfmoon', 'animal_id' => 20], ['visibilidad' => 'visible']);
+        Raza::firstOrCreate(['nombre' => 'Betta Crowntail', 'animal_id' => 20], ['visibilidad' => 'visible']);
+        Raza::firstOrCreate(['nombre' => 'Comet Goldfish', 'animal_id' => 21], ['visibilidad' => 'visible']);
+        Raza::firstOrCreate(['nombre' => 'Ryukin Goldfish', 'animal_id' => 21], ['visibilidad' => 'visible']);
+        Raza::firstOrCreate(['nombre' => 'Koi Kohaku', 'animal_id' => 22], ['visibilidad' => 'visible']);
+        // Add more fish, birds, etc. as needed...
+
+        // Placeholder for more exóticos post-seed
     }
 }
+
