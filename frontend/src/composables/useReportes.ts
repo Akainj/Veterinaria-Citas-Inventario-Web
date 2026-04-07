@@ -35,7 +35,6 @@ export function useReportes() {
                 return;
             }
 
-            // 2. Si todo salió bien (200 OK)
             if (data.value) {
                 infoGeneral.value = data.value.data.general ?? null;
                 trabajadores.value = data.value.data.trabajadores ?? [];

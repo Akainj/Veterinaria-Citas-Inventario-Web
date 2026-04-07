@@ -1,13 +1,19 @@
 <script setup lang="ts">
+import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import StatsGrid from '@/components/StatsGrid.vue';
 import CalendarComponent from '@/components/CalendarComponent.vue';
 import CitaCard from '@/components/CitaCard.vue';
-import { useDashboard } from '@/composables/useDashboard';
-import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue';
 import Loader from '@/components/Loader.vue';
+import { useDashboard } from '@/composables/useDashboard';
+import { useUserStore } from '@/stores/user';
+import { 
+  createSocket, 
+  userConnection, 
+  adminConnection 
+} from '@/services/broadcastingService.ts'; 
 
-
-const { /*loading*/ citas, obtenerCitas, cantidadCitas } = useDashboard();
+const { citas, obtenerCitas, cantidadCitas } = useDashboard();
+const userStore = useUserStore();
 const loaderState = ref<string | null>('loading');
 
 const scrollContainer = ref<HTMLElement | null>(null);
@@ -20,6 +26,43 @@ const checkScrollbar = () => {
     }
 };
 
+
+const handleCitaEvent = async (e: any) => {
+    console.log(`[WS MainView] Evento detectado: ${e.action}`);
+    const reloadEvents = ['creation', 'modificacion', 'estado'];
+    
+    if (reloadEvents.includes(e.action)) {
+        console.log(`[WS MainView] Sincronizando lista por ${e.action}...`);
+        await obtenerCitas();
+        await nextTick();
+        checkScrollbar();
+    }
+};
+
+const connectWebSocket = () => {
+    const user = userStore.getUser;
+    if (!user?.id || !user?.rol) return;
+
+    createSocket();
+    
+    if (user.rol === 'administrador') {
+        adminConnection(handleCitaEvent);
+    } else {
+        userConnection(handleCitaEvent);
+    }
+};
+
+onMounted(async () => {
+    const success = await obtenerCitas();
+    loaderState.value = success ? 'success' : 'error';
+
+    setTimeout(() => {
+        loaderState.value = null;
+    }, 800);
+
+    connectWebSocket();
+});
+
 watch(loaderState, async (newVal) => {
     if (newVal === null) {
         await nextTick(); 
@@ -31,18 +74,12 @@ watch(loaderState, async (newVal) => {
     }
 });
 
-onBeforeUnmount(() => {
-    if (resizeObserver) resizeObserver.disconnect();
+watch(() => userStore.getUser?.id, (newId) => {
+    if (newId) connectWebSocket();
 });
 
-onMounted(async () => {
-    let result;
-    result = await obtenerCitas();
-    result ? loaderState.value = 'success'
-    : loaderState.value = 'error';
-
-    setTimeout(() => loaderState.value = null, 800);
-    console.log('citas: ' +cantidadCitas.value);
+onBeforeUnmount(() => {
+    if (resizeObserver) resizeObserver.disconnect();
 });
 </script>
 
@@ -78,7 +115,10 @@ onMounted(async () => {
                             <p class="text-lg font-extrabold py-2">No se encontraron Citas. Intenta agregar una.</p>
                         </div>
                         <div v-else ref="scrollContainer" class="w-full h-full flex flex-col gap-2 min-h-0 py-2 overflow-y-auto custom-scrollbar">
-                            <CitaCard v-for="cita in citas" :key="cita.id" :cita="cita" />
+                            <CitaCard v-for="cita in citas" :key="cita.id" :cita="cita" :main="false"
+                             @eliminado="obtenerCitas"
+                             @creado="obtenerCitas"
+                             @creadoConsulta="obtenerCitas"/>
                         </div>
                     </Transition>
                     </div>

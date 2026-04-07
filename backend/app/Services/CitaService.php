@@ -143,7 +143,6 @@ class CitaService{
 {
     $user = $request->user();
 
-
         $queryBuilder = Cita::query()->with([
                 'mascota',
                 'mascota.raza',
@@ -303,6 +302,8 @@ class CitaService{
         return [
             'mascotas'=>Mascota::whereHas('cliente.user',function($query) use ($id){
                 $query->where('id',$id);
+            })->whereHas('raza',function($q){
+                $q->where('visibilidad','visible');
             })->get()
         ];
     }

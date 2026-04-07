@@ -10,14 +10,15 @@ import CitaModal from '@/components/modals/CitaModal.vue';
 //import ModalConfirm from './ModalConfirm.vue';
 const Nav = ref<HTMLElement | null>(null)
 const isOpen = ref(false);
-const confirmAction = ref<string | null>('');
+// const confirmAction = ref<string | null>('');
 onMounted(() =>document.addEventListener('click',enventHandlernav, true));
 onUnmounted(()=>document.addEventListener('click',enventHandlernav, true));
 
 
 const pinia = useUserStore();
 const props = defineProps<{
-    cita: any
+    main?: boolean
+    cita: any,
 }>();
 
 const emit = defineEmits<{
@@ -53,9 +54,10 @@ const visibilityModal = ref<boolean>(false);
 //const state = ref<string>('')
 const citaState = ref<string>(props.cita.estado);
 function changeStatus(estado:string){
+    console.log('cambio de estado')
     state.value = estado;
-    emit('eliminado',props.cita)
-    //visibilityModal.value = true;
+  //  emit('eliminado',props.cita)
+    visibilityModal.value = true;
 }
 const showConsultaModal = ref<boolean>(false);
 const showFichaModal = ref<boolean>(false);
@@ -95,6 +97,8 @@ const abrirModalConfirm = () => {
     confirmAction.value = 'cancel';
 };
 */
+
+
 </script>
 
 <template>
@@ -119,13 +123,13 @@ const abrirModalConfirm = () => {
                 <p>Mascota: {{cita.mascota.nombre}}</p>
                 </div>
 
-                <div class="dots flex flex-col ml-auto relative" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown)" ref="Nav"@click.stop="isOpen=!isOpen">
+                <div class="dots flex flex-col ml-auto relative" v-if="(cita.estado!=='realizada' && cita.estado!=='cancelada')&&(!cita.consulta) && (canBeShown) " ref="Nav"@click.stop="isOpen=!isOpen" >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" 
                 class="lucide lucide-ellipsis-icon lucide-ellipsis size-6 hover:scale-120"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
                     <div 
                     class="state-subnav flex flex-col absolute px-5 py-2 bg-[#eddcce] rounded-[20px] rounded-tr-none shadow-2xl top-[50%] right-full mr-1.5" 
                     v-if="isOpen">
-                        <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)" 
+                        <div v-if="cita.estado!='en_proceso' " @click="emit('editModal',cita)"
                         class="option-subnav py-1 text-base text-[#523013] hover:text-[#812c8f]">
                             Editar
                         </div>

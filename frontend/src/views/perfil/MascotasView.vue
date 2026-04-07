@@ -169,7 +169,7 @@ const handleCambiarEstado = async (id: number) => {
       </div>
 
       <div v-else class="w-full h-full flex flex-col min-h-0">
-        <CatalogosContainer>
+        <CatalogosContainer :header="true">
           <template #headers>
             <div v-for="col in MascotaColumns" :key="col.key" class="flex-1 text-center w-full">
               {{ col.label }}
