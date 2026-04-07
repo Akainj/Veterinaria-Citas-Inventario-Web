@@ -72,12 +72,6 @@ watch(payload, async ()=>{
 });
 const pagination = ref<any>(null);
 watch(()=>response.value?.data?.data?.data,()=>{
-    if(response.value.statusCode!=200){
-        loaderState.value ='error';
-        setTimeout(() => {
-            loaderState.value =null;
-        }, 800);
-    }
     if(response.value?.data?.data?.data){
         loaderState.value ='success';
         setTimeout(() => {
@@ -86,7 +80,17 @@ watch(()=>response.value?.data?.data?.data,()=>{
         pagination.value = response.value?.data?.data;
         data.value = response.value.data?.data?.data; 
     }
-})
+});
+
+watch(()=>response?.value?.statusCode,()=>{
+        if(response.value?.statusCode!=200 && response.value?.statusCode ){
+        console.log('entro al error');
+        loaderState.value ='error';
+        setTimeout(() => {
+            loaderState.value =null;
+        }, 800);
+    }
+});
 function editModal(cita:any){
     selectedCita.value = cita;
     showModalEdit.value =true;
@@ -195,7 +199,7 @@ const selectedCita = ref<any>(null);
             <Loader :state="loaderState" />
         </div>
 
-        <div v-else-if="data.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
+        <div v-else-if="data.length === 0 && loaderState!='loading'" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
             <p class="text-[#523013] font-bold text-xl">No se encontraron citas</p>
             <img width="200px" height="200px" src="https://cdni.iconscout.com/illustration/premium/thumb/gato-de-tablero-en-la-pagina-web-illustration-svg-download-png-10163670.png" alt="No hay citas">
         </div>
