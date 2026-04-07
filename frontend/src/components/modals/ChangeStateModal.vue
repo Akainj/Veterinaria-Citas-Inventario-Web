@@ -75,10 +75,12 @@ watch(code,(nuevovalor)=>{
             <!-- <p v-if="state==='en_proceso'" class="main-text">¿Seguro que quieres iniciar la consulta?</p> -->
             <h2 class="font-extrabold text-xl text-center text-[#b51f1f] my-2">¿Está seguro de cancelar cita?</h2>
                     <button :disabled="loading" class="px-5 py-2 my-1 rounded-md bg-[#b51f1f] text-[#fcf7f2] font-extrabold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    :class="loading ? 'disabled:cursor-wait' : ''"
                     @click="CambiarEstado(state)">
                         <span>{{ loading?'Cargando...':' Si, cancelar' }}</span>
                     </button>
                     <button  :disabled="loading"class="px-5 py-2 my-1 rounded-md bg-[#fcf7f2] text-[#812c8f] font-bold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    :class="loading ? 'disabled:cursor-wait' : ''"
                     @click="emit('cerrar')">
                         Regresar
                     </button>
@@ -87,10 +89,12 @@ watch(code,(nuevovalor)=>{
             <!-- <p v-if="state==='en_proceso'" class="main-text">¿Seguro que quieres iniciar la consulta?</p> -->
             <h2 class="font-extrabold text-xl text-center text-[#812c8f] my-2">¿Está seguro de iniciar la consulta?</h2>
                     <button :disabled="loading" class="px-5 py-2 my-1 rounded-md bg-[#812c8f] text-[#fcf7f2] font-extrabold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    :class="loading ? 'disabled:cursor-wait' : ''"
                     @click="CambiarEstado(state)">
                     <span>{{ loading?'Cargando...':' Si, iniciar' }}</span>
                     </button>
                     <button :disabled="loading" class="px-5 py-2 my-1 rounded-md bg-[#fcf7f2] text-[#b51f1f] font-bold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    :class="loading ? 'disabled:cursor-wait' : ''"
                     @click="emit('cerrar')">
                         Regresar
                     </button>
@@ -99,10 +103,12 @@ watch(code,(nuevovalor)=>{
             <!-- <p v-if="state==='en_proceso'" class="main-text">¿Seguro que quieres iniciar la consulta?</p> -->
             <h2 class="font-extrabold text-xl text-center text-[#812c8f] my-2">¿Está seguro de cambiar estado de la cita a pendiente?</h2>
                     <button  :disabled="loading"class="px-5 py-2 my-1 rounded-md bg-[#812c8f] text-[#fcf7f2] font-extrabold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    :class="loading ? 'disabled:cursor-wait' : ''"
                     @click="CambiarEstado(state)">
                         <span>{{ loading?'Cargando...':' Si, iniciar' }}</span>
                     </button>
                     <button  :disabled="loading" class="px-5 py-2 my-1 rounded-md bg-[#fcf7f2] text-[#b51f1f] font-bold text-center cursor-pointer hover:scale-105 shadow-xl"
+                    :class="loading ? 'disabled:cursor-wait' : ''"
                     @click="emit('cerrar')">
                         Regresar
                     </button>
@@ -110,3 +116,15 @@ watch(code,(nuevovalor)=>{
     </div>
     </transition>
 </template>
+
+<style scoped>
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+</style>
