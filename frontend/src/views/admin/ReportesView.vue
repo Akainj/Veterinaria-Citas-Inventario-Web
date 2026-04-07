@@ -299,6 +299,7 @@ watch([inicio, fin], ([nuevoInicio, nuevoFin]) => {
                                          class="flex items-center justify-between p-4 bg-[#faf7f2] rounded-2xl border border-[#f2e9e0]">
                                         <span class="font-black text-[#4a2c10]">{{ promedio.tipo }}</span>
                                         <div class="flex gap-4 text-sm font-bold">
+                                            <span>Total citas: {{promedio.total_citas}}</span>
                                             <span class="text-[#2d5a27]">S: ${{ promedio.promedio_servicios.toFixed(2) }}</span>
                                             <span class="text-[#BE570D]">P: ${{ promedio.promedio_producto.toFixed(2) }}</span>
                                         </div>
@@ -310,8 +311,11 @@ watch([inicio, fin], ([nuevoInicio, nuevoFin]) => {
                                 <h4 class="font-black text-[#4a2c10] text-xs uppercase tracking-widest mb-6 opacity-40">Resumen de Margen por Cita</h4>
                                 <div class="space-y-4">
                                     <div v-for="finanzas in finanzasTipoCita" :key="finanzas.tipo" 
-                                         class="flex items-center justify-between p-4 bg-[#faf7f2] rounded-2xl border border-[#f2e9e0]">
+                                         class="flex items-center justify-between p-4 bg-[#faf7f2] rounded-2xl border border-[#f2e9e0] font-bold"> 
                                         <span class="font-black text-[#4a2c10]">{{ finanzas.tipo }}</span>
+                                       <span>Total citas: {{finanzas.total_citas}}</span>
+                                        <span class="text-[#2d5a27]">S: ${{ finanzas.sutotal.toFixed(2) }}</span>
+                                        <span class="text-[#BE570D]">P: ${{ finanzas.diferencia.toFixed(2) }}</span>
                                         <span class="font-black text-lg text-[#4a2c10]">${{ finanzas.total.toFixed(2) }}</span>
                                     </div>
                                 </div>
