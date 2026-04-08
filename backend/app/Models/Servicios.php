@@ -20,12 +20,9 @@ class Servicios extends Model
     ];
 
     public function scopeFilter($query,$request):Builder{
-      return $query->where('deleted_at','=',null)
+      return $query
                  ->when($request->nombre,function($q) use ($request){
                      $q->where('nombre','like','%'.$request->nombre.'%');
-                 })
-                 ->when($request->descripcion,function($q) use ($request){
-                     $q->where('descripcion','like','%'.$request->descripcion.'%');
                  })
                  ->when($request->visibilidad,function($q) use ($request){
                      $q->where('visibilidad',$request->visibilidad);

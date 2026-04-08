@@ -67,7 +67,6 @@ Route::middleware('auth:sanctum')->prefix('animal')->group(function () {
     Route::Patch('/update/{id}', [AnimalController::class, 'update']);
     Route::get('full', [AnimalController::class, 'fullList']);
     Route::get('fullAndroid', [AnimalController::class, 'fullAndroid']);
-    Route::post('/search', [AnimalController::class, 'search']);
     Route::delete('/delete/{id}', [AnimalController::class, 'delete']);
     Route::put('/cambiar-estado/{id}', [AnimalController::class, 'switchState']);
 });

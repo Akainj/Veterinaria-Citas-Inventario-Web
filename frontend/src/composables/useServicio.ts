@@ -1,11 +1,16 @@
 import { servicioService } from "@/services/servicioService";
 import { useToast } from '../composables/useToast';
 import { ref } from "vue";
-
+import { Servicio } from "@/Types/Servicio";
+const servicios = ref<any>([]);
+const servicioList = ref<any[]>([]);
+const loading = ref<boolean>(false);
+const filtros = ref<Servicio>({
+    nombre: '',
+    visibilidad: '',
+});
 export function useServicio() {
-    const servicios = ref<any>([]);
-    const servicioList = ref<any[]>([]);
-    const loading = ref<boolean>(false);
+    
     const paginacion = ref<any>({
         current_page: 1,
         last_page: 1,
@@ -30,7 +35,7 @@ export function useServicio() {
     const obtenerServicios = async (page: number = 1) => {
         try {
             loading.value = true;
-            const { data } = await servicioService.getServicios(page);
+            const { data } = await servicioService.getServicios(page, filtros.value);
             if (data.value?.status === 403) {
                 showToast({
                     status: ToastStatus.ERROR,
@@ -134,6 +139,7 @@ export function useServicio() {
         loading,
         servicioList,
         paginacion,
+        filtros,
         obtenerServicios,
         eliminarServicio,
         cambiarEstadoServicio,

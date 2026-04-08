@@ -7,7 +7,7 @@ export interface CampoForm {
         value: number | string;
     }[];
     placeholder?: string;
-    required?: boolean;
+    required?: boolean; 
     disabled?: boolean;
     min?: number;
     relation?: string; // para saber que endpoint usar

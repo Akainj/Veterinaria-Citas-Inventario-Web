@@ -1,10 +1,9 @@
 import {api} from './api';
-
+import { buildQuery } from './helpers';
 export const mascotaService = {
     getMascotas(filters: any = {}, page: number = 1){
-        const params = new URLSearchParams(filters);
-        params.append('page', page.toString());
-        return api('/v1/mascotas?' + params.toString()).get().json();
+        const params = buildQuery({page, ...filters});
+        return api('/v1/mascotas?' + params).get().json();
     },
 
     getMascotasVisibles(){

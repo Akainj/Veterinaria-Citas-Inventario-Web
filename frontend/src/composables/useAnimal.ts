@@ -1,11 +1,14 @@
 import { animalService } from "@/services/animalService";
 import { useToast } from '../composables/useToast';
 import { ref } from "vue";
-
+import { Animal } from "@/Types/Animal";
 const animales = ref<any>([]);
 const animalList = ref<any[]>([]);
 const loading = ref<boolean>(false);
-
+const filtros = ref<Animal>({
+    nombre: '',
+    visibilidad: '',
+});
 export function useAnimal() {
     const paginacion = ref<any>({
         current_page: 1,
@@ -28,10 +31,10 @@ export function useAnimal() {
         }
     }
 
-    const obtenerAnimales = async (page: number = 1) => {
+    const obtenerAnimales = async (page: number = 1, filtros = {}) => {
         try {
             loading.value = true;
-            const { data } = await animalService.getAnimales(page);
+            const { data } = await animalService.getAnimales(page, filtros);
             if(data.value?.status === 403){
                 showToast({
                     status: ToastStatus.ERROR,
@@ -44,7 +47,7 @@ export function useAnimal() {
             paginacion.value = data.value?.data?.paginacion ?? { current_page: 1, last_page: 1 };
 
             if(animales.value.length === 0 && paginacion.value.current_page > 1){
-                await obtenerAnimales(paginacion.value.current_page - 1);
+                await obtenerAnimales(paginacion.value.current_page - 1, filtros);
             }
             return true;
         } catch (e) {
@@ -65,7 +68,7 @@ export function useAnimal() {
             showToastFromCode(response.value?.status ?? 500, 'animal');
 
             if (response.value?.ok) {
-                success = await obtenerAnimales(page);
+                success = await obtenerAnimales(page, filtros.value);
             }
         } catch (e) {
             showToast({
@@ -86,7 +89,7 @@ export function useAnimal() {
                     itemName: 'animal'
                 });
 
-                await obtenerAnimales(page);
+                await obtenerAnimales(page, filtros.value);
             }else{
                 showToastFromCode(response.value?.status ?? 500, 'animal');
             }
@@ -106,7 +109,7 @@ export function useAnimal() {
             const { response } = await animalService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'animal');
             if (response.value?.ok) {
-                success = await obtenerAnimales(page);
+                success = await obtenerAnimales(page, filtros.value);
             }
         } catch (e) {
             showToast({
@@ -125,7 +128,7 @@ export function useAnimal() {
             showToastFromCode(response.value?.status ?? 500, 'animal');
 
             if (response.value?.ok) {
-                await obtenerAnimales(page);
+                await obtenerAnimales(page, filtros.value);
             }
         } catch (e) {
             showToast({
@@ -140,6 +143,7 @@ export function useAnimal() {
         loading,
         animalList,
         paginacion,
+        filtros,
         obtenerAnimales,
         eliminarAnimal,
         cambiarEstadoAnimal,

@@ -1,12 +1,12 @@
 import { mascotaService } from "@/services/MascotaService";
 import { useToast } from './useToast';
 import { useRaza } from './useRaza';
-import { ref, watch } from "vue";
+import { ref } from "vue";
 import { useCliente } from "./useCliente";
 
 const mascotas = ref<any[]>([]);
 const loading = ref<boolean>(false);
-const clienteFiltroActivo = ref<number | null>(null);
+const filtros = ref<any>({});
 
 export function useMascota() {
     const paginacion = ref({
@@ -15,8 +15,6 @@ export function useMascota() {
         per_page: 15,
         total: 0
     });
-
-    const filtros = ref<any>({});
 
     const { showToast, ToastStatus, showToastFromCode } = useToast();
     const { razaList, animalList, getFullListRazas, getFullList } = useRaza();
@@ -27,37 +25,27 @@ export function useMascota() {
         return razaList.value.filter((r: any) => Number(r.animal_id) === Number(animalId));
     };
 
-    const obtenerMascotas = async (pageParam?: number, clienteId?: number) => {
-        const page = pageParam ?? paginacion.value.current_page;
-
-        if (clienteId !== undefined) {
-        clienteFiltroActivo.value = clienteId;
-        }
-        const idReal = clienteId ?? clienteFiltroActivo.value;
+    const obtenerMascotas = async (page: number = 1) => {
         try {
             loading.value = true;
 
-            const filtrosActuales = filtros.value || {};
-            const fullFiltros = idReal ?
-            { ...filtrosActuales, cliente_id: idReal }
-            : filtrosActuales;            
-
-            const { data } = await mascotaService.getMascotas(fullFiltros, page);
-
+            const { data } = await mascotaService.getMascotas(filtros.value, page);
             const response = data.value?.data;
 
             mascotas.value = response?.data ?? [];
 
-            paginacion.value.current_page = response?.current_page ?? 1;
-            paginacion.value.last_page = response?.last_page ?? 1;
-            paginacion.value.per_page = response?.per_page ?? 15;
-            paginacion.value.total = response?.total ?? 0;
+
+            paginacion.value = {
+                current_page: response?.current_page ?? 1,
+                last_page: response?.last_page ?? 1,
+                per_page: response?.per_page ?? 15,
+                total: response?.total ?? 0
+            };
 
             if (mascotas.value.length === 0 && paginacion.value.current_page > 1) {
                 await obtenerMascotas(paginacion.value.current_page - 1);
             }
             return true;
-
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
@@ -69,112 +57,93 @@ export function useMascota() {
         }
     };
 
-    watch(filtros, () => {
-        obtenerMascotas(1); 
-    });
 
-    const storeMascota = async (data: any, page: number = 1) => {
+    const storeMascota = async (data: any) => {
         let success = false;
         try {
             const { response } = await mascotaService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'mascota');
+
             if (response.value?.ok) {
-                success = await obtenerMascotas(page);
+                success = await obtenerMascotas(1);
             }
         } catch {
-            showToast({
-                status: ToastStatus.ERROR,
-                customMessage: 'Error creando mascota'
-            });
+            showToast({ status: ToastStatus.ERROR, customMessage: 'Error creando mascota' });
         } finally {
-            return success;   
+            return success;
         }
     };
 
-    const editarMascota = async (id: number, data: any, page: number = 1) => {
+
+    const editarMascota = async (id: number, data: any) => {
         try {
             const { response } = await mascotaService.update(id, data);
             showToastFromCode(response.value?.status ?? 500, 'mascota');
 
             if (response.value?.ok) {
-                await obtenerMascotas(page);
+                await obtenerMascotas(paginacion.value.current_page);
             }
         } catch {
-            showToast({
-                status: ToastStatus.ERROR,
-                customMessage: 'Error actualizando mascota'
-            });
+            showToast({ status: ToastStatus.ERROR, customMessage: 'Error actualizando mascota' });
         }
     };
 
-    const eliminarMascota = async (id: number, page: number = 1) => {
+
+    const eliminarMascota = async (id: number) => {
         let success = false;
         try {
             const { response } = await mascotaService.delete(id);
             showToastFromCode(response.value?.status ?? 500, 'mascota');
 
             if (response.value?.ok) {
-                success = await obtenerMascotas(page);
+                success = await obtenerMascotas(paginacion.value.current_page);
             }
         } catch {
-            showToast({
-                status: ToastStatus.ERROR,
-                customMessage: 'Error eliminando mascota'
-            });
+            showToast({ status: ToastStatus.ERROR, customMessage: 'Error eliminando mascota' });
         } finally {
             return success;
         }
     };
 
-    const cambiarEstadoMascota = async (id: number, page: number = 1) => {
+    const cambiarEstadoMascota = async (id: number) => {
         try {
             const { response } = await mascotaService.cambiarEstado(id);
-
             if (response.value?.ok) {
-                showToast({
-                    status: ToastStatus.STATUS_CHANGED,
-                    itemName: 'mascota'
-                });
-
-                await obtenerMascotas(page);
+                showToast({ status: ToastStatus.STATUS_CHANGED, itemName: 'mascota' });
+                await obtenerMascotas(paginacion.value.current_page);
             }
         } catch {
-            showToast({
-                status: ToastStatus.ERROR,
-                customMessage: 'Error cambiando estado'
-            });
+            showToast({ status: ToastStatus.ERROR, customMessage: 'Error al cambiar visibilidad' });
         }
     };
 
     const configurarCamposMascota = (camposBase: any[], userStore: any) => {
-        const camposFiltrados = camposBase.filter(campo => {
-            if (userStore.isCliente() && campo.modelKey === 'cliente_id') return false;
-            return true; 
-        });
+        return camposBase
+            .filter(campo => !(userStore.isCliente() && campo.modelKey === 'cliente_id'))
+            .map(campo => {
+                const nuevoCampo = { ...campo };
 
-        return camposFiltrados.map(campo => {
-            const nuevoCampo = { ...campo };
+                if (nuevoCampo.modelKey === 'animal_id') {
+                    nuevoCampo.options = animalList.value.map((a: any) => ({ label: a.nombre, value: a.id }));
+                }
 
-            if (nuevoCampo.modelKey === 'animal_id') {
-                nuevoCampo.options = animalList.value.map((a: any) => ({ label: a.nombre, value: a.id }));
-            }
+                if (nuevoCampo.modelKey === 'cliente_id') {
+                    nuevoCampo.options = clientesList.value.map((c: any) => ({
+                        label: c.user?.nombre ?? c.nombre,
+                        value: c.id
+                    }));
+                }
 
-            if (nuevoCampo.modelKey === 'cliente_id') {
-                nuevoCampo.options = clientesList.value.map((c: any) => ({
-                    label: c.user?.nombre ?? c.nombre,
-                    value: c.id
-                }));
-            }
+                if (nuevoCampo.modelKey === 'raza_id') {
+                    nuevoCampo.options = razaList.value.map((r: any) => ({ label: r.nombre, value: r.id }));
+                    nuevoCampo.dependsOn = 'animal_id';
+                    nuevoCampo.filterFn = (animalId: any) => {
+                        return filtrarRazas(animalId).map((r: any) => ({ label: r.nombre, value: r.id }));
+                    };
+                }
 
-            if (nuevoCampo.modelKey === 'raza_id') {
-                nuevoCampo.dependsOn = 'animal_id';
-                nuevoCampo.filterFn = (animalId: any) => {
-                    return filtrarRazas(animalId).map((r: any) => ({ label: r.nombre, value: r.id }));
-                };
-            }
-
-            return nuevoCampo;
-        });
+                return nuevoCampo;
+            });
     };
 
     return {
@@ -183,7 +152,6 @@ export function useMascota() {
         paginacion,
         filtros,
         clientesList,
-        filtrarRazas,
         razaList,
         animalList,
         configurarCamposMascota,

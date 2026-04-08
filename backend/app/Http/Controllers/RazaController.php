@@ -5,11 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RazaRequest;
 use App\Models\Raza;
 use App\Traits\ApiResponse;
-use App\Models\Animales;
 use Illuminate\Http\Request;
 use App\Http\Resources\RazaResource;
 use Exception;
-use App\Policies\RazaPolicy;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
@@ -62,25 +60,9 @@ class RazaController extends Controller
         try {
             $this->authorize('viewAny', Raza::class);
 
-            $query = Raza::with('animal');
-
-            if ($request->filled('filtro')) {
-                switch ($request->filtro) {
-                    case 'visible':
-                        $query->where('visibilidad', 'visible');
-                        break;
-                    case 'invisible':
-                        $query->where('visibilidad', 'invisible');
-                        break;
-                    case 'animal':
-                        $query->join('animales', 'razas.animal_id', '=', 'animales.id')
-                            ->orderBy('animales.nombre', 'asc')
-                            ->select('razas.*');
-                        break;
-                }
-            } else {
-                $query->orderBy('id', 'asc');
-            }
+            $query = Raza::with('animal')
+            ->filter($request)
+            ->orderBy('id', 'desc');
 
             $razas = $query->paginate(15)->withQueryString();
 

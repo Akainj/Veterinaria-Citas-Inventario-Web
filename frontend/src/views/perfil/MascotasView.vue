@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useToast } from '@/composables/useToast';
 import { camposMascota } from '@/data/CamposMascota';
@@ -28,9 +28,8 @@ const loaderState = ref<string | null>('loading');
 const {
   mascotas,
   animalList,
-  razaList,
   paginacion,
-  clientesList,
+  filtros, 
   obtenerMascotas,
   storeMascota,
   editarMascota,
@@ -42,10 +41,39 @@ const {
   configurarCamposMascota
 } = useMascota();
 
+
+const cargarDatos = async (page: number = 1) => {
+  loaderState.value = 'loading';
+  const success = await obtenerMascotas(page);
+  loaderState.value = success ? 'success' : 'error';
+  setTimeout(() => loaderState.value = null, 500);
+};
+
+onMounted(async () => {
+  loaderState.value = 'loading';
+
+  await Promise.all([
+    getFullList(),
+    getFullListRazas(),
+    getFullClientes()
+  ]);
+
+  if (route.query.cliente_id) {
+    filtros.value.cliente_id = Number(route.query.cliente_id);
+  }
+
+  await cargarDatos(1);
+});
+
+let debounceTimer: number;
+watch(filtros, () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = window.setTimeout(() => {
+    cargarDatos(1);
+  }, 600);
+}, { deep: true });
+
 const camposFormulario = computed(() => {
-  void razaList.value;
-  void animalList.value;
-  void clientesList.value;
   return configurarCamposMascota(camposMascota, userStore);
 });
 
@@ -54,31 +82,6 @@ const modalHeader = computed(() =>
 );
 
 const calculatedPage = computed(() => paginacion.value.current_page);
-
-onMounted(async () => {
-  loaderState.value = 'loading';
-
-  const clienteFiltro = route.query.cliente_id;
-  
-  const success = await obtenerMascotas(1, clienteFiltro ? Number(clienteFiltro) : undefined);
-
-  await Promise.all([
-    getFullList(),
-    getFullListRazas(),
-    getFullClientes()
-  ]);
-
-  loaderState.value = success ? 'success' : 'error';
-  setTimeout(() => loaderState.value = null, 800);
-});
-
-const cambiarPagina = async (page: number) => {
-  loaderState.value = 'loading';
-  const clienteFiltro = route.query.cliente_id;
-  const success = await obtenerMascotas(page, clienteFiltro ? Number(clienteFiltro) : undefined);
-  loaderState.value = success ? 'success' : 'error';
-  setTimeout(() => loaderState.value = null, 800);
-}
 
 const abrirModal = (m?: any) => {
   mascotaSeleccionada.value = m?.id
@@ -94,32 +97,43 @@ const abrirModalData = (m?: any) => {
 
 const handleSave = async (data: any) => {
   const id = mascotaSeleccionada.value?.id;
-  if (id) {
-    setLoading(id, true);
-    await editarMascota(id, data, paginacion.value.current_page);
-    clearLoading(id);
-  } else {
-    loaderState.value = 'loading';
-    const res = await storeMascota(data, paginacion.value.current_page);
-    loaderState.value = res ? 'success' : 'error';
-    setTimeout(() => loaderState.value = null, 800);
+  if (id) setLoading(id, true);
+  
+  try {
+    if (id) {
+      await editarMascota(id, data);
+    } else {
+      loaderState.value = 'loading';
+      const res = await storeMascota(data);
+      loaderState.value = res ? 'success' : 'error';
+    }
+    await cargarDatos(id ? paginacion.value.current_page : 1);
+  } finally {
+    if (id) clearLoading(id);
+    showModal.value = false;
+    setTimeout(() => loaderState.value = null, 500);
   }
-  showModal.value = false;
 };
 
 const handleEliminar = async (id: number) => {
   loaderState.value = 'loading';
   setLoading(id, true);
-  const res = await eliminarMascota(id, paginacion.value.current_page);
-  clearLoading(id);
-  loaderState.value = res ? 'success' : 'error';
-  setTimeout(() => loaderState.value = null, 800);
+  try {
+    const res = await eliminarMascota(id);
+    loaderState.value = res ? 'success' : 'error';
+  } finally {
+    clearLoading(id);
+    setTimeout(() => loaderState.value = null, 500);
+  }
 };
 
 const handleCambiarEstado = async (id: number) => {
   setLoading(id, true);
-  await cambiarEstadoMascota(id, paginacion.value.current_page);
-  clearLoading(id);
+  try {
+    await cambiarEstadoMascota(id);
+  } finally {
+    clearLoading(id);
+  }
 };
 </script>
 
@@ -128,8 +142,10 @@ const handleCambiarEstado = async (id: number) => {
     titulo="Mascotas" 
     texto="Mascota" 
     :advice="true" 
-    @abrirModal="abrirModal" 
+    v-model="filtros"
+    :campos="camposFormulario"
     :loading="!!loaderState"
+    @abrirModal="abrirModal" 
   />
 
   <GenericModal
@@ -143,7 +159,7 @@ const handleCambiarEstado = async (id: number) => {
   />
 
   <ModalData 
-    :header="mascotaSeleccionada?.id ? 'Datos de la Mascota (Solo lectura)' : ''" 
+    :header="mascotaSeleccionada?.id ? 'Datos de la Mascota' : ''" 
     :campos="camposMascota"
     :show="showModalData" 
     :model-value="mascotaSeleccionada"
@@ -160,18 +176,15 @@ const handleCambiarEstado = async (id: number) => {
 
       <div v-else-if="mascotas.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
         <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
-          <circle cx="11" cy="4" r="2" />
-          <circle cx="18" cy="8" r="2" />
-          <circle cx="20" cy="16" r="2" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z" />
         </svg>
-        <p class="text-lg font-extrabold py-2">No se encontraron Mascotas. Intenta agregar una.</p>
+        <p class="text-lg font-extrabold py-2 text-center uppercase tracking-tighter">No se encontraron mascotas en este sector</p>
       </div>
 
       <div v-else class="w-full h-full flex flex-col min-h-0">
         <CatalogosContainer :header="true">
           <template #headers>
-            <div v-for="col in MascotaColumns" :key="col.key" class="flex-1 text-center w-full">
+            <div v-for="col in MascotaColumns" :key="col.key" class="flex-1 text-center w-full uppercase text-xs font-black">
               {{ col.label }}
             </div>
           </template>
@@ -197,7 +210,7 @@ const handleCambiarEstado = async (id: number) => {
             <Pagination
               :pages="paginacion.last_page"
               v-model="paginacion.current_page"
-              @update:modelValue="cambiarPagina"
+              @update:modelValue="cargarDatos"
             />
           </template>
         </CatalogosContainer>
@@ -205,15 +218,3 @@ const handleCambiarEstado = async (id: number) => {
     </Transition>
   </div>
 </template>
-
-<style scoped>
-.fade-tabla-enter-active,
-.fade-tabla-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.fade-tabla-enter-from,
-.fade-tabla-leave-to {
-  opacity: 0;
-}
-</style>

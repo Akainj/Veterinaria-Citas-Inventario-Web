@@ -22,7 +22,7 @@ class Animales extends Model
     }
 
     public function scopeFilter($query,$request):Builder{
-        return $query->where('deleted_at','!=',null)
+        return $query
         ->when($request->nombre,function($query,$nombre){
             $query->where('nombre','like',"%$nombre%");
         })

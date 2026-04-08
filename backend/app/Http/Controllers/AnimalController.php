@@ -55,12 +55,12 @@ class AnimalController extends Controller
         }
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $animales = Animales::where('visibilidad', '!=', 'removido')->paginate(15);
-
-        $data = AnimalResource::collection($animales);
         $this->authorize('viewAny', Animales::class);
+        $query = Animales::filter($request)->orderBy('id', 'desc');
+        $animales = $query->paginate(15)->withQueryString();
+        $data = AnimalResource::collection($animales);
         $paginacion = [
             'current_page' => $animales->currentPage(),
             'last_page' => $animales->lastPage(),
@@ -78,23 +78,6 @@ class AnimalController extends Controller
         );
     }
 
-    public function search(AnimalFilterRequest $request)
-    {
-        /*
-        $this->authorize('viewAny', [Animales::class]);
-        $animales = Animales::Filter($request)->paginate(15);
-        if($animales->isEmpty()){
-            return $this->Respuesta(null,'No se encontraron animales con los filtros proporcionados',404,'not found');
-        }
-        return $this->Respuesta(AnimalResource::collection($animales),'Animales filtrados',200,null);
-        */
-
-        $animales = Animales::Filter($request)->paginate(15);
-        if ($animales->isEmpty())
-            return response('No se encontró', 404);
-        else
-            return response()->json($animales, 200);
-    }
 
     public function store(AnimalRequest $request)
     {
