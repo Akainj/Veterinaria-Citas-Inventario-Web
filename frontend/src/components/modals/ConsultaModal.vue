@@ -68,74 +68,106 @@ const enviarDatos = async ()=>{
 </script>
 
 <template>
-    <div class="modal">
-        <div class="wrapper-modal">
-            <h3 class="header-consulta">Consulta: {{mascota}}</h3>
-            <div class="linea-separadora"></div>
-            <form @submit.prevent>
-                <div class="form-group">
-                    <div class="form-group-left">
+    <div class="modal-fondo fixed flex justify-center items-center inset-0 bg-black/40 backdrop-blur-sm transition-all duration-300" style="z-index: 9999999">
+        
+        <!-- Contenedor Principal -->
+        <div class="rounded-[20px] p-5 bg-[#e2d2c4] shadow-[0_10px_30px_rgba(0,0,0,0.15)] flex flex-col w-[95vw] max-w-[700px] max-h-[90vh]">
+            
+            <h2 class="text-2xl font-extrabold text-[#523013] mb-1 shrink-0">Consulta: {{mascota}}</h2>
+            
+            <!-- Formulario con scroll interno -->
+            <form @submit.prevent class="flex flex-col flex-1 min-h-0">
+                <div class="overflow-y-auto pr-2">
+                    
+                    <!-- Grid de 2 columnas para los datos de solo lectura -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 pt-4 border-t-2 border-[#a07a58]">
                         <div>
-                            <p class="text-color font-size-text">Dueño</p>
-                            <p class="info-p-cita"> {{dueño}}</p>
+                            <label class="block text-[#523013] mb-0.5 font-bold text-sm opacity-80">Dueño</label>
+                            <div class="w-full py-2 px-3 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] cursor-not-allowed">
+                                {{dueño}}
+                            </div>
                         </div> 
                         <div>
-                            <p class="text-color font-size-text">Tipo de cita</p>
-                            <p class="info-p-cita">{{tipocita}}</p>    
+                            <label class="block text-[#523013] mb-0.5 font-bold text-sm opacity-80">Mascota</label>
+                            <div class="w-full py-2 px-3 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] cursor-not-allowed">
+                                {{mascota}}
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[#523013] mb-0.5 font-bold text-sm opacity-80">Tipo de cita</label>
+                            <div class="w-full py-2 px-3 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] cursor-not-allowed">
+                                {{tipocita}}
+                            </div>    
+                        </div>
+                        <div>
+                            <label class="block text-[#523013] mb-0.5 font-bold text-sm opacity-80">Trabajador</label>
+                            <div class="w-full py-2 px-3 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] cursor-not-allowed">
+                                {{trabajador}}
+                            </div>
                         </div>
                     </div>
 
-                    <div class="form-group-rigth">
-                        <div>
-                            <p class="text-color font-size-text">Mascota</p>
-                            <p class="info-p-cita"> {{mascota}}</p>
-                        </div>
-                        <div >
-                            <p class="text-color font-size-text">Trabajador</p>
-                            <p class="info-p-cita">{{trabajador}}</p>
+                    <!-- Descripción General -->
+                    <div class="mt-4">
+                        <label class="block text-[#523013] mb-0.5 font-bold text-sm opacity-80">Descripción de la cita</label>
+                        <div class="w-full py-2 px-3 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] cursor-not-allowed whitespace-pre-wrap break-words">
+                            {{descripcion}}
                         </div>
                     </div>
+
+                    <!-- Prediagnóstico (Input real) -->
+                    <div class="mt-4 pt-4 border-t-2 border-[#a07a58]">
+                        <label class="block text-[#523013] mb-0.5 font-bold text-sm opacity-80">Prediagnóstico</label>
+                        <span class="text-sm text-[#b51f1f] font-bold block mb-1" v-if="errores['prediagnostico']">
+                            {{errores['prediagnostico']}}
+                        </span>
+                        <textarea rows="4" v-model="prediagnostico" 
+                            class="w-full py-3 px-4 rounded-md bg-[#fcf7f2] font-extrabold text-[#523013] border-b-2 border-b-[#812c8f] resize-none outline-none focus:bg-[#F9F5F0] transition-colors placeholder-[#52301380]" 
+                            placeholder="Ingrese el diagnóstico inicial..."></textarea>
+                    </div>
                 </div>
-                <div>
-                    <p class="text-color font-size-text">descripcion</p>
-                    <p class="info-p-cita">{{descripcion}}</p>
-                </div>
-            <div class="linea-separadora"></div>
-                <div>
-                    <p class="text-color font-size-text">prediagnostico</p>
-                    <span class="error">{{errores['prediagnostico']}}</span>
-                    <textarea rows="2" cols="60" v-model="prediagnostico" class="description-text-tarea text-tarea "  :placeholder="'Ingrese el diagnostico inicial'"></textarea>
-                </div>
-            <div class="linea-separadora"></div>
-                <div class="btn-wrapper">
+
+                <!-- Botones anclados al fondo -->
+                <div class="flex justify-center gap-4 pt-4 mt-4 border-t-2 border-[#a07a58] shrink-0">
                     <button type="button"
-                        class=" btn-hover flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#812c8f]"
-                        @click="enviarDatos" :disabled="isLoading"><div v-if="isLoading" class="loader"></div><span v-else>Aceptar</span></button>
+                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-lg hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
+                        @click="emit('cerrar')" :disabled="isLoading">
+                        Cancelar
+                    </button>
                     <button type="button"
-                        class="flex-1 py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#b51f1f] hover:scale-105 hover:shadow-2xl hover:text-[#fcf7f2] hover:bg-[#b51f1f]"
-                        @click="emit('cerrar')" :disabled="isLoading">Cancelar</button>
+                        class="flex-1 flex justify-center items-center py-3 font-extrabold rounded-md cursor-pointer transition-all duration-200 bg-[#fcf7f2] text-[#812c8f] hover:scale-105 hover:shadow-lg hover:text-[#fcf7f2] hover:bg-[#812c8f]"
+                        @click="enviarDatos" :disabled="isLoading">
+                        <div v-if="isLoading" class="loader"></div>
+                        <span v-else>Aceptar</span>
+                    </button>
                 </div>
-         </form>
+            </form>
+
         </div>
     </div>
 </template>
 
 <style scoped>
+@reference "tailwindcss";
+
+/* El loader se mantiene igual porque son animaciones personalizadas */
 .loader {
     display:block;
     margin:auto;
-  width: 25px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 8px solid #812c8f;
-  animation:
-    l20-1 0.8s infinite linear alternate,
-    l20-2 1.6s infinite linear;
-    
+    width: 25px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 4px solid #812c8f; /* Hice el borde un poco más delgado para que se vea más elegante en el botón */
+    animation:
+        l20-1 0.8s infinite linear alternate,
+        l20-2 1.6s infinite linear;
 }
-.btn-hover:hover .loader{
-    border: 8px solid #ffffff;
+
+/* Cuando se hace hover al botón, el loader se vuelve blanco */
+button:hover .loader {
+    border: 4px solid #ffffff;
 }
+
 @keyframes l20-1{
    0%    {clip-path: polygon(50% 50%,0       0,  50%   0%,  50%    0%, 50%    0%, 50%    0%, 50%    0% )}
    12.5% {clip-path: polygon(50% 50%,0       0,  50%   0%,  100%   0%, 100%   0%, 100%   0%, 100%   0% )}
@@ -151,93 +183,4 @@ const enviarDatos = async ()=>{
   50%   {transform:scaleY(-1) rotate(0deg)}
   100%  {transform:scaleY(-1) rotate(-135deg)}
 }
-.header-consulta{
-    color:#4B2E2B;
-    font-size:20px;
-    font-weight:bold;
-}
-.error{
-        color: #C0392B;
-        font-size: 12px;
-    }
-.btn-wrapper{
-    margin-top:20px;
-        width:100%;
-        display:flex;
-        align-items:center;
-        justify-content: center;
-        gap: 10px;
-}
-.text-tarea{
-    margin-top:10px;
-    outline:none;
-    border: 1px solid #a7825d;
-    color: #3B2A1A;
-    background-color: #f0e6da;
-    border-radius: 8px;
-    resize: none;
-    padding: 8px;
-    width:100%
-}
-.text-tarea:focus{
-    border: 1px solid #BE570D;
-    box-shadow: 0 0 5px rgba(190, 87, 13, 0.5);
-}
-.info-p-cita{
-    border: 1px solid #a7825d;
-    background-color: #f0e6da;
-    padding: 4px 8px;
-    border-radius: 4px;
-    margin-top:3px;
-    margin-bottom:5px;
-     max-height:200px;
-        overflow-y:auto;
-}
-.text-color{
-    color: #a7825d;
-}
-.font-size-text{
-    font-size:14px;
-    
-}
-    .linea-separadora{
-    width:100%;
-    height:1px;
-    background-color:#D7CCC8;
-    margin:10px 0px;
-    }
- .form-group{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:20px;
- }
-    .description-text-tarea{
-        resize:none;
-    }
-    :deep(.vs__actions){
-        display:none;
-    }
-    .modal{
-        z-index: 90;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background-color:rgba(78, 78, 78, 0.05);
-        blur: 3px;
-        backdrop-filter: blur(1px);
-    }
-    .wrapper-modal{
-        width:clamp(300px,80%,900px);
-        border-radius: 20px;
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%,-50%);
-        background-color: #F9F5F0;
-        padding: 10px 20px;
-        max-height:80dvh;
-        overflow-y:auto;
-    }
 </style>
