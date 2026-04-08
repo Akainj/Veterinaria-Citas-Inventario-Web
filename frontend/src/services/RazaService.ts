@@ -1,8 +1,9 @@
 import {api} from './api';
-
+import { buildQuery } from './helpers';
 export const razaService = {
-    getRazas(page: number = 1){
-        return api('/v1/raza/raza?page=' + page).get().json();
+    getRazas(page: number = 1, filtros: any = {}){
+        const params = buildQuery({page, ...filtros});
+        return api(`/v1/raza/raza?${params}`).get().json();
     },
     store(data:any){
         return api('/v1/raza/raza',{
@@ -23,4 +24,4 @@ export const razaService = {
     fullRazas(){
         return api('/v1/raza/full').get().json();
     }
-}
+};

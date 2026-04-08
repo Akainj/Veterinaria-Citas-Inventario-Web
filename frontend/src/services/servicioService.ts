@@ -1,8 +1,9 @@
 import { api } from './api';
-
+import { buildQuery } from './helpers';
 export const servicioService = {
-    getServicios(page: number = 1) {
-        return api('/v1/servicio/index?page=' + page).get().json();
+    getServicios(page: number = 1, filtros = {}) {
+        const params = buildQuery({page, ...filtros});
+        return api(`/v1/servicio/index?${params}`).get().json();
     },
     store(data: any) {
         return api('/v1/servicio/store', {

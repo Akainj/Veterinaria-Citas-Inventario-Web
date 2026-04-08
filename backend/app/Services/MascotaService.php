@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Mascota;
 use Illuminate\Http\Request;
-use App\Exceptions\MascotaException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use App\Models\Cita;
 use App\Models\TrabajadorHorario;
@@ -17,27 +16,18 @@ class MascotaService
     {
         $user = $request->user();
 
+        $user->loadMissing('rol');
+
         $query = Mascota::with(['raza.animal', 'cliente.user']);
 
         if ($user->hasRol('cliente')) {
             $query->where('cliente_id', $user->cliente->id);
         }
-
-        /*if ($user->hasRol('trabajador')) {
-            $query->whereHas('cliente', function ($q) use ($user) {
-                $q->whereHas('citas.horarioTrabajador', function ($q2) use ($user) {
-                    $q2->where('trabajador_id', $user->trabajador->id);
-                });
-            });
-        }*/
-
-        if ($request->has('cliente_id')) {
-        $query->where('cliente_id', $request->cliente_id);
-        }
-
-        if (!$user->hasRol('cliente') && !$user->hasRol('trabajador') && !$user->hasRol('administrador')) {
+        elseif (!$user->hasAnyRol(['trabajador', 'administrador'])) {
             throw new HttpException(403, 'No tienes permisos para ver mascotas');
         }
+
+        $query->filter($request);
 
         return $query->paginate(15);
     }

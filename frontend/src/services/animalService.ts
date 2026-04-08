@@ -1,8 +1,9 @@
 import {api} from './api';
-
+import { buildQuery } from './helpers';
 export const animalService = {
-    getAnimales(page: number = 1){
-        return api('/v1/animal/index?page=' + page).get().json();
+    getAnimales(page: number = 1, filtros = {}){
+        const params = buildQuery({page, ...filtros});
+        return api(`/v1/animal/index?${params}` ).get().json();
     },
     store(data:any){
         return api('/v1/animal/store',{
@@ -23,4 +24,4 @@ export const animalService = {
     fullAnimales(){
         return api('/v1/animal/full').get().json();
     }
-}
+};

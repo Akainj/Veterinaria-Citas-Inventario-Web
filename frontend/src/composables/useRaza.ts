@@ -1,11 +1,16 @@
 import { razaService } from "@/services/RazaService";
 import { useToast } from '../composables/useToast';
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 import { useAnimal } from "./useAnimal";
 
 const razas = ref<any[]>([]);
 const loading = ref<boolean>(false);
 const razaList = ref<any[]>([]);
+const filtros = ref<Object>({
+    nombre: '',
+    visibilidad: '',
+});
+
 export function useRaza() {
     const paginacion = ref<any>({
         current_page: 1,
@@ -19,10 +24,6 @@ export function useRaza() {
         getFullList
     } = useAnimal();
 
-    onMounted(() => {
-        getFullList();
-        getFullListRazas();
-    })
 
     const { showToast, ToastStatus, showToastFromCode } = useToast();
 
@@ -38,10 +39,11 @@ export function useRaza() {
         }
     };
 
-    const obtenerRazas = async (page: number = 1) => {
+
+    const obtenerRazas = async (page: number = 1, filtros = {}) => {
         try {
             loading.value = true;
-            const { data } = await razaService.getRazas(page);
+            const { data } = await razaService.getRazas(page, filtros);
             if (data.value?.status === 403) {
                 showToast({
                     status: ToastStatus.ERROR,
@@ -53,7 +55,7 @@ export function useRaza() {
             paginacion.value = data.value?.data?.paginacion ?? { current_page: 1, last_page: 1 };
 
             if (razas.value.length === 0 && paginacion.value.current_page > 1) {
-                await obtenerRazas(paginacion.value.current_page - 1);
+                await obtenerRazas(paginacion.value.current_page - 1, filtros);
             }
             return true;
         } catch (e) {
@@ -73,7 +75,7 @@ export function useRaza() {
             loading.value = true;
             const { response } = await razaService.store(data);
             showToastFromCode(response.value?.status ?? 500, 'raza');
-            success = await obtenerRazas(page);
+            success = await obtenerRazas(page, filtros.value);
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
@@ -91,7 +93,7 @@ export function useRaza() {
             const { response } = await razaService.update(id, data);
             showToastFromCode(response.value?.status ?? 500, 'raza');
             if (response.value?.ok) {
-                await obtenerRazas(page);
+                await obtenerRazas(page, filtros.value);
             }
         } catch (e) {
             showToast({
@@ -113,7 +115,7 @@ export function useRaza() {
                     itemName: 'raza'
                 });
 
-                await obtenerRazas(page);
+                await obtenerRazas(page, filtros.value);
             } else {
                 showToastFromCode(response.value?.status ?? 500, 'raza');
             }
@@ -133,7 +135,7 @@ export function useRaza() {
             loading.value = true;
             const { response } = await razaService.delete(id);
             showToastFromCode(response.value?.status ?? 500, 'raza');
-            success = await obtenerRazas(page);
+            success = await obtenerRazas(page, filtros);
         } catch (e) {
             showToast({
                 status: ToastStatus.ERROR,
@@ -151,6 +153,7 @@ export function useRaza() {
         animalList,
         razaList,
         paginacion,
+        filtros,
         obtenerRazas,
         guardarRaza,
         editarRaza,

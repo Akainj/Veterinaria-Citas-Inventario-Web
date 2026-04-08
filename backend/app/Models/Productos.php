@@ -23,29 +23,34 @@ class Productos extends Model
         'medida'
     ];
     
-    public function scopeFilter($query,$request):Builder{
-      return $query->where('deleted_at','!=',null)
-                 ->when($request->nombre,function($q) use ($request){
-                     $q->where('nombre','like','%'.$request->nombre.'%');
-                 })
-                 ->when($request->precio_venta,function($q) use ($request){
-                     $q->where('precio_venta','=',$request->precio_venta);
-                 })
-                 ->when($request->precio_compra,function($q) use ($request){
-                     $q->where('precio_compra','=',$request->precio_compra);
-                 })
-                 ->when($request->medida,function($q) use ($request){
-                     $q->where('medida',$request->medida);
-                 })->when($request->stock,function($q) use ($request){
-                     $q->where('stock','=',$request->stock);
-                 })
-                 ->when($request->cantidad,function($q) use ($request){
-                     $q->where('cantidad','=',$request->cantidad);
-                 })
-                 ->when($request->visibilidad,function($q) use ($request){
-                     $q->where('visibilidad',$request->visibilidad);
-                 });
-    }
+    /**
+ * Scope para filtrar productos dinámicamente
+ */
+public function scopeFilter($query, $request): Builder 
+{
+    return $query->whereNull('deleted_at') 
+        ->when($request->nombre, function($q, $nombre) {
+            $q->where('nombre', 'like', '%' . $nombre . '%');
+        })
+        ->when($request->marca, function($q, $marca) {
+            $q->where('marca', 'like', '%' . $marca . '%');
+        })
+        ->when($request->visibilidad, function($q, $visibilidad) {
+            $q->where('visibilidad', $visibilidad);
+        })
+        ->when($request->filled('precio_venta'), function($q) use ($request) {
+            $q->where('precio_venta', $request->precio_venta);
+        })
+        ->when($request->filled('stock'), function($q) use ($request) {
+            $q->where('stock', $request->stock);
+        })
+        ->when($request->filled('cantidad'), function($q) use ($request) {
+            $q->where('cantidad', $request->cantidad);
+        })
+        ->when($request->medida, function($q, $medida) {
+            $q->where('medida', $medida);
+        });
+}
 
     public function consultaServicios()
     {

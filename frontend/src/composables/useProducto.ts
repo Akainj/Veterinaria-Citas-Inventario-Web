@@ -2,9 +2,14 @@
 import { ProductoService } from "@/services/ProductoService";
 import { useToast } from './useToast';
 import { ref } from "vue";
-
+const productos = ref<any>([]);
+const filtros = ref<any>({
+    nombre: '',
+    visibilidad: "visible",
+    marca: '',
+});
 export function useProducto() {
-    const productos = ref<any>([]);
+    
     const paginacion = ref<any>({ 
         current_page: 1, 
         last_page: 1, 
@@ -17,7 +22,7 @@ export function useProducto() {
     const obtenerProductos = async (page: number = 1) => {
         try {
             loading.value = true;
-            const { data } = await ProductoService.getProductos(page);
+            const { data } = await ProductoService.getProductos(page, filtros.value);
 
             if(data.value?.status === 403){
                 showToast({
@@ -143,6 +148,7 @@ export function useProducto() {
         productos,
         paginacion,
         loading,
+        filtros,
         obtenerProductos,
         storeProducto,
         editarProducto,

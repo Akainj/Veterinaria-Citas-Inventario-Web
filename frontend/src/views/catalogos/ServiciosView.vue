@@ -13,10 +13,7 @@ import CatalogosContainer from '@/components/CatalogosContainer.vue';
 import Loader from '@/components/Loader.vue';
 
 const { showToast, ToastStatus } = useToast();
-const showModal = ref<boolean>(false);
-const servicioSeleccionado = ref<Record<string, any> | null>(null);
 const { isLoading, setLoading, clearLoading } = useItemLoading();
-
 const {
     servicios,
     paginacion,
@@ -24,36 +21,47 @@ const {
     eliminarServicio,
     cambiarEstadoServicio,
     storeServicio,
-    editarServicio
+    editarServicio,
+    filtros 
 } = useServicio();
 
+const showModal = ref<boolean>(false);
+const servicioSeleccionado = ref<Record<string, any> | null>(null);
 const loaderState = ref<string | null>('loading');
+const calculatedPage = ref(1);
 
-onMounted(async () => {
-    loaderState.value = 'loading';
-    const success = await obtenerServicios();
-    loaderState.value = success ? 'success' : 'error';
-
-    window.setTimeout(() => {
-        loaderState.value = null;
-    }, 800);
-});
-
-const cambiarPagina = async (page: number) => {
+const cargarDatos = async (page: number = 1) => {
     loaderState.value = 'loading';
     const success = await obtenerServicios(page);
     loaderState.value = success ? 'success' : 'error';
 
-    window.setTimeout(() => {
+    setTimeout(() => {
         loaderState.value = null;
-    }, 800);
+    }, 500); 
 };
+
+onMounted(() => cargarDatos());
+
+let debounceTimer: number;
+
+watch(() => filtros.value.nombre, () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = window.setTimeout(() => cargarDatos(1), 600);
+});
+
+watch(() => filtros.value.visibilidad, () => {
+    clearTimeout(debounceTimer);
+    cargarDatos(1);
+});
+
+watch(servicios, () => {
+    calculatedPage.value = paginacion.value.current_page;
+});
 
 const abrirModal = (servicio?: Record<string, any>) => {
-    servicioSeleccionado.value = servicio || { visibilidad: 'visible' };
+    servicioSeleccionado.value = servicio ? { ...servicio } : { visibilidad: 'visible' };
     showModal.value = true;
 };
-
 
 const cerrarModal = () => {
     showModal.value = false;
@@ -70,52 +78,50 @@ const handleToggle = async (id: number) => {
 };
 
 const handleSave = async (data: Record<string, any>) => {
-    let result;
     const id = servicioSeleccionado.value?.id;
     if (id) setLoading(id, true);
+    
     try {
         if (id) {
             await editarServicio(id, data, paginacion.value.current_page);
         } else {
             loaderState.value = 'loading';
-            result = await storeServicio(data, paginacion.value.current_page);
-            result ? loaderState.value = 'success' : loaderState.value = 'error';
+            const success = await storeServicio(data, 1);
+            loaderState.value = success ? 'success' : 'error';
         }
     } finally {
         if (id) clearLoading(id);
-        showModal.value = false;
-        servicioSeleccionado.value = null;
-        window.setTimeout(() => {
-            loaderState.value = null;
-        }, 800);  
+        cerrarModal();
+        setTimeout(() => { loaderState.value = null; }, 500);
     }
 };
 
 const handleEliminar = async (id: number) => {
-    let result;
     loaderState.value = 'loading';
     setLoading(id, true);
     try {
-        result = await eliminarServicio(id, paginacion.value.current_page);
+        const success = await eliminarServicio(id, paginacion.value.current_page);
+        loaderState.value = success ? 'success' : 'error';
     } finally {
         clearLoading(id);
-        result ? loaderState.value = 'success' : loaderState.value = 'error';
-        window.setTimeout(() => {
-            loaderState.value = null;   
-        }, 800);
-    };
+        setTimeout(() => { loaderState.value = null; }, 500);
+    }
 }
 
-const calculatedPage = ref(1);
-
-watch(servicios, () => {
-    calculatedPage.value = paginacion.value.current_page;
-});
+const cambiarPagina = (page: number) => cargarDatos(page);
 </script>
 
 <template>
-    <CatalogosOptionbar titulo="Servicios" texto="Servicio" :advice="false" @abrirModal="abrirModal" 
-    :loading="loaderState === null ? false : true"/>
+    <CatalogosOptionbar 
+        titulo="Servicios" 
+        texto="Servicio" 
+        v-model="filtros"
+        :advice="false" 
+        @abrirModal="abrirModal" 
+        :loading="loaderState !== null"
+        :campos="CamposServicios"
+    />
+
     <GenericModal
         :header="servicioSeleccionado?.id ? 'Editar servicio' : 'Agregar servicio'"
         :campos="CamposServicios"
@@ -127,58 +133,55 @@ watch(servicios, () => {
     />
 
     <div class="content bg-[#52301338] mt-2 rounded-[20px] h-[80vh] flex flex-col overflow-hidden"
-    :class="loaderState ? '': 'py-2 px-5'">
+         :class="!loaderState ? 'py-2 px-5' : ''">
+        
         <Transition name="fade-tabla" mode="out-in">
-        <div v-if="loaderState !== null" class="w-full h-full flex justify-center items-center">
-            <Loader :state="loaderState" />
-        </div>
-        <div v-else-if="loaderState === null && servicios.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
-            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shower-head-icon lucide-shower-head"><path d="m4 4 2.5 2.5"/><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7"/><path d="M15 5 5 15"/><path d="M14 17v.01"/><path d="M10 16v.01"/><path d="M13 13v.01"/><path d="M16 10v.01"/><path d="M11 20v.01"/><path d="M17 14v.01"/><path d="M20 11v.01"/></svg>
-            <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Servicios. Intenta agregar uno.</p>
-        </div>
-        <div v-else class="w-full h-full flex flex-col min-h-0">
-            <CatalogosContainer :header="true">
-                <template #headers v-if="loaderState === null">
-                    <div v-for="col in ServicioColumns" :key="'header-' + col.key" class="flex-1 text-center w-full">
-                            {{ col.label }}
-                    </div>
-                </template>
-                    
-                <template #content-cards>
-                    <CatalogosCard
-                        v-for="(servicio, index) in servicios"
-                        :key="servicio.id"
-                        :item="servicio"
-                        :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
-                        :columnas="ServicioColumns"
-                        :isVisible="servicio.visibilidad === 'visible'"
-                        :is-fetching="isLoading(servicio.id)"
-                        @cambiarEstado="handleToggle"
-                        @eliminar="handleEliminar"
-                        @editar="abrirModal(servicio)"
-                    />
-                </template>
+            <div v-if="loaderState" class="w-full h-full flex justify-center items-center">
+                <Loader :state="loaderState" />
+            </div>
 
-                <template #pagination>
-                    <Pagination
-                    :pages="paginacion.last_page"
-                    v-model="paginacion.current_page"
-                    @update:modelValue="cambiarPagina" />
-                </template>
-            </CatalogosContainer>
-        </div>
+            <div v-else-if="servicios.length === 0" class="w-full h-full flex flex-col justify-center items-center text-[#523013]">
+                <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shower-head"><path d="m4 4 2.5 2.5"/><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7"/><path d="M15 5 5 15"/><path d="M14 17v.01"/><path d="M10 16v.01"/><path d="M13 13v.01"/><path d="M16 10v.01"/><path d="M11 20v.01"/><path d="M17 14v.01"/><path d="M20 11v.01"/></svg>
+                <p class="text-[#523013] text-lg font-extrabold py-2">No se encontraron Servicios.</p>
+            </div>
+
+            <div v-else class="w-full h-full flex flex-col min-h-0">
+                <CatalogosContainer :header="true">
+                    <template #headers>
+                        <div v-for="col in ServicioColumns" :key="'header-' + col.key" class="flex-1 text-center w-full">
+                            {{ col.label }}
+                        </div>
+                    </template>
+                        
+                    <template #content-cards>
+                        <CatalogosCard
+                            v-for="(servicio, index) in servicios"
+                            :key="servicio.id"
+                            :item="servicio"
+                            :numero="((calculatedPage - 1) * paginacion.per_page) + Number(index) + 1"
+                            :columnas="ServicioColumns"
+                            :isVisible="servicio.visibilidad === 'visible'"
+                            :is-fetching="isLoading(servicio.id)"
+                            @cambiarEstado="handleToggle"
+                            @eliminar="handleEliminar"
+                            @editar="abrirModal(servicio)"
+                        />
+                    </template>
+
+                    <template #pagination>
+                        <Pagination
+                            :pages="paginacion.last_page"
+                            v-model="paginacion.current_page"
+                            @update:modelValue="cambiarPagina" 
+                        />
+                    </template>
+                </CatalogosContainer>
+            </div>
         </Transition>
     </div>
 </template>
 
 <style scoped>
-.fade-tabla-enter-active,
-.fade-tabla-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.fade-tabla-enter-from,
-.fade-tabla-leave-to {
-  opacity: 0;
-}
+.fade-tabla-enter-active, .fade-tabla-leave-active { transition: opacity 0.2s ease; }
+.fade-tabla-enter-from, .fade-tabla-leave-to { opacity: 0; }
 </style>

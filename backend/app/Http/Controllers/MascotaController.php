@@ -22,7 +22,7 @@ class MascotaController extends Controller
     public function index(Request $request)
     {
         $this->authorize('viewAny', Mascota::class);
-
+        
         $mascotas = $this->service->index($request);
 
         return $this->respuesta($mascotas, 'Mascotas obtenidas correctamente', 200);

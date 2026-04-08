@@ -1,8 +1,9 @@
 import {api} from './api';
-
+import { buildQuery } from './helpers';
 export const TrabajadorService = {
-    getTrabajadores(page: number = 1) {
-        return api('/v1/trabajador/trabajadores?page=' + page).get().json();
+    getTrabajadores(page: number = 1, filtros = {}) {
+        const params = buildQuery({page, filtros});
+        return api('/v1/trabajador/trabajadores?' + params).get().json();
     },
 
     getTrabajador(id: number) {
