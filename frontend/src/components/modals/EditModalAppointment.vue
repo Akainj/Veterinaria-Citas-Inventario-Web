@@ -207,7 +207,7 @@ const dissable = ()=>{
                                     placeholder="Seleccione un dueño..."
                                     :clearSearchOnBlur="()=>false">
                                     <template #no-options>0 resultados</template>
-                                    <template #option="option:any">
+                                    <template #option="option">
                                         <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                                             <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px;">
                                                 {{ option.nombre }}
@@ -217,7 +217,7 @@ const dissable = ()=>{
                                             </small>
                                         </div>
                                     </template>
-                                    <template #selected-option="option:any">
+                                    <template #selected-option="option">
                                         {{ option.nombre }}
                                     </template>
                                 </v-select>    
