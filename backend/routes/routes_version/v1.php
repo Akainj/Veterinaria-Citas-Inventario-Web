@@ -13,8 +13,15 @@ use App\Http\Controllers\ServiciosController;
 use App\Http\Controllers\TrabajadorController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReporteController;
-use Illuminate\Http\Request;    
+use App\Mail\ReportsMail;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
+Route::get('/correo',function(){
+//new ReportsMail;
+Mail::to('s4dless123@gmail.com')->send(new ReportsMail);
+return response()->json(['correo'=>'correo_enviado']);
+});
 // autenticación y manejo de cuentas
 Route::prefix('auth')->group(function(){
 Route::get('/user',[AuthController::class,'user'])->middleware('auth:sanctum');
